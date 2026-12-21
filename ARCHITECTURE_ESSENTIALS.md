@@ -100,7 +100,7 @@
 - ~~Spending-limit policy~~ **Answered:** period in ledgers (17280, rolling), usage readable, counts third-party-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
 - ~~WebCrypto key~~ **Answered: yes**, via the kit's `AuthDigestSigner` callback. The kit's storage must be persisted (IndexedDB) or `connectWallet` throws `WalletProvenanceError`.
 - ~~Header names~~ **Answered:** x402 v2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`.
-- DNR header injection on reload works with the merchants.
+- ~~DNR header injection~~ **Answered: works** with the merchants: the user's Chrome run paid the article through a single-use header rule + reload (`8c4fc7fd…c540`); no viewer fallback needed.
 - Stellar CLI `stellar-<name>` plugin resolution (P1).
 
 ## Commands

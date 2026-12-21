@@ -50,13 +50,13 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 71% (66 of 93 P0 tasks done, 13 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 72% (67 of 93 P0 tasks done, 14 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (9 of 10 tasks done) | n/a | 🟡 Almost done |
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
-| 2. Testnet spike + gate G1 | Dec 21–22 | 11 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
+| 2. Testnet spike + gate G1 | Dec 21–22 | 12 / 12 (1 cut) | 0 / 0 | ✅ G1 passed; V5 answered by the extension run (R2.09) |
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 10 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
@@ -64,7 +64,7 @@ The repo is **100% ready** when all of these are true:
 | 7. Proof + hardening | Dec 27 | 5 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 1 / 8 | 0 / 1 | 🟡 README done (R9.01); fresh-clone test, freeze and submission left |
-| **Total** | | **66 / 93** | **0 / 13** | |
+| **Total** | | **67 / 93** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -127,7 +127,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [-] **R2.06** `P0` Pay an MPP charge (pull, sponsored) from the smart account · Needs: R2.03 · Done when: settled tx hash; **V1 (MPP) answered** · **Also (X2):** this is the go/no-go for running `@stellar/mpp` on SDK 17.4. If the charge fails because of the 15→17 mismatch, record it in spike notes and ask the user about falling back to x402 only · **Blocked (G1 decision):** `@stellar/mpp` 0.7.1 fails on SDK 17.4 on both sides (client `envelope.v1 is not a function` even for a G payer; server `txEnvelope.switch is not a function` on our C-address credential); no funds moved. The 0.7.1 server also rejects C-address payers by design (stellar/stellar-mpp-sdk#90). Options in spike notes §G1 · **Cut from P0 2026-12-21, approved by the user at G1 ("MPP to P1, x402 only", D22):** the test was run and answered no; MPP work continues as P1 (R8.07)
 - [x] **R2.07** `P0` Over-cap payment fails on-chain · Needs: R2.05 or R2.06 · Done when: failing tx hash and decoded error recorded · Evidence: 5 USDC with 4.89 left → enforcing simulation `Error(Auth, InvalidAction)`; forced submit **FAILED on-chain `7d248cd7…0ec4`**, policy total unchanged; control (same method, 0.01) **SUCCESS `9f06e648…19ea`** (`04-overcap.ts`). Note: the host reports the policy panic as `Error(Auth, InvalidAction)`, not #3221; the UI must map that
 - [x] **R2.08** `P0` Record real 402 responses (x402 v2, v1 if available, MPP) and the exact header names · Needs: R2.05, R2.06 · Done when: **V4 answered**; raw responses saved for fixtures (R3.04) · Evidence: `scripts/spike/fixtures/` (5 recordings + README); x402 v2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`; MPP `WWW-Authenticate: Payment …` / `Authorization: Payment …`. No v1 server available; MPP `Payment-Receipt` not observed (no MPP payment succeeded)
-- [ ] **R2.09** `P0` Throwaway MV3 extension: single-use DNR header rule + reload pays a 402 page · Done when: **V5 answered** (works, or viewer fallback chosen) · Note: needs the user to load an unpacked extension in Chrome; not run in the 2026-12-21 spike session
+- [x] **R2.09** `P0` Throwaway MV3 extension: single-use DNR header rule + reload pays a 402 page · Done when: **V5 answered** (works, or viewer fallback chosen) · Note: needs the user to load an unpacked extension in Chrome; not run in the 2026-12-21 spike session · Evidence: V5 answered by the real extension instead of a throwaway one (R6.06, T25): the user's Chrome run paid the demo article through a single-use DNR header rule + reload, tx `8c4fc7fd01b551b80f3deb518c53914748654594db5b007f9868eb0e8bebc540` (`docs/spike-notes.md`, 2026-12-22 V5 entry). Verdict: works; viewer fallback not needed
 - [x] **R2.10** `P0` Find the next testnet reset date and a testnet USDC source for the faucet account · Done when: both in spike notes (PRD open questions 4–5) · Evidence: Stellar docs (checked 2026-12-21): no more testnet resets scheduled in 2026; USDC bought on the testnet DEX with friendbot XLM, `c07ad82e…9377` (spike notes §R2.10)
 - [x] **R2.11** `P0` **Gate G1:** write the verdict in spike notes, update `[VERIFY]` items and `Pending spike` entries in `ARCHITECTURE.md`, `ARCHITECTURE_ESSENTIALS.md` and `Decision.md`; **get the user's confirmation** of the path (main or fallback) · Needs: R2.01–R2.10 · Done when: user confirmed; G1 row in §3 updated · Evidence: user confirmed 2026-12-21: main path (smart account + device key + on-chain cap) for x402; MPP to P1 (D22); spike notes §G1 decision; `[VERIFY]` items answered in `ARCHITECTURE.md` §5 and `ARCHITECTURE_ESSENTIALS.md`. Facilitator choice stays open as R2.13
 - [x] **R2.12** `P0` Re-check the SDF relayer proxy deploy path (and Horizon) when the services are up; record a relayer-deployed wallet or switch `pnpm run setup`/PWA onboarding to a dedicated deployer · Needs: R2.02 · Done when: relayer deploy tx hash, or a recorded decision · Evidence: recorded decision D24 (own sponsor at `/relay`; SDF proxy timed out, OZ Channels hosted endpoint undocumented, spike notes R4.07) and a wallet deployed through it, `eb2046f1…907a`
@@ -243,7 +243,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 ## 13. Phase 9: Submission readiness (Dec 28–29)
 
 - [x] **R9.01** `P0` `README.md`: what it is and who it's for; screenshots/GIF; **How to run** (one-command demo); what's mocked; which limits are on-chain vs client-side; testnet-only and unaudited; "payments on Stellar are public"; contract IDs and tx hashes; links to `ROADMAP.md` and the roadmap rule · Done when: a reader can run it without asking anything · Note (R7.05): mention that the Stellar SDK and smart-account-kit bundle mainnet URL defaults that Penny turns off (`horizonUrl`/`indexerUrl: false`) and never calls · Progress (2026-12-22): written: who it's for, how to run (setup, demo, web app, extension), checks, what's real vs mocked, on-chain vs client limits, mainnet defaults note, contract IDs and tx hashes, privacy, repos. Screenshots added (2026-12-22): demo shop and approval sheet in `docs/screenshots/`, taken from the running demo · Evidence: `README.md` (PRs #38, #39, #40 and this change); every section in "Done when" present; UI labels checked against the code
-- [ ] **R9.02** `P0` Docs sync: every `[VERIFY]` answered; `Decision.md` statuses current; `FLOW.md` matches the code; `project_structure.md` matches the tree; this roadmap's counts correct; no `notImplemented` / `NOT_IMPLEMENTED` left in the code · Done when: checklist in the update log
+- [~] **R9.02** `P0` Docs sync: every `[VERIFY]` answered; `Decision.md` statuses current; `FLOW.md` matches the code; `project_structure.md` matches the tree; this roadmap's counts correct; no `notImplemented` / `NOT_IMPLEMENTED` left in the code · Done when: checklist in the update log · Progress (2026-12-22): every [VERIFY] in ARCHITECTURE and ESSENTIALS answered except V6 (CLI plugins, P1); every tracked source file is listed in `project_structure.md`; Decision.md has no undecided entries; FLOW §3.3 now shows how the tab transport reads the result. Left: repeat at code freeze (G3), after the last changes
 - [ ] **R9.03** `P0` Fresh-clone test on a clean machine or new user account, following only the README · Done when: F1–F7 complete; time noted
 - [ ] **R9.04** `P0` **Gate G3** code freeze at Dec 28 18:00 UTC+1 · Done when: only fixes/docs merged after
 - [ ] **R9.05** `P0` **(User decides)** Repo public on GitHub with a license · Done when: public URL works logged out
@@ -273,6 +273,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R2.09 (done), R9.02 (progress) | V5 answered by the user's Chrome run (header rule + reload works, `8c4fc7fd…c540`); docs sync: VERIFY items, project_structure, Decision statuses and FLOW §3.3 checked against the code |
 | 2026-12-22 | Claude (as Teescom) | R7.03 (done) | Fresh-key rehearsal: setup from all-new keys in 62 s with no manual step, demo healthy, integration 10/10 |
 | 2026-12-22 | Claude (as Teescom) | R9.01 (done) | README screenshots: the demo shop and the approval sheet, taken from the running demo |
 | 2026-12-22 | Claude (as Teescom) | R7.08 (done), R7.07 (progress), R7.06 (note) | `HORIZON_URL` is now a configured endpoint passed to `@x402/stellar` (user's choice, T26); a timed testnet run called only configured hosts; demo faucet topped up by setup |

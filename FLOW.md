@@ -166,6 +166,7 @@ sequenceDiagram
   C->>C: check_auth → verifier → spending-limit policy
   C-->>X: ok, tx hash
   S-->>T: 200 article + settlement header
+  T-->>E: webRequest: the tab's status and PAYMENT-RESPONSE (tab transport, T25); rule removed
   E->>E: receipt settled + txHash, release reservation, refresh cap usage
 ```
 

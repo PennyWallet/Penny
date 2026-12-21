@@ -497,7 +497,7 @@ Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `d
 3. Decide → approve if needed → enqueue → sign once.
 4. Install a **`declarativeNetRequest` session rule** that adds the payment header(s) to requests for that exact URL, single-use (removed after the first match or after 30 s).
 5. `chrome.tabs.reload(tabId)`. If the reloaded response is a 402 with a different price, re-ask (E10).
-How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab transport" as its `fetch`; the pipeline's one paid retry becomes the header rule + reload, and the tab's response decides the receipt. **[VERIFY]** If header injection is unreliable for a merchant, fall back to showing the paid response from the background fetch in an extension page (`viewer.html`).
+How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab transport" as its `fetch`; the pipeline's one paid retry becomes the header rule + reload, and the tab's response decides the receipt. **[VERIFY] Answered 2026-12-22 (spike notes V5):** header injection on reload works with our merchants. The user's Chrome run paid the article this way (`8c4fc7fd…c540`), so the `viewer.html` fallback isn't needed. Keep it in mind for merchants that vary responses by other headers.
 
 Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, which aren't supported yet."
 
