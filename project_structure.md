@@ -101,6 +101,7 @@ packages/core/
 │  ├─ wallet/
 │  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
 │  │  ├─ passkey-wallet.ts        # create/connect/addDevice with the passkey via the kit (/relay, no indexer/Horizon); called by apps/web only (D11)
+│  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, receipt lookup by hash
 │  │  ├─ wallet-service.test.ts
 │  │  ├─ cap-usage.ts             # usage from the policy's rolling history; local estimate fallback
 │  │  └─ cap-usage.test.ts
@@ -165,6 +166,9 @@ apps/web/
    ├─ lib/
    │  ├─ public-env.ts            # allowlist of public config keys (no secret reaches the bundle; tested)
    │  ├─ error-message.ts         # PennyError → the five user messages (O7)
+   │  ├─ faucet.ts                # POST /faucet with a zod-checked answer (W4)
+   │  ├─ time.ts                  # "2 min ago" labels
+   │  ├─ explorer.ts              # stellar.expert testnet links (links only)
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
    ├─ components/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav

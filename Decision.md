@@ -376,6 +376,11 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## T22. `packages/ui` takes formatted amounts; core stays the only money formatter (2026-12-21, R5.02, R5.05)
+- **Choice:** `Money`, `CapMeter` and `ReceiptRow` take amount labels already formatted by the caller with core's tested `formatUsdc`, plus raw bigints only where a bar is drawn (`spentPerMille`, integer maths). `packages/ui` depends on `@penny/core` as a workspace package for **types only**.
+- **Why:** R5.02 forbids core runtime code in `packages/ui`, and a second USDC formatter would be a second place to get money wrong (Constraints.md §3.1, amount formatting).
+- **Also:** `apps/web` now depends on `zod` (allowlisted everywhere) to validate the faucet's answer at the boundary.
+
 ## T21. PWA routing and config injection without new dependencies (2026-12-21, R5.01)
 - **Routing:** a ~40-line path router in `apps/web/src/lib/router.ts` (`useSyncExternalStore` over `location`), not a router library. Seven fixed routes don't need one, and none is on the allowlist (Constraints.md §2.1). Paths, not hashes, so `/pay?url=` merchant links and `/approve#…` pairing links work as documented; Vite's dev server falls back to `index.html`, and the static host must too (R9).
 - **Config:** `vite.config.ts` injects only the keys of core's `configSchema` (`src/lib/public-env.ts`, an allowlist checked against the schema by a test), from `.env.example` < hub `.env` < process env. Vite's `VITE_` prefix was not used: it would make every public key need a second name, and a prefix is a denylist by naming convention, while the allowlist makes it impossible to bundle `RELAYER_API_KEY` or any merchant secret. The public testnet values in `.env.example` mean the PWA runs on a fresh clone before `pnpm run setup`.
