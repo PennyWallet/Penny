@@ -1,8 +1,269 @@
 /**
- * Scripted testnet run: create wallet, add device, pay x402, pay MPP, over-cap fails on-chain, revoked device fails (+ site budget fails, P1). Prints tx hashes for the README.
+ * Scripted testnet run (`pnpm test:integration`): proves the on-chain model end to end against the running demo
+ * (`pnpm demo`: merchants with /relay, /faucet and the x402 routes). Prints every transaction hash.
+ *
+ * 1. Create a wallet with a passkey (deploy through /relay)        → deploy tx
+ * 2. Add a device rule with a 0.10 USDC/day cap                    → rule tx
+ * 3. Claim 2 test USDC from the faucet                             → faucet tx
+ * 4. Pay the x402 article (0.05) through Penny's normal pipeline   → payment tx
+ * 5. Over the cap: the file (0.25) is refused ON-CHAIN. The client is given a lying chain reader that says the
+ *    whole cap is free, so `decide()` lets it through; only the wallet's spending-limit policy stops it.
+ * 6. Revoke the device (passkey), then pay with its key, as a stale device that hasn't heard would:
+ *    refused ON-CHAIN (the rule is gone).
+ *
+ * MPP is P1 (D22) and not run here. Node has no WebAuthn, so the passkey is a software authenticator running
+ * the kit's real passkey code path (verified on-chain by the real WebAuthn verifier); the PWA uses the
+ * browser's. Steps 5 and 6 are the only payments that skip a client check, on purpose (Constraints.md §3.2).
+ * A refused payment never reaches a transaction: the auth check fails in simulation, so there is no failed
+ * tx hash; the script records the chain's error instead, and checks the balance did not move.
+ *
+ * Usage: pnpm test:integration [--env <file>]   (default: the hub .env from `pnpm run setup`; never printed)
  *
  * Roadmap: R7.02 · Design: ARCHITECTURE.md §9.4
- * Status: scaffold stub. Implement per ROADMAP.md, then update ROADMAP.md.
  */
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs, parseEnv } from 'node:util';
+import {
+  createDexieKeyStore,
+  createDexieStore,
+  createPasskeyKit,
+  createPasskeyWallet,
+  createPenny,
+  formatUsdc,
+  parseConfig,
+  PennyDb,
+  PennyError,
+  rpcChainIo,
+  type Approver,
+  type ChainIo,
+  type DeviceKey,
+  type KeyStore,
+  type PennyConfig,
+  type Platform,
+} from '@penny/core';
+import { healthReport } from './lib/health-report.js';
+import { SoftPasskey } from './lib/soft-passkey.js';
 
-export {};
+const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const CAP = 1_000_000n; // 0.10 USDC/day: room for the 0.05 article, not for the 0.25 file
+const ARTICLE = '/article/hello-paid-web';
+const FILE = '/files/paid-web-sample.csv';
+
+type Step = { step: string; ok: boolean; detail: string };
+const results: Step[] = [];
+function record(step: string, ok: boolean, detail: string): void {
+  results.push({ step, ok, detail });
+  console.log(`${ok ? '✓' : '✗'} ${step}: ${detail}`);
+}
+
+function loadConfig(): PennyConfig {
+  const { values } = parseArgs({ options: { env: { type: 'string' } } });
+  const path = resolve(values.env ?? join(HUB, '.env'));
+  if (!existsSync(path)) {
+    console.error(`✗ No ${path}. Run \`pnpm run setup\` first, or pass --env <file>.`);
+    process.exit(1);
+  }
+  // Only the public keys are parsed; secrets in the file are never read into this process's output.
+  return parseConfig(parseEnv(readFileSync(path, 'utf8')));
+}
+
+/** A fresh Penny platform for Node: core's Dexie store and key store over fake-indexeddb. */
+async function nodePlatform(name: string): Promise<Platform> {
+  // fake-indexeddb is core's own test dependency; resolved from there so scripts/ adds no dependency.
+  const fromCore = createRequire(join(HUB, 'packages/core/package.json'));
+  const idb = (await import(fromCore.resolve('fake-indexeddb'))) as {
+    IDBFactory: new () => unknown;
+    IDBKeyRange: unknown;
+  };
+  const options = {
+    indexedDB: new idb.IDBFactory(),
+    IDBKeyRange: idb.IDBKeyRange,
+  } as ConstructorParameters<typeof PennyDb>[1];
+  const db = new PennyDb(`${name}-${Date.now()}`, options);
+  return {
+    store: createDexieStore(db),
+    keyStore: createDexieKeyStore(db),
+    logger: {
+      info: () => undefined,
+      warn: (m) => console.warn(`  [core] ${m}`),
+      error: (m) => console.error(`  [core] ${m}`),
+    },
+    now: () => Date.now(),
+    openUrl: () => undefined,
+    fetch: (input, init) => fetch(input, init),
+  };
+}
+
+const approveAll: Approver = { ask: () => Promise.resolve({ approved: true, trustSite: false }) };
+
+/** True only when the chain refused (auth failed in simulation), not one of Penny's own client checks. */
+function refusedByChain(e: unknown): boolean {
+  return (
+    e instanceof PennyError &&
+    e.cause instanceof Error &&
+    /Error\(Auth, InvalidAction\)|Error\(Contract, #\d+\)/.test(e.cause.message)
+  );
+}
+
+function chainError(e: unknown): string {
+  const cause = e instanceof PennyError && e.cause instanceof Error ? e.cause.message : String(e);
+  return cause.slice(0, 160);
+}
+
+async function main(): Promise<void> {
+  const config = loadConfig();
+  const health = healthReport(
+    await (await fetch(new URL('/health', config.merchantsOrigin))).json(),
+  );
+  if (!health.ok) {
+    console.error(
+      `✗ The demo is not healthy (${config.merchantsOrigin}/health). Start it with \`pnpm demo\`.`,
+    );
+    process.exit(1);
+  }
+
+  const platform = await nodePlatform('penny-integration');
+  const passkey = new SoftPasskey(config.pwaOrigin, null);
+  const kit = createPasskeyKit(config, {
+    rpId: new URL(config.pwaOrigin).hostname,
+    origin: config.pwaOrigin,
+    testAuthenticator: passkey.api as never,
+  });
+  const wallet = createPasskeyWallet({
+    kit,
+    store: platform.store,
+    keyStore: platform.keyStore,
+    config,
+    now: () => Date.now(),
+  });
+
+  // 1–2. Wallet and device rule.
+  const created = await wallet.create(`integration ${new Date().toISOString().slice(0, 16)}`);
+  record('create wallet', true, `${created.wallet.contractId} · tx ${created.deployTx}`);
+  const { device, tx: ruleTx } = await wallet.addDevice({
+    surface: 'web',
+    label: 'integration device',
+    capPerPeriod: CAP,
+  });
+  record(
+    'add device',
+    true,
+    `rule ${device.contextRuleId} (${formatUsdc(CAP)} USDC/day) · tx ${ruleTx}`,
+  );
+
+  // 3. Test funds.
+  const faucet = await fetch(new URL('/faucet', config.merchantsOrigin), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ wallet: created.wallet.contractId }),
+  });
+  const claimed = (await faucet.json()) as { ok?: boolean; tx?: string; message?: string };
+  if (!faucet.ok || claimed.ok !== true)
+    throw new Error(`faucet: ${claimed.message ?? faucet.status}`);
+  record('faucet', true, `2 USDC · tx ${claimed.tx ?? '?'}`);
+
+  const contractId = created.wallet.contractId;
+  const chain = rpcChainIo(config, { walletContractId: () => Promise.resolve(contractId) });
+  const penny = createPenny(platform, config, chain);
+  const balance = async (): Promise<bigint> => {
+    penny.wallet.invalidate();
+    return penny.wallet.balance(contractId);
+  };
+
+  // 4. A normal payment.
+  const res = await penny.fetch(new URL(ARTICLE, config.merchantsOrigin).toString(), undefined, {
+    approver: approveAll,
+    surface: 'web',
+  });
+  const [paid] = await penny.receipts.list({ limit: 1 });
+  record(
+    'pay x402 article',
+    res.status === 200 && paid?.status === 'settled',
+    `0.05 USDC · tx ${paid?.txHash ?? '?'}`,
+  );
+
+  // 5. Over the cap, with the client's cap check fooled: the chain must refuse.
+  const lyingChain: ChainIo = {
+    ...chain,
+    reader: {
+      ...chain.reader,
+      spendingLimitData: async (ruleId) => ({
+        ...(await chain.reader.spendingLimitData(ruleId)),
+        spending_limit: 10_000_000_000n, // "1000 USDC a day", whatever the policy says
+        spending_history: [],
+        cached_total_spent: 0n,
+      }),
+    },
+  };
+  const fooled = createPenny(platform, config, lyingChain);
+  const beforeOver = await balance();
+  try {
+    await fooled.fetch(new URL(FILE, config.merchantsOrigin).toString(), undefined, {
+      approver: approveAll,
+      surface: 'web',
+    });
+    record('over-cap refused on-chain', false, 'the 0.25 payment went through');
+  } catch (e) {
+    const moved = beforeOver - (await balance());
+    record(
+      'over-cap refused on-chain',
+      moved === 0n && refusedByChain(e),
+      `${chainError(e)} · balance moved ${formatUsdc(moved)}`,
+    );
+  }
+
+  // 6. Revoke with the passkey, from an admin view that can't touch the device's key (as when the PWA revokes
+  //    the extension), then pay with that key from a device record that hasn't heard of the revocation.
+  const adminDevices: DeviceKey[] = [{ ...device }];
+  const keepKey: KeyStore = { ...platform.keyStore, remove: () => Promise.resolve() };
+  const admin = createPasskeyWallet({
+    kit,
+    store: {
+      wallet: platform.store.wallet,
+      devices: {
+        list: () => Promise.resolve(adminDevices),
+        put: (d) => {
+          adminDevices[0] = d;
+          return Promise.resolve();
+        },
+      },
+    },
+    keyStore: keepKey,
+    config,
+    now: () => Date.now(),
+  });
+  const revoked = await admin.revokeDevice(device.id);
+  record(
+    'revoke device',
+    revoked.device.revoked,
+    `rule ${device.contextRuleId} removed · tx ${revoked.tx}`,
+  );
+  const stale = createPenny(platform, config, chain);
+  const beforeRevoked = await balance();
+  try {
+    await stale.fetch(new URL(ARTICLE, config.merchantsOrigin).toString(), undefined, {
+      approver: approveAll,
+      surface: 'web',
+    });
+    record('revoked key refused on-chain', false, 'the payment went through');
+  } catch (e) {
+    const moved = beforeRevoked - (await balance());
+    record(
+      'revoked key refused on-chain',
+      moved === 0n && refusedByChain(e),
+      `${chainError(e)} · balance moved ${formatUsdc(moved)}`,
+    );
+  }
+
+  const failed = results.filter((r) => !r.ok);
+  console.log(failed.length === 0 ? '\nAll steps passed.' : `\n${failed.length} step(s) failed.`);
+  process.exit(failed.length === 0 ? 0 : 1);
+}
+
+main().catch((e: unknown) => {
+  console.error(`✗ ${e instanceof Error ? e.message : String(e)}`);
+  process.exit(1);
+});

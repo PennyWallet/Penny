@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 59% (53 of 90 P0 tasks done, 9 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 60% (54 of 90 P0 tasks done, 9 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -61,10 +61,10 @@ The repo is **100% ready** when all of these are true:
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 6 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); design pass running (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
-| 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
+| 7. Proof + hardening | Dec 27 | 1 / 5 | 0 / 0 | 🟡 Integration script green twice on testnet (R7.02) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **53 / 90** | **0 / 13** | |
+| **Total** | | **54 / 90** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -214,7 +214,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 ## 11. Phase 7: Proof and hardening (Dec 27)
 
 - [ ] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx
-- [ ] **R7.02** `P0` `scripts/integration.ts` + `pnpm test:integration`: create, add device, x402, over-cap fails, revoked fails; prints hashes · Done when: runs green twice on testnet
+- [x] **R7.02** `P0` `scripts/integration.ts` + `pnpm test:integration`: create, add device, x402, over-cap fails, revoked fails; prints hashes · Done when: runs green twice on testnet · Evidence: green twice on testnet against `pnpm demo` (2026-12-21). Run 1: wallet `CBLXCZTA…ZOUM` deploy `4e12e318e801913755f84b79905b42f686a3f7063c54c386c9eaece266e322a1`, rule `be7dbd13…195b`, faucet `81bc18f9…09bc`, article `d62304fe09b7c351f44aebb50e8284118332768ec5ccda655439962eb0a071c0`, over-cap refused by the chain (`Error(Auth, InvalidAction)`, client fooled on purpose), revoke `6c9ce087…49bd8`, revoked key refused by the chain. Run 2: wallet `CCTIIGLK…UXY7` deploy `3020b00d…a378`, rule `15f6bc44…e36e`, faucet `f95dee0b…e544`, article `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, over-cap and revoked refused by the chain, revoke `0b740840…d7dd9`. Balance moved 0.00 on both refusals. MPP not included (P1, D22)
 - [ ] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm run setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any)
 - [ ] **R7.04** `P0` Performance check: auto-pay round trip < 5 s, approval sheet < 500 ms · Done when: measured numbers recorded
 - [ ] **R7.05** `P0` Security pass: every `Constraints.md` check, `ARCHITECTURE.md` §11 table, secrets scan, dependency list vs allowlist · Done when: findings fixed or logged as tasks
@@ -270,6 +270,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R7.02 (done) | `pnpm test:integration`: wallet, device, faucet, x402 payment, over-cap and revoked payments refused by the chain (client checks bypassed on purpose); green twice on testnet. Core `createPasskeyKit` takes a test authenticator for Node; `scripts/lib/soft-passkey.ts` |
 | 2026-12-21 | Claude (as Teescom) | R5.08, R5.09, R5.10 (done), R5.15 (new, in progress) | Devices with revoke (core `revokeDevice`; revoked `dev:r506` on testnet `f28a7358…7dea`, its next payment refused by the chain), History with all statuses and Clear history, Settings for auto-pay and site budget (applies to the next payment). New R5.15 for the user's premium design pass |
 | 2026-12-21 | Claude (as Teescom) | R5.06 (in progress), R5.02 (in progress) | `/pay?url=` with `ApprovalSheet`: paid the article (`93c150c4…5e72`) and the file (`90069eb3…b5b9`) in the in-app browser with a device key generated in IndexedDB; one payment per visit even when React re-runs effects; merchants paid routes get PWA-only CORS; spike 12 adds a rule for an outside key. Phone check left |
 | 2026-12-21 | Claude (as Teescom) | R5.05 (done), R5.02 (in progress) | Home: balance, QR address, on-chain cap meter, recent payments, "Get test funds"; core `rpcChainIo` (RPC-only balance, policy reads, receipt lookup); ui `Money`/`CapMeter`/`ReceiptRow` take formatted amounts (T22). Browser check: balance 0 → 2 USDC after a faucet claim (`23e1959b…41fa`) |
