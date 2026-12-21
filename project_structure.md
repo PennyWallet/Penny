@@ -219,7 +219,8 @@ apps/merchants/
    │  ├─ files.test.ts
    │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
-   │  ├─ faucet.ts                # POST /faucet : 2 USDC, rate-limited (M5)
+   │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory), CORS: PWA only (M5)
+   │  ├─ faucet.test.ts
    │  ├─ relay.ts                 # POST /relay : relayer proxy; holds the OZ API key (server-side only)
    │  └─ health.ts                # GET /health : RPC, facilitator, relayer, faucet balance, trustlines (M7)
    └─ content/                    # demo articles (articles/*.md: `# Title` + paragraphs) and files
@@ -270,6 +271,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ integration.ts                 # [P0] scripted testnet run; prints tx hashes (incl. on-chain failures)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
+   ├─ 07-faucet.ts                # R4.06: claims 2 USDC from the real faucet route on testnet, then shows the 429
    ├─ 06-article.ts               # R4.03, R4.05: pays a route (default /article/hello-paid-web) on the real merchants app on testnet
    └─ 05-facilitator.ts           # R4.12: settles a smart-account x402 payment through apps/merchants/src/facilitator.ts; records the fixture above
    ├─ package.json, tsconfig.json # private package; typecheck only; never imported by apps or packages
