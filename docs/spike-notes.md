@@ -143,3 +143,8 @@ Not part of the day 1 spike (P1).
 - Deploy through `/relay`: wallet `CCXGWNXEAHZQEJKDMERLATP26727NEJ2DH67OB3TDP7EGXLSXLWM3JFC`, tx `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a`, fee charged 874,925 stroops.
 - Passkey-signed admin change through `/relay` (add rule `dev:relay`, 5 USDC/day, ruleId 1): `73f7bd08702bc287857b55d81330347a783aef7556aec9262f6277fe7fe1e5ae`, fee charged 3,060,581 stroops.
 - `/health` reported `relayer: ok` with the sponsor address. Run: `pnpm --filter @penny/spike exec tsx 10-relay.ts`.
+
+### PWA onboarding code on testnet, 2026-12-21 (appended; R5.03)
+- Core's `createPasskeyWallet` (what `/onboard` calls) with a kit configured like `createPasskeyKit` (relayer = `RELAYER_URL`, indexer and Horizon off), a software passkey and in-memory storage, against the running `pnpm demo`: wallet `CBXB2P3KXNVEWFSPUZQEXYIWQVPSLHG3JZLMVALF6B3TGZ7N2MOLLVZA` deployed through `/relay`, tx `e2b4a0e2b5e6da40c11a1c975b08b967ebdaac5a94d174cd2b0e192872b26861`; after `disconnect()`, `connect()` restored the same wallet from the stored credential. Run: `scripts/spike/11-onboard.ts`.
+- In the in-app browser, `/onboard` built and reached `navigator.credentials.create` (Chrome logged its `pubKeyCredParams` notice); the system passkey prompt needs a person, so a real-passkey deploy is still to be confirmed by the user.
+- With the indexer off (it isn't a configured endpoint), `connect()` only finds wallets this browser created or connected; another browser profile can't find the wallet yet (R5.14).

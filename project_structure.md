@@ -100,6 +100,7 @@ packages/core/
 │  │  └─ expiry.test.ts
 │  ├─ wallet/
 │  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
+│  │  ├─ passkey-wallet.ts        # create/connect with the passkey via the kit (/relay, no indexer/Horizon); called by apps/web only (D11)
 │  │  ├─ wallet-service.test.ts
 │  │  ├─ cap-usage.ts             # usage from the policy's rolling history; local estimate fallback
 │  │  └─ cap-usage.test.ts
@@ -163,12 +164,13 @@ apps/web/
    ├─ vite-env.d.ts
    ├─ lib/
    │  ├─ public-env.ts            # allowlist of public config keys (no secret reaches the bundle; tested)
+   │  ├─ error-message.ts         # PennyError → the five user messages (O7)
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
    ├─ components/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav
    │  ├─ Link.tsx                 # in-app <a> without reload
    │  └─ Page.tsx                 # page heading + NotBuiltYet placeholder
-   ├─ penny.ts                    # createPenny(browserPlatform, config); passkey-enabled WalletService
+   ├─ penny.ts                    # passkeyWallet(): the only passkey use (D11); createPenny wiring follows (R5.05)
    ├─ routes/
    │  ├─ Onboard.tsx              # create/connect wallet, backup-passkey warning (W1, W2, W5)
    │  ├─ Home.tsx                 # balance, cap meters, recent payments, "Get test funds" (W3, W4, L3)
@@ -290,6 +292,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
    ├─ 09-pennyfetch.ts            # R3.18: createPenny().fetch pays the real article route on testnet (core key store, decide, sign once)
    ├─ 10-relay.ts                 # R4.07: kit with only relayerUrl deploys a passkey wallet and adds a rule through /relay (D24)
+   ├─ 11-onboard.ts               # R5.03: core createPasskeyWallet deploys through the demo's /relay and reconnects
    ├─ 08-health.ts                # R4.08: GET /health on the real app against testnet (one check made to fail on purpose)
    ├─ 07-faucet.ts                # R4.06: claims 2 USDC from the real faucet route on testnet, then shows the 429
    ├─ 06-article.ts               # R4.03, R4.05: pays a route (default /article/hello-paid-web) on the real merchants app on testnet
