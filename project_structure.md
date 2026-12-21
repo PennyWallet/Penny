@@ -109,6 +109,7 @@ packages/core/
 │  └─ types.ts                    # PaymentRequest, Decision, Receipt, DeviceKey, SiteRule, …
 └─ test/
    ├─ load-fixture.ts             # imports recorded fixtures as Responses (no Node APIs); never writes them
+   ├─ vite-raw.d.ts               # types for Vite `?raw` imports (config test reads the hub's .env.example)
    └─ fixtures/                   # recorded 402 responses from the spike: x402 v2 (402, paid, rejected), MPP; bad inputs are derived in tests
 ```
 

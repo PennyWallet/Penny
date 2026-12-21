@@ -594,6 +594,8 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 
 ## 12. Configuration (in `@penny/core`, validated with zod)
 
+`@penny/core` (`config/schema.ts`) parses only the **public** keys below; the secrets (`RELAYER_API_KEY`, `FACILITATOR_SECRET`, `FAUCET_SECRET`, `MERCHANT_*_SECRET`) and `FACILITATOR_MAX_FEE_STROOPS` are parsed by `apps/merchants` alone, so no browser bundle can receive them. A unit test keeps the schema in step with `.env.example`.
+
 ```
 NETWORK=stellar:testnet
 RPC_URL=https://soroban-testnet.stellar.org
