@@ -301,7 +301,7 @@ store DeviceKey + WalletRecord
 | CLI | Loopback HTTP server on `127.0.0.1:<random port>` (the OAuth-for-CLI pattern) |
 | CLI `--print` (headless, E20) | No callback: the CLI prints the URL and a terminal QR code; the PWA shows the `contractId` and the user pastes it into the CLI |
 
-The matching code stops a malicious link from registering an attacker's key: the user only approves if the code on the device matches the code in the PWA.
+The matching code stops a malicious link from registering an attacker's key: the user only approves if the code on the device matches the code in the PWA. The PWA also refuses a link whose `cb` isn't an extension ID or a loopback URL, and a cap above the surface's default (T23); devices read the rule over RPC (`get_context_rule` by simulation).
 
 `verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
 
@@ -656,7 +656,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T22**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T23**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
