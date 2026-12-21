@@ -31,7 +31,7 @@ Already cloned without submodules? Run `git submodule update --init --recursive`
 | [PennyWallet/Penny-core](https://github.com/PennyWallet/Penny-core) | `packages/` | `@penny/core` and `@penny/ui` |
 | [PennyWallet/Penny-web](https://github.com/PennyWallet/Penny-web) | `apps/web/` | The PWA |
 | [PennyWallet/Penny-extension](https://github.com/PennyWallet/Penny-extension) | `apps/extension/` | The MV3 extension |
-| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo merchants, faucet, relayer proxy, health |
+| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo merchants, faucet, fee sponsor (`/relay`), health |
 
 ## What's real and what's mocked
 <!-- R9.01: AI answers (canned?), which limits are on-chain vs client-side, fallbacks chosen at gate G1. -->

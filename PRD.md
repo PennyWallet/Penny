@@ -224,7 +224,7 @@ Summary only. The detailed task list, dependencies, gates and live status are in
 |---|---|
 | Dec 21–22 | **Spike (go/no-go):** passkey wallet, device key under the spending-limit policy, one x402 and one MPP payment from the smart account; check that cap usage is readable and how keys plug into the kit. Decide on the fallback and on L8. |
 | Dec 23 | `core`: adapters, validation, approval logic, queue, sign-once receipts, amount handling, plus unit tests |
-| Dec 24 | `pnpm run setup` from an empty testnet, demo merchants, faucet, relayer proxy, health check; web app onboarding |
+| Dec 24 | `pnpm run setup` from an empty testnet, demo merchants, faucet, `/relay` fee sponsor, health check; web app onboarding |
 | Dec 25 | Web app: approval sheet, payment links, devices, history; pairing approval page; F1, F3–F5 end to end in the web app |
 | Dec 26 | Extension: pairing, GET 402 detection, approval window, retry, popup; F2–F6 |
 | Dec 27 | Revoke (F7) and the scripted integration run; then L8 (Rust site budget) if the spike passed, otherwise the CLI (P1) |

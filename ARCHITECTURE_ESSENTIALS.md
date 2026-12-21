@@ -19,7 +19,7 @@
 7. **Passkey only in the PWA.** The extension and CLI get device keys by pairing through PWA `/approve`.
 8. **Sign only after approval, once per request. Never re-sign on retry**; resend the stored payload.
 9. **No passkey payment path.** Over the cap = deny.
-10. **Testnet only. No secrets in git.** The relayer API key stays in the merchants server (`/relay`).
+10. **Testnet only. No secrets in git.** Fee-paying keys (facilitator, `/relay` sponsor) stay in the merchants server.
 11. **Setup must work on an empty testnet.** Never hard-code IDs from our own past deployments.
 12. **Every contribution updates `ROADMAP.md`** in the same change (status, evidence, counts, log line).
 
@@ -92,7 +92,7 @@
 - The MV3 worker can die at any time: persist before signing, reconcile on startup.
 - Ledgers got faster in Protocol 28: never use fixed ledger counts for expiry.
 - Don't trust the pairing callback alone; check the rule on-chain.
-- Shared testnet services (facilitator, relayer, RPC) can be down: check `/health` before debugging our code.
+- Shared testnet services (RPC, friendbot) can be down: check `/health` before debugging our code.
 
 ## Open [VERIFY] items (day 1 spike)
 - ~~MPP on SDK 17.4~~ **Answered: no.** 0.7.1 crashes on SDK 17.4 and rejects C-address payers; MPP is P1 (D22). Never import `viem` ourselves.

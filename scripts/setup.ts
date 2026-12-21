@@ -38,6 +38,7 @@ const FAUCET_MAX_XLM = '5000';
 
 const ACCOUNTS = [
   { key: 'FACILITATOR_SECRET', label: 'facilitator', usdc: false },
+  { key: 'RELAY_SPONSOR_SECRET', label: 'relay sponsor', usdc: false },
   { key: 'FAUCET_SECRET', label: 'faucet', usdc: true },
   { key: 'MERCHANT_ARTICLE_SECRET', label: 'merchant (article)', usdc: true },
   { key: 'MERCHANT_AI_SECRET', label: 'merchant (ai)', usdc: true },
@@ -238,11 +239,6 @@ async function main(): Promise<void> {
   parseConfig(env); // the public half must already be valid for every surface
   writeEnvFile(outPath, templateText, env);
   console.log(`  wrote ${outPath} (secrets not shown)`);
-  if ((env['RELAYER_API_KEY'] ?? '') === '') {
-    console.log(
-      '  note: RELAYER_API_KEY is empty, so /relay stays off until one is pasted in (R2.12)',
-    );
-  }
   console.log('\n✓ Setup done. Next: pnpm demo');
 }
 

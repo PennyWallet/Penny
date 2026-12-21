@@ -15,7 +15,7 @@
 4. **The passkey lives only in the PWA.** Passkeys are bound to the PWA's domain. Every other surface gets its own device key by **pairing** with the PWA (CH1).
 5. **Sign once, only after approval, and never re-sign automatically** (CH6, CH7). This prevents double charges and expired signatures.
 6. **No custom contract on the critical path.** Use the OpenZeppelin smart account and spending-limit policy through the Smart Account Kit. One small custom Rust policy (per-site budget) is P1, built only if the spike passes (CH11).
-7. **The user never pays fees or sees a seed phrase.** Fees are paid by the x402 facilitator, the MPP server's sponsored path, or the OpenZeppelin relayer for account operations.
+7. **The user never pays fees or sees a seed phrase.** Fees are paid by the x402 facilitator, the MPP server's sponsored path, or our own `/relay` sponsor for account operations (D24).
 8. **Use the official libraries over hand-parsing:** `@x402/stellar`, `@stellar/mpp` with `mppx`, and `smart-account-kit`.
 9. **Rebuildable from an empty testnet** (CH10). Nothing depends on our own past deployments still existing.
 
@@ -37,8 +37,8 @@
                          └──────────▲─────────────────────▲──────────────────────────────▲──────────────────────┘
                                     │ settle (fee paid)    │ deploy / add rule (relayed)  │ settle (sponsored)
                     ┌───────────────┴──────┐   ┌───────────┴──────────┐        ┌──────────┴───────────┐
-                    │ x402 facilitator     │   │ OZ Relayer / Channels │        │ MPP server (merchant) │
-                    │ (OZ Channels testnet)│   │ via relayer proxy     │        │ @stellar/mpp charge   │
+                    │ x402 facilitator     │   │ /relay fee sponsor    │        │ MPP server (merchant) │
+                    │ (OZ Channels testnet)│   │ (merchants, D24)      │        │ @stellar/mpp charge   │
                     └───────────▲──────────┘   └───────────▲──────────┘        └──────────▲───────────┘
                                 │ /verify /settle          │                              │
                     ┌───────────┴──────────┐               │                              │
@@ -68,7 +68,7 @@
 | Monorepo | **pnpm workspaces** (no Turborepo, CH9) | `pnpm -r` / `--filter` is enough |
 | Stellar SDK | `@stellar/stellar-sdk` **17.4.x** | Install a single copy, shared with smart-account-kit |
 | Smart accounts | `smart-account-kit` **0.11.x**; account WASM `stellar-accounts v0.8.0` (`c514d35e…`); v0.8.0 spending-limit policy | Testnet IDs are in the kit's `docs/deployments-stellar-accounts-0.8-*.md` |
-| Fee sponsoring | **OpenZeppelin Relayer / Channels** (testnet), through a relayer proxy route in `apps/merchants` | API key stays server-side |
+| Fee sponsoring | **Our own sponsor at `/relay` in `apps/merchants`** (D24): the kit's `{func, auth}` submitted with a server-held fee key; deploys of the account WASM and calls into it only | Sponsor key stays server-side |
 | x402 | `@x402/stellar` plus the x402 v2 client and server packages; facilitator: **our own, in `apps/merchants`** (official scheme, raised fee ceiling, policy event allowed; D23) | |
 | MPP | `@stellar/mpp`, `mppx` | Charge intent, **pull** mode, sponsored path |
 | Network | Stellar **testnet**, Protocol 30, RPC `https://soroban-testnet.stellar.org` | |
@@ -77,7 +77,7 @@
 | Extension | **WXT** (Manifest V3) + React, shares `@penny/ui` with the PWA | Chrome/Chromium only; disabled in incognito |
 | Local storage | **Dexie** (IndexedDB) in the browser; JSON file in `~/.config/penny/` for the CLI | |
 | CLI (P1) | Node, **commander**, `open`, `qrcode-terminal` | Binary `stellar-pay` |
-| Merchant servers | **Hono 4** on Node (`@x402/hono` requires < 5) | Three demo merchants, faucet, relayer proxy, health check |
+| Merchant servers | **Hono 4** on Node (`@x402/hono` requires < 5) | Three demo merchants, faucet, `/relay` fee sponsor (D24), health check |
 | Testing | **Vitest** (unit) + one scripted testnet integration run (no Playwright, CH9) | |
 | Lint/format | ESLint + Prettier, `tsc --noEmit`, gitleaks in CI | |
 | P1 contract | Rust, `soroban-sdk` **30.0.0**, Stellar CLI **30.0.1** | Per-site budget policy |
@@ -94,7 +94,7 @@ penny/
 │  ├─ web/                 # PWA (P0): passkey owner, onboarding, dashboard, /pay, /approve
 │  ├─ extension/           # WXT MV3 extension (P0)
 │  ├─ cli/                 # stellar-pay (P1)
-│  └─ merchants/           # Hono: article (x402), ai (MPP), files (x402), faucet, relayer proxy, /health
+│  └─ merchants/           # Hono: article (x402), ai (MPP), files (x402), faucet, /relay sponsor, /health
 ├─ packages/
 │  ├─ core/                # adapters, decide(), queue, signer, wallet service, pairing, store interfaces, config (zod)
 │  └─ ui/                  # shared React components (ApprovalSheet, CapMeter, ReceiptRow, PairingCode)
@@ -137,7 +137,7 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 1. The merchant or facilitator builds the transaction: `invokeHostFunction(USDC.transfer(wallet, payTo, amount))`.
 2. Auth entry credentials: address = `wallet`, signature = smart-account signature (device-key signature + `context_rule_ids = [dev:<id>]`).
 3. During execution the USDC SAC calls `wallet.require_auth()` → `__check_auth` → rule `dev:<id>` → Ed25519 verifier checks the device signature → spending-limit policy records the amount and rejects over the cap (→ site-budget policy, if installed).
-4. The fee source is the facilitator, MPP server or relayer, never the user.
+4. The fee source is the facilitator, MPP server or `/relay` sponsor, never the user.
 
 ### 5.3 Auth digest and expiry
 - Signers sign the kit's **`auth_digest`** (scheme `preimage-v1` for v0.8.0), never the raw payload. Always sign through the kit's auth-entry API.
@@ -154,7 +154,7 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 `pnpm run setup` must succeed on a freshly reset testnet. (`pnpm setup` without `run` is pnpm's own built-in command and never reaches our script.)
 - Generates and friendbot-funds the facilitator, faucet and three merchant accounts. Keys are written to `.env` (mode 600) right after they are generated, so a failure later never loses funded keys; reruns keep them, and `--fresh` replaces them. Hand-entered values (`RELAYER_API_KEY`) always survive a rerun.
 - Creates **USDC trustlines** for every G-address that receives USDC (merchants, faucet), then funds the faucet with testnet USDC bought on the **testnet DEX** with friendbot XLM (spike R2.10). If the DEX has no liquidity, setup stops and names the one manual step: send USDC to the faucet address, then rerun.
-- `RELAYER_API_KEY` is not generated: it is pasted in by hand, and while it is empty `/relay` stays off (R2.12).
+- `RELAY_SPONSOR_SECRET` is generated and friendbot-funded like the facilitator (D24). `RELAYER_API_KEY` (OZ Channels) is unused in the MVP and left empty.
 - Reads shared contract IDs (verifiers, spending-limit policy, account WASM hash) from config, checks they exist on-chain, and fails with a clear message if SDF has redeployed them.
 - Deploys our own contracts (site-budget, if built) and **extends their TTL**.
 - Never relies on IDs or hashes from a previous run. The README's transaction hashes are evidence, not dependencies.
@@ -518,7 +518,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `GET /files/:id` | x402 | 0.25 USDC | File download (over the auto-pay limit, so it always asks) |
 | `GET /drain` | x402 | 0.09 USDC, repeating | Demo page that tries to pay in a loop, to show the site budget and rate limit stopping it |
 | `POST /faucet` | none | none | Sends 2 test USDC to a C-address; rate-limited |
-| `POST /relay` | none | none | Relayer proxy for the kit; holds the OZ API key server-side |
+| `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, 2 XLM fee ceiling, 20/min |
 | `GET /health` | none | none | Checks RPC, facilitator, relayer, faucet balance and merchant trustlines (B12) |
 | `GET /` | none | none | Index page with links, "Pay with Penny" payment links and QR codes |
 
@@ -600,14 +600,14 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 | Asset spoofing ("USDC" from a fake issuer) | Match on **SAC contract ID** only |
 | Popup spam (E15) | One approval window per origin; mute after 3 rejections |
 | History leaks browsing (E18) | Path only, no query strings; "Clear history"; extension disabled in incognito |
-| Secrets in the repo | `.env` git-ignored; setup generates testnet keys; relayer key only in `/relay`; gitleaks in CI |
+| Secrets in the repo | `.env` git-ignored; setup generates testnet keys; relay sponsor key only in `/relay`; gitleaks in CI |
 | Unaudited kits | Testnet only; banner in the UI and the README |
 
 ---
 
 ## 12. Configuration (in `@penny/core`, validated with zod)
 
-`@penny/core` (`config/schema.ts`) parses only the **public** keys below; the secrets (`RELAYER_API_KEY`, `FACILITATOR_SECRET`, `FAUCET_SECRET`, `MERCHANT_*_SECRET`) and `FACILITATOR_MAX_FEE_STROOPS` are parsed by `apps/merchants` alone, so no browser bundle can receive them. A unit test keeps the schema in step with `.env.example`.
+`@penny/core` (`config/schema.ts`) parses only the **public** keys below; the secrets (`RELAY_SPONSOR_SECRET`, `RELAYER_API_KEY`, `FACILITATOR_SECRET`, `FAUCET_SECRET`, `MERCHANT_*_SECRET`) and `FACILITATOR_MAX_FEE_STROOPS` are parsed by `apps/merchants` alone, so no browser bundle can receive them. A unit test keeps the schema in step with `.env.example`.
 
 ```
 NETWORK=stellar:testnet
@@ -619,7 +619,8 @@ ED25519_VERIFIER=…
 SPENDING_LIMIT_POLICY=…
 SITE_BUDGET_POLICY=…         # P1, written by setup if built
 RELAYER_URL=http://localhost:8787/relay
-RELAYER_API_KEY=…            # secret, merchants server only
+RELAY_SPONSOR_SECRET=…       # secret, merchants server only; pays /relay fees (D24)
+RELAYER_API_KEY=             # OZ Channels; unused in the MVP (D24)
 FACILITATOR_SECRET=…         # secret, merchants server only; pays x402 settle fees (D23)
 FACILITATOR_MAX_FEE_STROOPS=5000000
 PWA_ORIGIN=http://localhost:5173
@@ -655,7 +656,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D21**); library choices are **T1–T21**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T21**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|

@@ -243,6 +243,19 @@ Accepted · 2026-12-21 · *Decided by the user ("Our own in merchants", R2.13)*
 
 ---
 
+## D24. `/relay` is our own fee sponsor, not an OZ Channels proxy
+Accepted · 2026-12-21 · *Agent decision under the user's standing "follow your recommendation", same pattern the user chose in D23; revisit with the user*
+- **Context:** W1 (P0) needs wallet deploys and admin changes with sponsored fees, and the design sent them to OpenZeppelin Relayer / Channels through `/relay`. The SDF relayer proxy timed out during the spike, there is no OZ Channels key (R2.12), and the Channels docs (1.3 and 1.10, read 2026-12-21) don't document a hosted testnet endpoint, its auth header or its body format (spike notes, R4.07). Onboarding (R5.03) was blocked on it.
+- **Choice:** `POST /relay` in `apps/merchants` sponsors the transaction itself. smart-account-kit, configured with only `relayerUrl`, posts `{func, auth}`; the server makes its own friendbot-funded key (`RELAY_SPONSOR_SECRET`, written by setup) the transaction source and fee payer, simulates with the caller's signed auth entries, signs, submits, waits, and answers in the Channels response shape the kit reads.
+- **Abuse limits:** only two host functions, a deploy of `ACCOUNT_WASM_HASH` or a call into a contract running it (checked on-chain); `{xdr}` (fee-bumping arbitrary signed transactions) refused; 2 XLM fee ceiling per transaction; one submission at a time; 20 per minute globally; CORS to the PWA origin. `/health` checks the sponsor's XLM.
+- **Why:** keeps "the user never pays fees" true with no shared service in the path, like D23. The kit's auth-entry deploy route only needs a fee payer; the kit signs its shared deployer's auth entry itself, and our sponsor never funds, pays for or signs as that deployer (Constraints.md §3.2).
+- **Evidence:** a kit with only `relayerUrl` deployed a passkey wallet through `/relay` (`eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a`, fee 0.087 XLM) and added a device rule with the passkey (`73f7bd08702bc287857b55d81330347a783aef7556aec9262f6277fe7fe1e5ae`, fee 0.306 XLM). Run: `scripts/spike/10-relay.ts`.
+- **Rejected:** an OZ Channels proxy (no key, endpoint undocumented); a per-browser friendbot-funded deployer key (puts a fee-paying secret in the browser and calls friendbot, an endpoint not in config, from the PWA).
+- **Trade-off:** anyone who can reach the server can make it pay for deploys and smart-account calls up to the rate limit. Testnet XLM only; fine for a demo server, not for production.
+- **Revisit when:** an OZ Channels key and endpoint are available (`RELAYER_API_KEY` is kept, unused), or before any non-testnet use.
+
+---
+
 # Tech stack and libraries
 
 ## T1. TypeScript (strict) everywhere except contracts

@@ -235,7 +235,7 @@ apps/merchants/
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
    │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory), CORS: PWA only (M5)
    │  ├─ faucet.test.ts
-   │  ├─ relay.ts                 # POST /relay : relayer proxy; holds the OZ API key (server-side only)
+   │  ├─ relay.ts                 # POST /relay : our own fee sponsor for the kit (D24); sponsor key server-side only
    │  ├─ health.ts                # GET /health : RPC, facilitator, faucet balance, merchant trustlines, relayer; each check alone, named reasons (M7)
    │  └─ health.test.ts
    └─ content/                    # demo articles (articles/*.md: `# Title` + paragraphs) and files
@@ -289,6 +289,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
    ├─ 09-pennyfetch.ts            # R3.18: createPenny().fetch pays the real article route on testnet (core key store, decide, sign once)
+   ├─ 10-relay.ts                 # R4.07: kit with only relayerUrl deploys a passkey wallet and adds a rule through /relay (D24)
    ├─ 08-health.ts                # R4.08: GET /health on the real app against testnet (one check made to fail on purpose)
    ├─ 07-faucet.ts                # R4.06: claims 2 USDC from the real faucet route on testnet, then shows the 429
    ├─ 06-article.ts               # R4.03, R4.05: pays a route (default /article/hello-paid-web) on the real merchants app on testnet

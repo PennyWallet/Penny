@@ -24,13 +24,13 @@ flowchart LR
   end
 
   subgraph OURS["Our dev server (semi-trusted)"]
-    MER["apps/merchants :8787<br/>demo merchants, /faucet,<br/>/relay (holds OZ API key), /health"]
+    MER["apps/merchants :8787<br/>demo merchants, /faucet,<br/>/relay (fee sponsor, D24), /health"]
   end
 
   subgraph THIRD["Third parties (untrusted)"]
     SITE["Any 402 website"]
     FAC["x402 facilitator<br/>(in apps/merchants, D23)"]
-    REL["OZ Relayer / Channels"]
+    REL["/relay sponsor key (D24)"]
     RPC["Stellar RPC"]
   end
 
@@ -66,7 +66,7 @@ flowchart LR
 | A3 | A device key belongs to this user | **Pairing**: matching 6-char code, passkey approval, on-chain verification | A new `dev:<id>` rule | User's eyes (code) + chain (rule exists with that key) |
 | A4 | The PWA may talk to the extension | `externally_connectable` limited to the PWA origin | Delivering `{contractId, ruleId}` after pairing | Browser |
 | A5 | The CLI's callback is local | Loopback server on `127.0.0.1:<random port>` | Delivering `{contractId, ruleId}` | OS; still verified on-chain |
-| A6 | Our server may use the relayer | OZ Channels **API key**, only inside `/relay` | Sponsored fees | Relayer service |
+| A6 | Our server pays account-operation fees | `RELAY_SPONSOR_SECRET`, only inside `/relay` (D24) | Sponsored fees | Stellar testnet |
 | A7 | A payment is for this request only | Auth entry binds asset, amount, payee and network; nonce; expiry ≤ 120 s | One settlement | On-chain |
 | A8 | The user agreed to this payment | `decide()` → `auto` (trusted site, under limits) or explicit approval in the sheet | Signing with the device key | Client (defense in depth; A2 is the hard limit) |
 
@@ -85,7 +85,7 @@ sequenceDiagram
   participant W as PWA
   participant A as Authenticator
   participant M as merchants /relay
-  participant R as OZ Relayer
+  participant R as /relay sponsor (D24)
   participant C as Stellar testnet
   participant F as merchants /faucet
 
@@ -93,8 +93,8 @@ sequenceDiagram
   W->>A: WebAuthn create, rpId is the PWA domain
   A-->>W: credentialId + public key
   W->>M: deploy smart account {func, auth}
-  M->>R: forward with API key
-  R->>C: submit (relayer pays fee)
+  M->>R: sponsor becomes the tx source
+  R->>C: submit (sponsor pays fee)
   C-->>W: contractId (C-address)
   W->>W: generate web device key (stored in IndexedDB)
   W->>A: WebAuthn assert (owner rule)
@@ -298,7 +298,7 @@ stateDiagram-v2
 | PWA, extension, CLI | Any 402 site | `GET <url>` | Nothing personal (plus the site's own cookies in the browser) | 402 requirements or content | None |
 | PWA, extension, CLI | Any 402 site | `GET <url>` + x402 payment header or `Authorization: Payment` | Signed auth entry (wallet address, amount, payee) | Content + settlement / receipt header | A7 |
 | PWA, extension, CLI | Stellar RPC | JSON-RPC: `getLedgerEntries`, `simulateTransaction`, `getLatestLedger`, `getTransaction` | Contract address, rule IDs, tx hashes | Balance, rules, cap usage, ledger times | None |
-| PWA | merchants `/relay` | `POST {func, auth}` or `{xdr}` | Signed admin operations (deploy, add/remove rule) | Tx hash | A1 inside the payload |
+| PWA | merchants `/relay` | `POST {func, auth}` (`{xdr}` refused) | Signed admin operations (deploy, add/remove rule) | Tx hash | A1 inside the payload |
 | PWA | merchants `/faucet` | `POST {wallet}` (CORS: the PWA origin only) | Wallet address (C-address) | Tx hash; or 429 `rate_limited` + `Retry-After`, 503 `faucet_empty` + the faucet's public address, 400, 502 | Rate limit only (1 claim / 10 min / wallet, in memory) |
 | PWA → extension | Extension | `chrome.runtime.sendMessage(extId, …)` | `{contractId, ruleId}` | Ack | A4 |
 | PWA → CLI | Loopback | `POST http://127.0.0.1:<port>/callback` | `{contractId, ruleId}` | Ack | A5 |
@@ -308,7 +308,7 @@ stateDiagram-v2
 
 | From | To | Sends | Secret used |
 |---|---|---|---|
-| `/relay` | OZ Relayer / Channels | `{func, auth}` / `{xdr}` from the PWA | `RELAYER_API_KEY` |
+| `/relay` | Stellar testnet RPC | `{func, auth}` from the PWA, sponsor as source | `RELAY_SPONSOR_SECRET` |
 | x402 routes | in-process x402 facilitator (`verify`, `settle`, D23) | The payer's signed payload | Facilitator fee key (`FACILITATOR_SECRET`) |
 | MPP route | Stellar RPC | Rebuilt transaction (server pays fee) | Merchant key |
 | `/faucet` | Stellar RPC | USDC transfer to the wallet | `FAUCET_SECRET` |
@@ -339,7 +339,6 @@ stateDiagram-v2
 | A merchant you pay | Your wallet address, amount, time; your IP and its own cookies (normal web) |
 | A merchant you **don't** pay | That someone hit their 402 (as with any page view) |
 | x402 facilitator | The payer address, payee and amount for x402 payments |
-| OZ Relayer | Your wallet address and admin operations (deploy, add/remove device) |
 | Stellar RPC provider | Which contract you read, from your IP |
-| Our merchant server (`/relay`, `/faucet`) | Your wallet address |
+| Our merchant server (`/relay`, `/faucet`) | Your wallet address and admin operations (deploy, add/remove device) |
 | Anyone reading the chain | Every payment's amount, payee and time from your wallet |
