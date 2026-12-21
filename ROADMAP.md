@@ -50,21 +50,21 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 50% (44 of 88 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 51% (45 of 88 P0 tasks done, 5 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 10 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
-| 3. `packages/core` | Dec 23 | 16 / 17 | 0 / 1 | 🟡 Built and unit-tested; R3.18 (testnet run) waits on R4.12 |
-| 4. Setup + demo merchants | Dec 24 | 8 / 11 | 0 / 2 | 🟡 All but R4.07 (relay), R4.09 (QR, phone) and R4.13 (user OK) done |
+| 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
+| 4. Setup + demo merchants | Dec 24 | 8 / 11 | 0 / 2 | 🟡 All but R4.07 (blocked: relayer key), R4.09 (QR, phone) and R4.13 (user OK) done |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **44 / 88** | **0 / 13** | |
+| **Total** | | **45 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -154,7 +154,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R3.15** `P0` `wallet-service.ts` + `cap-usage.ts` (estimated fallback) · Req: L3 · Needs: R2.03 · Done when: works against testnet in a manual check; unit tests with a fake reader · Evidence: Penny-core `074a61b` (PennyWallet/Penny-core#5): `cap-usage.test.ts`, `wallet-service.test.ts` (fake reader: 15 s cache, shared reads, B9 fallback, D9 issuer check). Manual testnet read 2026-12-21 of spike wallet `CD6V3XRO…` at ledger 6367741: balance 9.83 USDC, rule 1 spent 0.16 = policy `cached_total_spent`, 4.84 remaining
 - [x] **R3.16** `P0` `pairing.ts`: code, approve URL (fragment), on-chain verification · Req: L2 · Done when: tests; a callback with a mismatched key is rejected · Evidence: Penny-core `a28531f` (PennyWallet/Penny-core#6): `pairing.test.ts` (stable 6-char code with a known-vector check, fragment-only URL round trip, attacker key / missing rule / extra or delegated signer / wrong verifier / wrong target / missing policy rejected, malformed callback rejected without a chain read, RPC failure → NETWORK_ERROR)
 - [x] **R3.17** `P0` `createPenny()` public API and `index.ts` exports only · Needs: all above · Done when: `apps/*` can import only from `@penny/core` · Evidence: Penny-core `be727b0` (PennyWallet/Penny-core#8): `penny.test.ts` (setup and pairing refusals, pass-through, pairing on the configured origin, startup reconcile; index exports the entry point and keeps decide/signing/protocol internals private); core `package.json` exports `.` only
-- [ ] **R3.18** `P0` Testnet run of `protocols/x402-payment.ts` through `pennyFetch`: a real x402 payment from the smart account via the device key, settled by the merchants' facilitator · Req: PAY6 · Needs: R3.13, R4.12 · Done when: tx hash recorded; found while building R3.13 (the builder needs RPC simulation, so unit tests fake it)
+- [x] **R3.18** `P0` Testnet run of `protocols/x402-payment.ts` through `pennyFetch`: a real x402 payment from the smart account via the device key, settled by the merchants' facilitator · Req: PAY6 · Needs: R3.13, R4.12 · Done when: tx hash recorded; found while building R3.13 (the builder needs RPC simulation, so unit tests fake it) · Evidence: `scripts/spike/09-pennyfetch.ts`: `createPenny(...).fetch` paid the real article route, `899d8dd6b227745443eda02219d9a25b85f080f179ae7290c366517956dcb80e` (core key store, decide → ask, sign once, receipt `settled` with the tx hash); device rule added by the passkey `c97a29f3…3c54` (spike notes, R3.18)
 
 ---
 
@@ -166,7 +166,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R4.04** `P1` `GET /ai/answer`: MPP charge, 0.02 USDC, canned answers labeled · Req: M2 · Needs: R4.02, R3.06 · Done when: Penny pays it on testnet (tx hash) · Moved P0→P1 at G1 (D22, user)
 - [x] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet · Evidence: `apps/merchants/src/routes/files.ts` + `files.test.ts` (4 tests, incl. price 0.25 > core `DEFAULT_SETTINGS.autoPayLimit` 0.10, so `decide()` returns `ask` per core test "10 asks over_autopay"; the sheet itself is PWA work, Phase 5); testnet payment of the real route `9b0a87c3…74fa` (spike notes, R4.05)
 - [x] **R4.06** `P0` `POST /faucet`: 2 USDC, 1 claim / 10 min / wallet, clear "empty" error · Req: M5, W4 · Done when: rate limit tested · Evidence: `apps/merchants/src/routes/faucet.ts` + `faucet.test.ts` (8 tests: 429 at 10 min − 1 ms, allowed at exactly 10 min; per wallet; 3 concurrent claims pay once; empty → 503 `faucet_empty` with the faucet address and the claim kept free; failed send frees the claim; C-addresses only; CORS PWA only); testnet claim `1344c6a1…639a` then 429 (spike notes, R4.06)
-- [ ] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works
+- [!] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works · Blocked: needs an OZ Channels API key and the hosted testnet endpoint (path, auth header, body wrapping). The docs don't state them (spike notes, R4.07, 2026-12-21), and the kit posts bare `{func, auth}`/`{xdr}`. Unblocked by R2.12 (the user obtains a key and the endpoint)
 - [x] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason · Evidence: `apps/merchants/src/routes/health.ts` + `health.test.ts` (10 tests: each of rpc, facilitator missing / low XLM, faucet empty / no trustline, merchant trustline fails alone with its reason while the rest stay ok; hung → `timeout`, throwing → `unreachable`; no secrets in the body); testnet run with the trustline check failing on purpose (spike notes, R4.08). The relayer check reports `skipped` until R4.07
 - [~] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network · Progress: index page with every route, price and a Pay with Penny link (built from the request origin, so LAN addresses work), and our own 402 page for browsers without Penny (Penny-merchants PR #8; checked in the in-app browser). Left: QR codes (`qrcode` is not on the merchants allowlist: needs the user's OK) and the phone check, which needs the PWA served where a phone can use passkeys (HTTPS, not a LAN `http://` address)
 - [x] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs · Evidence: `scripts/demo.ts` + `scripts/lib/health-report.test.ts`; run against a fresh `setup --out` env on testnet: merchants up, health printed (rpc, facilitator, faucet, trustlines ok; relayer skipped), PWA up on :5173, URLs printed, Ctrl+C stopped both. The extension build step runs and reports its failure: the extension entrypoints are still Phase 6 stubs
@@ -268,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R3.18 (done), R4.07 (blocked) | Penny's own pipeline paid the real article route on testnet (`899d8dd6…b80e`; core key store, decide, sign once, settled receipt); Phase 3 complete. `/relay` blocked: no key, and the hosted Channels endpoint is undocumented (spike notes) |
 | 2026-12-21 | Claude (as Teescom) | R4.10 (done) | `pnpm demo`: merchants, health report, extension build (reports the stub's failure), PWA, URLs, clean Ctrl+C; run against a fresh setup env; `zod` added to `@penny/scripts` (allowlisted everywhere) |
 | 2026-12-21 | Claude (as Teescom) | R4.09 (in progress) | Demo index page (links, Pay with Penny links from the request origin) and our own 402 page in place of the library's developer notice; QR codes wait on the user (dependency); Penny-merchants PR #8 |
 | 2026-12-21 | Claude (as Teescom) | R4.08 (done) | `GET /health`: rpc, facilitator, faucet, merchant trustlines, relayer (skipped until R4.07); each fails alone with a named reason; testnet run; Penny-merchants PR #7 |
