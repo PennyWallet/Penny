@@ -10,6 +10,8 @@
  *    whole cap is free, so `decide()` lets it through; only the wallet's spending-limit policy stops it.
  * 6. Revoke the device (passkey), then pay with its key, as a stale device that hasn't heard would:
  *    refused ON-CHAIN (the rule is gone).
+ * 7. Pair another device (outside key, extension cap) as PWA /approve does, then verify it the way the device
+ *    does, through RPC only; a different key and the revoked rule from step 6 must both fail the check.
  *
  * MPP is P1 (D22) and not run here. Node has no WebAuthn, so the passkey is a software authenticator running
  * the kit's real passkey code path (verified on-chain by the real WebAuthn verifier); the PWA uses the
@@ -19,7 +21,7 @@
  *
  * Usage: pnpm test:integration [--env <file>]   (default: the hub .env from `pnpm run setup`; never printed)
  *
- * Roadmap: R7.02 · Design: ARCHITECTURE.md §9.4
+ * Roadmap: R7.02, R5.07 · Design: ARCHITECTURE.md §9.4
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -32,6 +34,7 @@ import {
   createPasskeyKit,
   createPasskeyWallet,
   createPenny,
+  DEFAULTS,
   formatUsdc,
   parseConfig,
   PennyDb,
@@ -44,6 +47,7 @@ import {
   type PennyConfig,
   type Platform,
 } from '@penny/core';
+import { Keypair } from '@stellar/stellar-sdk';
 import { healthReport } from './lib/health-report.js';
 import { SoftPasskey } from './lib/soft-passkey.js';
 
@@ -257,6 +261,33 @@ async function main(): Promise<void> {
       `${chainError(e)} · balance moved ${formatUsdc(moved)}`,
     );
   }
+
+  // 7. Pairing (R5.07): the PWA approves another device's key; the device checks the result on-chain itself,
+  //    through RPC only (penny.pairing.verify → rpcChainIo rules). A wrong key and the removed rule must fail.
+  const outside = Keypair.random().publicKey();
+  const paired = await wallet.approvePairing({
+    publicKey: outside,
+    label: 'integration extension',
+    surface: 'extension',
+    capUsdc: DEFAULTS.extensionCapPerDay.toString(),
+  });
+  record(
+    'pair another device',
+    paired.callback.contractId === contractId,
+    `rule ${paired.callback.ruleId} for an outside key · tx ${paired.tx}`,
+  );
+  const device_ = createPenny(platform, config, chain); // the device's own view: chain reads only
+  const ok = await device_.pairing.verify(paired.callback, outside);
+  const wrongKey = await device_.pairing.verify(paired.callback, Keypair.random().publicKey());
+  const goneRule = await device_.pairing.verify(
+    { contractId, ruleId: device.contextRuleId },
+    device.publicKey,
+  );
+  record(
+    'device verifies pairing on-chain',
+    ok.ok && !wrongKey.ok && !goneRule.ok,
+    `this key: ${ok.ok ? 'ok' : ok.reason} · other key: ${wrongKey.ok ? 'ok' : wrongKey.reason} · revoked rule: ${goneRule.ok ? 'ok' : goneRule.reason}`,
+  );
 
   const failed = results.filter((r) => !r.ok);
   console.log(failed.length === 0 ? '\nAll steps passed.' : `\n${failed.length} step(s) failed.`);

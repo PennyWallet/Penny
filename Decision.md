@@ -376,6 +376,13 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## T23. The PWA only answers pairing links to an extension ID or this machine's loopback; a link can't raise a cap (2026-12-21, R5.07)
+- **Choice:** `/approve` accepts the `cb` field only as a Chrome extension ID (32 letters a–p, answered with `chrome.runtime.sendMessage`) or `http://127.0.0.1|localhost|[::1]:<port>/…` with no credentials, query or fragment (the CLI's loopback server). Anything else refuses the whole link before the passkey is asked. No `cb` is print mode: the page shows the wallet and rule to copy. `approvePairing` in core refuses a cap above that surface's default (5 USDC extension, 1 USDC CLI) or below 1 base unit, and a key that is already paired. The page re-reads the link on every hash change and starts fresh for a new link.
+- **Why:** the pairing link comes from outside. Without these limits a crafted link could make the PWA post the wallet address anywhere, or ask the user to approve a 1,000 USDC/day key behind a correct-looking code. The device still verifies the rule on-chain; these checks stop the PWA being used against its own user.
+- **Also:** devices read rules through RPC only (`rpcChainIo` simulates `get_context_rule`; the account's `Error(Contract, #3000)` means "no such rule"), so the extension and CLI don't need the kit or its bindings to verify. `addDevice` and `approvePairing` share one add-rule-then-verify path.
+- **Rejected:** *any HTTPS callback* (an exfiltration path); *letting the link set any cap* (the code check proves whose key it is, not how much it should spend).
+- **Revisit if:** the CLI needs a non-loopback callback (it shouldn't), or caps become user-chosen at pairing time (needs a PRD change).
+
 ## T22. `packages/ui` takes formatted amounts; core stays the only money formatter (2026-12-21, R5.02, R5.05)
 - **Choice:** `Money`, `CapMeter` and `ReceiptRow` take amount labels already formatted by the caller with core's tested `formatUsdc`, plus raw bigints only where a bar is drawn (`spentPerMille`, integer maths). `packages/ui` depends on `@penny/core` as a workspace package for **types only**.
 - **Why:** R5.02 forbids core runtime code in `packages/ui`, and a second USDC formatter would be a second place to get money wrong (Constraints.md §3.1, amount formatting).

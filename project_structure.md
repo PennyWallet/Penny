@@ -171,6 +171,7 @@ apps/web/
    │  ├─ paid-content.ts          # what /pay shows: HTML in a sandboxed iframe, text, or a download (safe filename)
    │  ├─ settings-form.ts         # Settings form checks: decimals → base units, 0 < budget ≤ cap, 0 ≤ auto-pay ≤ cap
    │  ├─ explorer.ts              # stellar.expert testnet links (links only)
+   │  ├─ pairing-callback.ts      # /approve answer: extension ID or loopback URL only, sent with chrome.runtime or POST (T23)
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
    ├─ components/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav

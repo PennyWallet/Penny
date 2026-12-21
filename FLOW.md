@@ -133,7 +133,7 @@ sequenceDiagram
   E-->>U: ready
 ```
 
-The pairing URL carries only a **public** key, in the URL **fragment** (never sent to a server). The callback is never trusted on its own: step 10 checks the chain.
+The pairing URL carries only a **public** key, in the URL **fragment** (never sent to a server). The callback is never trusted on its own: step 10 checks the chain. The PWA only sends the callback to an extension ID or a loopback URL on this machine, refuses caps above the surface's default, and re-reads the link if the fragment changes (T23).
 
 CLI differences: the callback is a loopback HTTP server; with `--print`, the user copies the `contractId` from the PWA into the terminal.
 
