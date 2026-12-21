@@ -50,21 +50,21 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 7% (6 of 84 P0 tasks done, 7 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 8% (7 of 85 P0 tasks done, 7 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
-| 1. Repo bootstrap | Dec 21–22 | 6 / 12 (5 in progress, 1 blocked) | 0 / 0 | 🟡 In progress; R1.11 blocked on the user |
+| 1. Repo bootstrap | Dec 21–22 | 7 / 12 (5 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 0 / 11 | 0 / 0 | ⚪ Not started |
 | 3. `packages/core` | Dec 23 | 0 / 17 (2 in progress) | 0 / 0 | 🟡 Started (data models, test plans) |
 | 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 1 | ⚪ Stubs only |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
-| 6. Extension | Dec 26 | 0 / 8 | 0 / 1 | ⚪ Stubs only |
+| 6. Extension | Dec 26 | 0 / 9 | 0 / 1 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 6 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **6 / 84** | **0 / 9** | |
+| **Total** | | **7 / 85** | **0 / 9** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -108,7 +108,7 @@ The repo is **100% ready** when all of these are true:
 - [~] **R1.08** `P0` **Roadmap guard** `scripts/check-roadmap.ts`: fails if a commit range changes any file but not `ROADMAP.md`; run in CI and as a pre-commit hook · Needs: R1.07 · Done when: a test commit without a roadmap change fails CI and the hook · Progress: **pre-commit half verified**: commit `10a2271` passed the hook; a test commit changing only `README.md` was rejected with the roadmap message (then reverted). CI half still unproven: on a push to `main` the range is empty, so it needs a PR without a roadmap change to show it fails
 - [~] **R1.09** `P0` Install pinned core deps · Needs: R1.05 · Done when: `pnpm why @stellar/stellar-sdk` shows one version · Progress: installed `@stellar/stellar-sdk` 17.4.0 (single copy, verified in `node_modules/.pnpm`), `smart-account-kit` 0.11.1, `@x402/stellar`/`core`/`fetch`/`hono` 2.34.0, `zod` 4.6, `dexie` 4.4, React 19.3, Vite 8.4, WXT 0.21, Hono 4.13, Tailwind 4.3, TanStack Query 5. **MPP packages blocked → R1.11**. CLI deps deferred to R8.02
 - [x] **R1.10** `P0` Scaffold the full repo per `project_structure.md`: every folder (empty ones with `.gitkeep`), root configs, package manifests, stub files with header comments naming their roadmap task, and the real data models (`packages/core/src/types.ts`, `errors.ts`, `money/amount.ts`) · Done when: the tree matches `project_structure.md` and every stub names its task · Evidence: 118 files created on 2026-12-21; money helpers sanity-checked with Node type stripping (parse/serialize/format, ceilings, 7-decimal limit)
-- [!] **R1.11** `P0` **Resolve the MPP SDK conflict (user decision).** `@stellar/mpp` 0.7.1 (latest) declares peers `@stellar/stellar-sdk ^15.1.0` (we pin 17.4 for the kit and x402) and `mppx ^0.6.29`; `mppx` requires `viem` (blacklisted in `Constraints.md` §2.2). Options: (a) install with an exception (X1): accept the SDK peer mismatch under our 17.4 override + allow `viem` only where `mppx` needs it, and prove it works in the spike (R2.06); (b) drop MPP to P1 and ship x402 only; (c) wait for an `@stellar/mpp` release on SDK 17. · Req: PAY1, M2 · Blocks: R2.06, R3.06, R4.04 · Done when: the user picks an option and it is recorded in `Decision.md`
+- [x] **R1.11** `P0` **Resolve the MPP SDK conflict (user decision).** `@stellar/mpp` 0.7.1 (latest) declares peers `@stellar/stellar-sdk ^15.1.0` (we pin 17.4 for the kit and x402) and `mppx ^0.6.29`; `mppx` requires `viem` (blacklisted in `Constraints.md` §2.2). Options: (a) install with an exception: accept the SDK peer mismatch under our 17.4 override + allow `viem` only where `mppx` needs it, and prove it works in the spike (R2.06); (b) drop MPP to P1 and ship x402 only; (c) wait for an `@stellar/mpp` release on SDK 17. · Req: PAY1, M2 · Blocks: R2.06, R3.06, R4.04 · Done when: the user picks an option and it is recorded in `Decision.md` · Evidence: user chose (a) "Test MPP in spike" 2026-12-21; Decision.md **X2**; installed `@stellar/mpp` 0.7.1 + `mppx` 0.6.31 in core and merchants (single SDK 17.4.0 kept); all MPP entry points load and the client types compile offline. Testnet proof moves to R2.06
 - [x] **R1.12** `P0` **Split into five repos (user request, D20):** hub `Teescom/Penny` + submodules `penny-core` (`packages/`), `penny-web`, `penny-extension`, `penny-merchants` (`apps/*`), history kept via `git subtree split`; each component has README, AGENTS/CLAUDE pointer, `.gitignore`, `commit-msg` hook requiring a task ID, repo-local Teescom identity and credential helper; hub CI checks out submodules (X1); `prepare` enables hooks everywhere · Done when: a fresh `git clone --recurse-submodules` installs and passes typecheck, lint and test · Evidence: repos created public on Teescom 2026-12-21; component commits `dcc831c` (core), `5b26395` (web), `fac5abd` (extension), `f18f28b` (merchants); fresh-clone check recorded in the update log
 
 ---
@@ -122,7 +122,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R2.03** `P0` Add a `dev:<id>` rule (`CallContract(USDC SAC)`, Ed25519 signer, spending-limit policy) · Needs: R2.02 · Done when: tx hash; **V2 answered**: period unit, usage readable, counts third-party-submitted transfers
 - [ ] **R2.04** `P0` Sign with a non-extractable WebCrypto Ed25519 key through the kit (callback) · Needs: R2.03 · Done when: **V3 answered** (works, or fallback chosen per `ARCHITECTURE.md` §6.6)
 - [ ] **R2.05** `P0` Pay an x402 endpoint from the smart account via the OZ testnet facilitator, signed by the device key · Needs: R2.03 · Done when: settled tx hash; **V1 (x402) answered**, including fee simulation (B2)
-- [ ] **R2.06** `P0` Pay an MPP charge (pull, sponsored) from the smart account · Needs: R2.03 · Done when: settled tx hash; **V1 (MPP) answered**
+- [ ] **R2.06** `P0` Pay an MPP charge (pull, sponsored) from the smart account · Needs: R2.03 · Done when: settled tx hash; **V1 (MPP) answered** · **Also (X2):** this is the go/no-go for running `@stellar/mpp` on SDK 17.4. If the charge fails because of the 15→17 mismatch, record it in spike notes and ask the user about falling back to x402 only
 - [ ] **R2.07** `P0` Over-cap payment fails on-chain · Needs: R2.05 or R2.06 · Done when: failing tx hash and decoded error recorded
 - [ ] **R2.08** `P0` Record real 402 responses (x402 v2, v1 if available, MPP) and the exact header names · Needs: R2.05, R2.06 · Done when: **V4 answered**; raw responses saved for fixtures (R3.04)
 - [ ] **R2.09** `P0` Throwaway MV3 extension: single-use DNR header rule + reload pays a 402 page · Done when: **V5 answered** (works, or viewer fallback chosen)
@@ -197,6 +197,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R6.06** `P0` Single-use DNR header rule + reload; viewer fallback if R2.09 required it · Req: PAY8 · Done when: F3 and F4 work in the extension
 - [ ] **R6.07** `P0` Popup: balance, cap, recent payments, trust toggle, open Penny · Req: S2 · Done when: reflects a payment within 2 s
 - [ ] **R6.08** `P0` Manual run of F2–F6 in the extension · Done when: tx hashes recorded
+- [ ] **R6.09** `P0` Bundle guard: the built extension and PWA contain no `viem` code pulled in through the MPP client (X2); if they do, import only `@stellar/mpp/charge/client` paths or lazy-load MPP · Needs: R3.06, R6.01 · Done when: a bundle analysis (or grep of `.output/` and `dist/`) shows no `viem` modules, recorded here
 - [ ] **R6.09** `P1` Badge for paid items the extension can't pay · Req: S4 · Done when: a page with a paid image shows the badge
 
 ---
@@ -259,6 +260,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R1.11 (done); R2.06 (note); R6.09 (new) | User chose to test MPP in the spike: installed `@stellar/mpp` 0.7.1 + `mppx` 0.6.31 under exception X2 (SDK stays 17.4.0; viem transitive only); entry points load and client types compile offline; testnet proof is R2.06; added a bundle guard against viem |
 | 2026-12-21 | Claude (as Teescom) | R1.07, R1.08 (progress) | CI green on `main` (run 50794261605); noted what R1.07 and R1.08 still need to prove |
 | 2026-12-21 | Claude (as Teescom) | R1.02, R1.07, R1.12 | First CI run was rejected (YAML syntax error from the scaffold); fixed it, pinned `packageManager pnpm@11.17.0`, raised Node to 22.13 (pnpm 11 needs it); fresh `git clone --recurse-submodules` of Teescom/Penny installs and passes typecheck, lint and test |
 | 2026-12-21 | Claude (as Teescom) | R0.10, R1.12 (done) | Split into 5 public Teescom repos (hub + 4 submodules, D20); component READMEs, pointers and task-ID hooks; CI checks out submodules (exception X1); docs updated for the multi-repo layout |

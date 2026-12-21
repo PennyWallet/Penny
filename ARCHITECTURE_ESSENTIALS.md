@@ -94,7 +94,7 @@
 - Shared testnet services (facilitator, relayer, RPC) can be down: check `/health` before debugging our code.
 
 ## Open [VERIFY] items (day 1 spike)
-- **MPP SDK conflict (ROADMAP R1.11):** `@stellar/mpp` 0.7.1 needs `@stellar/stellar-sdk` 15 (we pin 17.4) and `mppx` needs `viem` (blacklisted). Not installed; user decision pending.
+- **MPP on SDK 17.4 (exception X2):** `@stellar/mpp` 0.7.1 declares SDK 15 and `mppx` pulls in `viem`. Installed under the 17.4 pin; it loads and type-checks offline. **R2.06 must prove a charge settles on testnet.** Never import `viem` ourselves.
 - Facilitator and MPP server accept a **C-address** payer with smart-account signatures, with correct fee estimates.
 - Spending-limit policy: period unit, readable usage, counts a SAC transfer in third-party-submitted auth.
 - The kit can sign with a non-extractable WebCrypto Ed25519 key through a callback.

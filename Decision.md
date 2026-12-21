@@ -341,6 +341,15 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 
 Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
 
+## X2. Install `@stellar/mpp` + `mppx` despite the SDK peer range and the `viem` ban (2026-12-21)
+- **Rules:** Constraints.md §2.1 lists `@stellar/mpp`/`mppx` as pending R1.11; §2.2 blacklists other blockchain SDKs (`viem`) and second SDK versions.
+- **Change:** `@stellar/mpp` ~0.7.1 and `mppx` ~0.6.31 added to `@penny/core` and `@penny/merchants`. `viem` 2.58 (a required peer of `mppx`) comes in transitively, with `ox` and `incur`. It is **not** a direct dependency and our code must never import it. The `overrides` pin keeps one `@stellar/stellar-sdk` (17.4.0), so `@stellar/mpp` runs on 17.4 instead of its declared `^15.1.0`.
+- **Approval:** the user chose "Test MPP in spike" on 2026-12-21 (option (a) of R1.11).
+- **Offline evidence (2026-12-21):** all entry points load under Node with SDK 17.4 (`@stellar/mpp`, `/charge`, `/charge/client`, `/charge/server`, `mppx`, `mppx/server`, `mppx/hono`); a probe importing `Mppx` and `stellar` from `@stellar/mpp/charge/client` type-checks in `packages/core`. With `skipLibCheck` off, the only errors are in optional extras (Stripe, MCP SDK, browser WebAuthn types), none from the Stellar SDK. `pnpm peers check` reports only that viem 2.58 prefers `mppx >=0.17`.
+- **Still unproven (R2.06):** that an MPP charge actually settles on testnet with SDK 17.4 XDR. A 15→17 mismatch would show up at runtime, not at load.
+- **Guard rails:** no `viem` import in our code; R6 checks that the extension bundle doesn't pull `viem` in through the MPP client (R6.09). If R2.06 fails, fall back to option (b): ship x402 only and move MPP to P1 (needs the user).
+- **Revisit when:** `@stellar/mpp` ships with an SDK 17 peer range, or `mppx` makes `viem` optional.
+
 ## X1. CI checks out submodules (2026-12-21)
 - **Rule:** `.github/workflows/**` changes need the user's explicit OK (Constraints.md §1.3).
 - **Change:** added `submodules: recursive` to the checkout step, and fixed a YAML syntax error in the scaffold's "Single stellar-sdk copy" step (an unquoted `": "` made GitHub reject the whole file; the step now counts SDK folders in `node_modules/.pnpm`, same check). Nothing removed or loosened.
