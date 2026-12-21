@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 48% (42 of 88 P0 tasks done, 4 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 49% (43 of 88 P0 tasks done, 4 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -58,13 +58,13 @@ The repo is **100% ready** when all of these are true:
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 10 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 16 / 17 | 0 / 1 | 🟡 Built and unit-tested; R3.18 (testnet run) waits on R4.12 |
-| 4. Setup + demo merchants | Dec 24 | 6 / 11 | 0 / 2 | 🟡 Setup, facilitator, article, file and faucet routes done; R4.13 waits on the user |
+| 4. Setup + demo merchants | Dec 24 | 7 / 11 | 0 / 2 | 🟡 Setup, facilitator, article, files, faucet and health done; R4.13 waits on the user |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **42 / 88** | **0 / 13** | |
+| **Total** | | **43 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -167,7 +167,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet · Evidence: `apps/merchants/src/routes/files.ts` + `files.test.ts` (4 tests, incl. price 0.25 > core `DEFAULT_SETTINGS.autoPayLimit` 0.10, so `decide()` returns `ask` per core test "10 asks over_autopay"; the sheet itself is PWA work, Phase 5); testnet payment of the real route `9b0a87c3…74fa` (spike notes, R4.05)
 - [x] **R4.06** `P0` `POST /faucet`: 2 USDC, 1 claim / 10 min / wallet, clear "empty" error · Req: M5, W4 · Done when: rate limit tested · Evidence: `apps/merchants/src/routes/faucet.ts` + `faucet.test.ts` (8 tests: 429 at 10 min − 1 ms, allowed at exactly 10 min; per wallet; 3 concurrent claims pay once; empty → 503 `faucet_empty` with the faucet address and the claim kept free; failed send frees the claim; C-addresses only; CORS PWA only); testnet claim `1344c6a1…639a` then 429 (spike notes, R4.06)
 - [ ] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works
-- [ ] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason
+- [x] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason · Evidence: `apps/merchants/src/routes/health.ts` + `health.test.ts` (10 tests: each of rpc, facilitator missing / low XLM, faucet empty / no trustline, merchant trustline fails alone with its reason while the rest stay ok; hung → `timeout`, throwing → `unreachable`; no secrets in the body); testnet run with the trustline check failing on purpose (spike notes, R4.08). The relayer check reports `skipped` until R4.07
 - [ ] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network
 - [ ] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs
 - [x] **R4.12** `P0` **In-process x402 facilitator** (`apps/merchants/src/facilitator.ts`, D23): official `x402Facilitator` + `@x402/stellar` scheme, `FACILITATOR_SECRET` fee key (setup funds it), `FACILITATOR_MAX_FEE_STROOPS` (default 5,000,000), and a filter that drops only `spending_limit_enforced` events from `SPENDING_LIMIT_POLICY` before the stock check · Req: M1, M3 · Needs: R4.02, R4.01 · Done when: unit test with a recorded simulation shows the policy event passes and any other extra event still fails; a test fails if the library's private method disappears; a smart-account payment settles on testnet (tx hash) · Evidence: `apps/merchants/src/facilitator.ts` + `facilitator.test.ts` (8 tests on the recorded simulation: our policy event passes; the stock check alone refuses it; the same event from another contract, a second transfer, a wrong amount or recipient still fail; building throws if the wrapped method disappears); testnet settle `c9f3df5d…e868` (spike notes, R4.12)
@@ -268,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R4.08 (done) | `GET /health`: rpc, facilitator, faucet, merchant trustlines, relayer (skipped until R4.07); each fails alone with a named reason; testnet run; Penny-merchants PR #7 |
 | 2026-12-21 | Claude (as Teescom) | R4.06 (done) | `POST /faucet`: 2 USDC to a C-address, 1 claim / 10 min / wallet, clear empty error, PWA-only CORS; testnet claim `1344c6a1…639a` then 429; Penny-merchants PR #6 |
 | 2026-12-21 | Claude (as Teescom) | R4.05 (done) | `GET /files/:id` (x402, 0.25 USDC, above auto-pay so Penny always asks; allowlisted types as attachments) and a shared `paywall.ts`; paid on testnet `9b0a87c3…74fa`; Penny-merchants PR #5 |
 | 2026-12-21 | Claude (as Teescom) | R4.03 (done) | `GET /article/:slug` (x402, 0.05 USDC by USDC contract ID, 404 before the paywall, escaped HTML) mounted in the merchants app; paid on testnet `2f7afe54…176b`; Penny-merchants PR #4 |

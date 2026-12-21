@@ -123,3 +123,7 @@ Not part of the day 1 spike (P1).
 - `POST /faucet {wallet}` on the real merchants app sent 2 USDC (USDC contract `transfer`, G → C) from the spike funder to the spike smart account: **`1344c6a16b203795fdd072d39dadd82d36d16697e9e88d17d61599cba069639a`**. Wallet 9.52 → 11.52 USDC.
 - An immediate second claim for the same wallet: 429 `rate_limited`, `retryAfterSeconds` 596.
 - Run: `pnpm --filter @penny/spike exec tsx 07-faucet.ts`.
+
+### Health check on testnet, 2026-12-21 (appended; R4.08)
+- `GET /health` on the real merchants app, set up so one check must fail: rpc ok; facilitator ok (fresh friendbot key); faucet ok (spike funder, 8 USDC); **trustlines fail, `merchant_trustline_missing`, `ai,files`** (fresh keys without trustlines); relayer skipped, `relayer_key_missing`. Status 503.
+- Run: `pnpm --filter @penny/spike exec tsx 08-health.ts`.
