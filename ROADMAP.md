@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 64% (58 of 91 P0 tasks done, 7 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 64% (58 of 91 P0 tasks done, 8 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ The repo is **100% ready** when all of these are true:
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 9 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
-| 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
+| 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | 🟡 Permissions approved (T24); manifest builds; load-unpacked check left (R6.01) |
 | 7. Proof + hardening | Dec 27 | 2 / 6 | 0 / 0 | 🟡 Integration green twice (R7.02); security pass done (R7.05), Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
@@ -198,7 +198,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 ## 10. Phase 6: Extension (Dec 26)
 
-- [ ] **R6.01** `P0` WXT scaffold; manifest with minimal permissions, `externally_connectable` (PWA origin), fixed `key`, `incognito: not_allowed` · Req: S5 · Done when: loads unpacked; permissions reviewed against `Constraints.md` §1.3
+- [~] **R6.01** `P0` WXT scaffold; manifest with minimal permissions, `externally_connectable` (PWA origin), fixed `key`, `incognito: not_allowed` · Req: S5 · Done when: loads unpacked; permissions reviewed against `Constraints.md` §1.3 · Progress: permissions approved by the user 2026-12-21 (Decision T24) and written to `wxt.config.ts`; `wxt build` gives a manifest with exactly that list; fixed key → ID `efghkpaamaajflddokelkoifbnekblel`; pages mount with the shared design system; extension typecheck and lint pass. Left: load unpacked in Chrome (branded Chrome ignores `--load-extension`, so it can't be checked headlessly: it needs a person at `chrome://extensions`)
 - [ ] **R6.02** `P0` Background worker: core init, store, reconcile in-flight receipts on startup · Req: B8 · Needs: R3.12 · Done when: killing the worker mid-payment leaves no stuck `pending`
 - [ ] **R6.03** `P0` Pairing from the extension (code → PWA `/approve` → callback → on-chain verify) · Req: L2 · Needs: R5.07 · Done when: F2 works
 - [ ] **R6.04** `P0` 402 detection on `main_frame` **GET** + background re-fetch; clear message for non-GET 402s · Req: S2, PAY1 · Done when: GET 402s handled; a POST 402 shows the message
@@ -271,6 +271,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R6.01 (in progress) | The user approved the extension permissions (trimmed list, demo merchants plus per-site opt-in; Decision T24). Manifest written and built with exactly that list and a fixed key; loading unpacked needs a person at `chrome://extensions` |
 | 2026-12-21 | Claude (as Teescom) | R5.07 (done), R5.02 (done) | `/approve` pairing: matching code, confirm step, passkey adds the rule for the device's key (`approvePairing`, cap ≤ surface default), answer only to an extension ID or loopback (T23); devices verify over RPC (`get_context_rule`). Integration step 7 green on testnet (`932e9dcd…ba95`) |
 | 2026-12-21 | Claude (as Teescom) | R5.15 (done), R5.02 (in progress) | Every PWA screen restyled on the "ledger paper" design system with CSS motion (page enter, list stagger, state swaps, success tick, skeletons; off under reduced motion); tokens moved to `packages/ui/src/styles.css`; `docs/design.md` |
 | 2026-12-21 | Claude (as Teescom) | R7.05 (done), R7.06 (new) | Security pass in `docs/security-pass.md`: all checks clean, no secrets in any history or in the PWA bundle; findings logged (Constraints.md wording R7.06, revoked-device message R7.01, README note R9.01) |

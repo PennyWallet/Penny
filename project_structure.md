@@ -199,17 +199,24 @@ apps/web/
 ```
 apps/extension/
 ├─ package.json                   # name: @penny/extension
-├─ wxt.config.ts                  # manifest: permissions, externally_connectable (PWA origin), incognito: not_allowed, key
+├─ wxt.config.ts                  # manifest approved by the user (T24): permissions, host access, externally_connectable (PWA), incognito: not_allowed, key
+├─ src/
+│  ├─ mount.tsx                   # mounts a page with the shared design system (StrictMode)
+│  ├─ style.css                   # tailwindcss + @penny/ui/styles.css (tokens live in packages/ui)
+│  └─ css.d.ts                    # lets TypeScript accept stylesheet imports (bundled by WXT's Vite)
 └─ entrypoints/
    ├─ background.ts               # owns core, device key and store; 402 detection (GET main_frame); DNR rule + reload; reconcile on startup
    ├─ popup/
    │  ├─ index.html
+   │  ├─ main.tsx                 # mount(<App />)
    │  └─ App.tsx                  # balance, cap, recent payments, trust toggle, open Penny
    ├─ approve/
    │  ├─ index.html
+   │  ├─ main.tsx
    │  └─ App.tsx                  # approval window (<ApprovalSheet>); one per origin
    └─ viewer/
       ├─ index.html
+      ├─ main.tsx
       └─ App.tsx                  # fallback: show paid content from a background fetch (sandboxed)
 ```
 
