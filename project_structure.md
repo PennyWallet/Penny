@@ -81,6 +81,7 @@ packages/core/
 │  ├─ decide/
 │  │  ├─ decide.ts                # pure decide(req, ctx) → Decision (ARCHITECTURE §6.3)
 │  │  ├─ context.ts               # builds DecisionContext from chain reads + local state
+│  │  ├─ context.test.ts
 │  │  └─ decide.test.ts           # one test per row, plus boundaries
 │  ├─ queue/
 │  │  ├─ payment-queue.ts         # one in flight per device; reservations
@@ -95,8 +96,10 @@ packages/core/
 │  │  ├─ expiry.ts                # seconds → ledger from recent close times
 │  │  └─ expiry.test.ts
 │  ├─ wallet/
-│  │  ├─ wallet-service.ts        # wraps smart-account-kit (read methods everywhere; admin in PWA only)
-│  │  └─ cap-usage.ts             # reads spending-limit usage; local estimate fallback
+│  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
+│  │  ├─ wallet-service.test.ts
+│  │  ├─ cap-usage.ts             # usage from the policy's rolling history; local estimate fallback
+│  │  └─ cap-usage.test.ts
 │  ├─ pairing/
 │  │  ├─ pairing.ts               # pairing code, approve URL, on-chain verification
 │  │  └─ pairing.test.ts
@@ -112,6 +115,7 @@ packages/core/
 │  └─ types.ts                    # PaymentRequest, Decision, Receipt, DeviceKey, SiteRule, …
 └─ test/
    ├─ load-fixture.ts             # imports recorded fixtures as Responses (no Node APIs); never writes them
+   ├─ devices.ts                  # a DeviceKey mirror shared by unit tests
    ├─ vite-raw.d.ts               # types for Vite `?raw` imports (config test reads the hub's .env.example)
    └─ fixtures/                   # recorded 402 responses from the spike: x402 v2 (402, paid, rejected), MPP; bad inputs are derived in tests
 ```
