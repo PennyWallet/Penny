@@ -26,7 +26,7 @@ Revisit if: the condition that should reopen it
 | Area | IDs |
 |---|---|
 | Architecture and security patterns | D1–D21 |
-| Tech stack and libraries | T1–T18 |
+| Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1… (none yet) |
 
 ---
@@ -343,6 +343,15 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
   - **Lint allows unused `_`-prefixed parameters:** needed for stubs and interface implementations; doesn't weaken any safety rule.
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
+
+
+## T19. The day 1 spike is its own private workspace package (2026-12-21)
+Accepted · 2026-12-21
+- **Context:** the spike (R2.01–R2.10) needs the kit, both x402 sides, the MPP server and client, and a Hono server on testnet, with types checked, but must never leak into shipped code.
+- **Choice and why:** `scripts/spike` is a private package `@penny/spike` in `pnpm-workspace.yaml`. Its dependencies are all on the allowlist (`@stellar/stellar-sdk` under the single-copy override, `smart-account-kit`, `@x402/*`, `hono`, `@hono/node-server`, `@stellar/mpp`/`mppx` under X2). This keeps the spike type-checked in CI and lets it use the exact versions the product will use. Throwaway testnet keys live in `scripts/spike/.state/` (git-ignored, mode 0600). Recorded 402s live in `scripts/spike/fixtures/` until R3.04 copies them into core.
+- **Spike-only code that must never reach product code:** the software passkey (`lib/soft-passkey.ts`), and the x402 facilitator event filter in `03-x402.ts` (`X402_ALLOW_POLICY_EVENT`). The product facilitator choice is R2.13, at G1.
+- **Rejected:** loose `.ts` files run from the root (no type check, so drift would go unnoticed); putting the spike in `packages/core` (that would mix throwaway code into the money path).
+- **Revisit when:** G1 is passed. The spike stays as evidence; nothing imports it.
 
 ---
 

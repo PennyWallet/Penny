@@ -17,3 +17,6 @@ coverage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Spike state: throwaway testnet keys and IDs (never commit)
+scripts/spike/.state/

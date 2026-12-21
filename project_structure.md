@@ -239,7 +239,14 @@ scripts/
 ├─ demo.ts                        # [P0] health check, then starts merchants + web, builds the extension
 ├─ integration.ts                 # [P0] scripted testnet run; prints tx hashes (incl. on-chain failures)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
-└─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md
+└─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
+   ├─ package.json, tsconfig.json # private package; typecheck only; never imported by apps or packages
+   ├─ lib/common.ts               # testnet constants, state file, evidence log, RPC helpers, policy reads
+   ├─ lib/kit.ts                  # SmartAccountKit factory (dedicated deployer or relayer) with persisted kit storage
+   ├─ lib/soft-passkey.ts         # software P-256 WebAuthn authenticator for headless passkey tests
+   ├─ 01-accounts.ts … 06-webcrypto.ts  # R2.01 accounts · R2.02–03 wallet + rule · R2.05 x402 · R2.07 over-cap · R2.06 MPP · R2.04 WebCrypto
+   ├─ fixtures/                   # recorded x402 v2 and MPP 402 responses (R2.08), copied to core fixtures in R3.04
+   └─ .state/                     # git-ignored: throwaway testnet keys (0600) and evidence.jsonl
 docs/
 ├─ spike-notes.md                 # answers to every [VERIFY] item, with tx hashes or code links
 └─ screenshots/                   # for the README

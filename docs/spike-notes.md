@@ -3,29 +3,96 @@
 > Evidence from testnet. **Append only**: never rewrite earlier results (Constraints.md §1.2).
 > Each answer needs a tx hash or a code link. Then update ARCHITECTURE.md, ARCHITECTURE_ESSENTIALS.md, Decision.md and ROADMAP.md.
 
+**Run 1: 2026-12-21, Stellar testnet (protocol 30), branch `spike/phase-2-testnet`.**
+Scripts: `scripts/spike/01-accounts.ts` … `06-webcrypto.ts`. Raw step log: `scripts/spike/.state/evidence.jsonl` (git-ignored, holds no secrets); the hashes below are copied from it. Every hash can be checked on https://stellar.expert/explorer/testnet.
+The passkey in this run is a **software P-256 authenticator** (`scripts/spike/lib/soft-passkey.ts`) that produces real WebAuthn assertions checked by the on-chain WebAuthn verifier. A browser passkey is proven in R5, not here.
+
+**Shared services that day:** Soroban RPC and friendbot worked. **Horizon testnet timed out** (25 s), and so did the **SDF smart-account relayer proxy** ("fetch failed"). The spike therefore deploys with its own funded deployer through RPC, runs the x402 facilitator locally (the official `@x402/stellar` facilitator scheme with a friendbot-funded key), and sets the kit's `horizonUrl: false`.
+
 ## Shared contract IDs (R2.01)
-- WebAuthn verifier:
-- Ed25519 verifier:
-- Spending-limit policy:
-- Account WASM hash:
+Each instance was read from the chain, and its executable WASM hash was compared with the kit's defaults (`01-accounts.ts`).
+- WebAuthn verifier: `CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F` (WASM `e63a030d…`) ✅
+- Ed25519 verifier: `CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4` (WASM `60e8798d…`) ✅
+- Spending-limit policy: `CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5` (WASM `9bc17db0…`) ✅
+- Account WASM hash: `c514d35e…` (stellar-accounts v0.8.0): uploaded, 48,273 bytes ✅
+- Also seen: threshold policy `CAZ2WFUDXGX265LOEARFEOYYUL6F4BYWXZLGUAWZNJY3MRFPNLSZVS4S`; USDC SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` (issuer `GBBD47IF…FLA5`)
+- Spike accounts: funder `GDS4RKMF…Q5ZB`, merchant `GAFDJKE6…YFVX`, facilitator `GDVOA4Q7…L7ZS`, MPP server `GCWY2OEO…H2C4`. USDC trustlines: `ea0c52a4…`, `450ae953…`, `ae729cf6…`
+
+**Smart account (R2.02):** `CD6V3XROGIJSNCVNI2HHZK5MCEM26PV2YUZLP7GVI5TXYJUGUGG46DOP`, deploy tx `0dc63ef155d225123d25a2819e4dba21b2e53ee528c2a1d1cdd44e6045fd5bde`. The signer is the passkey, under the `Default` rule `owner`. Deployed through a **dedicated funded deployer** (the funder key), never the kit's shared default deployer. The relayer path is **not proven**: the first attempt (`CBXCAPVG…BZDP`) failed with "fetch failed" and was never deployed. Funded with 10 USDC: `f216fa86f34c412a22a7033b2feb7771a6a3d8d067b483e908fdb2b441fd0719`.
 
 ## V1. Do the x402 facilitator and MPP server accept a smart-account (C-address) payer? Are fees simulated correctly? (R2.05, R2.06)
-- x402:
-- MPP:
+- **x402: yes on-chain, but the stock facilitator needs two changes.**
+  - **Client works as shipped.** `@x402/stellar` `ExactStellarScheme` takes a C-address payer through its `authorizeEntry` hook, which the spike points at the kit's `signAuthEntryWithSigners(entry, [device Ed25519 signer], { contextRuleIds: [dev:web] })`.
+  - **Settled:** two 0.05 USDC payments, signed only by the device key under rule `dev:web`. The policy counted both (0.05, then 0.10 total):
+    - `e0684e8f46d29d3673f11ed551d5bfd1d6d64596e61cda2b6814205ce831d93a`
+    - `b8ded6dd9545a9eb04e457425376a442207f536f1b80195e3720705ca7c225a7`
+    - `d7de36f7d13a9d08a057aecd7ae5ad468fc60f30e228cbe202011e97e13ef9ed`, a rerun after refactoring the script
+  - **Blocker 1, fees (B2).** The stock facilitator (`@x402/stellar` 2.34.0) caps the settlement fee at **50,000 stroops**. A smart-account payment simulates far above that, because `__check_auth` runs the verifier and the policy:
+    - **3,792,848 stroops (~0.38 XLM)** for the first payment of a rule, which creates the policy's spending-history entry;
+    - **349,118 stroops (~0.035 XLM)** for later payments.
+    - Result: `invalid_exact_stellar_payload_fee_exceeds_maximum` until `maxTransactionFeeStroops` was raised to 5,000,000. Fees are *simulated* correctly; they are just over the default ceiling.
+  - **Blocker 2, events.** The facilitator rejects any contract event that isn't `transfer` (`invalid_exact_stellar_payload_event_not_transfer`). The spending-limit policy emits `spending_limit_enforced` (from `CC3CEYQA…`) during `__check_auth`.
+    - The settled runs used a **spike-only patch** (`X402_ALLOW_POLICY_EVENT=1` in `03-x402.ts`) that drops exactly that event from exactly that contract before the stock check. Nothing else blocked settlement.
+    - **Any facilitator we don't run ourselves will reject a policy-guarded smart account today**, unless it was built with both changes. Checked: no matching upstream issue in `coinbase/x402`. The OZ hosted facilitator's `/supported` returns 401 without a key, so it is untested.
+- **MPP: no, `@stellar/mpp` 0.7.1 does not work on SDK 17.4.0.** This is the X2 go/no-go, and it failed on both sides, before the C-address question even came up:
+  - **Control:** the official charge client paying from a plain G-account crashes: `TypeError: envelope.v1 is not a function`, an SDK-15 accessor that is a property in SDK 17.
+  - **Smart account:** the credential was built with mppx's own `Challenge`/`Credential` helpers; the transfer is `from` = the C-address, and the device key signed through `dev:web`. The official charge server crashed inside verification: `TypeError: txEnvelope.switch is not a function` (same SDK 15→17 cause). mppx masks it as a 402 "Payment verification failed".
+  - **No funds moved:** balance unchanged, policy unchanged.
+  - **Even with a fixed SDK**, the 0.7.1 server rejects C-address payers by design: `publicKeyFromDID` calls `Keypair.fromPublicKey` on the DID (`@stellar/mpp/dist/charge/server/Charge.js:956–977`). This is tracked upstream as stellar/stellar-mpp-sdk#90, "support contract-account payers", open since 2026-10-05. Upstream `main` targets SDK `^17.4.0` but is unreleased.
 
 ## V2. Spending-limit policy: period unit, readable usage, counts third-party-submitted transfers? (R2.03, R2.07)
+- **Rule `dev:web`:** ruleId 1, added by the passkey (admin): `7f90e0e40b7ffd2530383a8c8ede8b750ce1e113424aaca828c401492e566bf2`. `CallContract(USDC SAC)`, Ed25519 device signer, spending-limit policy at 5 USDC.
+- **Period unit: ledgers.** `period_ledgers` 17280 (`LEDGERS_PER_DAY`, about 24 h at 5 s per ledger). It is a rolling window over `spending_history`, not a calendar day.
+- **Usage is readable.** `get_spending_limit_data(rule_id, account)` returns `spending_limit`, `period_ledgers`, `spending_history` and `cached_total_spent`. Read through simulation (`lib/common.ts` `spendingLimitData`); the kit's `SpendingLimitPolicyClient` threw `this.deps.getSmartAccount is not a function` when built on its own, so use `kit.policyClients.spendingLimit()`.
+- **Counts third-party-submitted transfers: yes.** x402 payments submitted by the facilitator's account moved `cached_total_spent` 0 → 0.05 → 0.10 USDC.
+- **Over-cap fails on-chain: yes (R2.07).**
+  - **Over-cap run:** 4.89 USDC of cap left; tried a 5 USDC transfer signed by the device key.
+    - Enforcing simulation: rejected, `HostError: Error(Auth, InvalidAction)`. The policy's panic inside `__check_auth` surfaces as an auth failure; the specific `SpendingLimitExceeded` (#3221) code is not in the simulation error string.
+    - Submitted anyway, preflight skipped: **FAILED on-chain, `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4`** (ledger 6366757). Policy total unchanged (0.11).
+  - **Control, same forced-submit method, 0.01 USDC:** **SUCCESS, `9f06e6481fcf9be858936961825554a7dac9480b1289f43277a418d4d55019ea`**. The policy counted it (0.10 → 0.11). So the failure comes from the cap, not from the submit method.
+  - Two earlier forced attempts failed for a footprint reason; they prove nothing about the cap and are listed only for completeness: `f301302c…`, `361c1995…`.
 
 ## V3. Can the kit sign with a non-extractable WebCrypto Ed25519 key? (R2.04)
+**Yes.**
+- **The key:** `crypto.subtle.generateKey({ name: 'Ed25519' }, false, ['sign','verify'])` gives `extractable: false`, and exporting the private key as pkcs8 throws.
+- **The callback:** the kit's `AuthDigestSigner` interface (`signer` + `signAuthDigest(digest)`) lets WebCrypto sign the 32-byte auth digest. No secret bytes ever leave `crypto.subtle`.
+- **On-chain proof:**
+  - Rule `dev:webcrypto` (ruleId 2, cap 1 USDC/day), added by the passkey: `5e155dc349d595e4ed4c70feccd715e4fd18cea4f85ea81c058f5430f55e7169`.
+  - A 0.01 USDC payment signed with the WebCrypto key: **SUCCESS, `bde45fb63272799c0e3eb408079fe6f2faef4f5e67e6b6b3afa51abdf977d72e`**. The policy counted 0.01.
+  - That key existed only in the process, so rule 2 is now orphaned. It's harmless on testnet, and R5 revoke can remove it.
+- **Also found:** `connectWallet` only reconnects if kit storage still holds the credential record written by `createWallet` (birth WASM hash, creation tx and ledger), or if an indexer confirms the wallet's birth. Otherwise it throws `WalletProvenanceError` (2005). The spike now persists kit storage (`lib/kit.ts` `PersistentStorage`). **The PWA must persist the kit's storage in IndexedDB.**
 
 ## V4. Exact x402 v2 and MPP header names (R2.08)
+Recorded in `scripts/spike/fixtures/` (see its README). R3.04 copies them into core fixtures.
+- **x402 v2** (`@x402/hono` 2.34):
+  - 402 carries **`PAYMENT-REQUIRED`**: base64 JSON, `x402Version: 2`, `accepts[]` with `scheme: exact`, `network: stellar:testnet`, `asset` = SAC contract ID, `amount` in base units, `payTo`, `maxTimeoutSeconds: 300`, `extra.areFeesSponsored: true`.
+  - The retry sends **`PAYMENT-SIGNATURE`**.
+  - Success returns **`PAYMENT-RESPONSE`**.
+  - No v1 server was run.
+- **MPP charge** (`@stellar/mpp` 0.7.1 / mppx 0.6.31):
+  - 402 carries **`WWW-Authenticate: Payment id=…, realm=…, method="stellar", intent="charge", request=<base64url JSON>`**.
+  - The credential is sent as **`Authorization: Payment <…>`**.
+  - The receipt comes back as `Payment-Receipt` (mppx). It was not observed, because no MPP payment succeeded.
 
 ## V5. Does a single-use DNR header rule + reload pay a 402 page? (R2.09)
+Not run in this session. It needs a throwaway MV3 extension loaded in a real Chrome, which is a manual step for the user (see ROADMAP R2.09).
 
 ## V6. Stellar CLI `stellar-<name>` plugin resolution (P1)
+Not part of the day 1 spike (P1).
 
 ## Testnet reset date and USDC source (R2.10)
+- **Reset:** the Stellar docs (https://developers.stellar.org/docs/networks, checked 2026-12-21) say: "There are no more resets scheduled for 2026"; resets are announced at least two weeks ahead. So **no reset can happen before the 2026-12-29 deadline**. Setup must still work on an empty testnet (rule 11).
+- **USDC source:** testnet USDC (issuer `GBBD47IF…FLA5`) can be bought on the **testnet DEX** with friendbot XLM. A `pathPaymentStrictReceive` of 20 USDC for at most 5000 XLM worked: `c07ad82e3d89a6cea64277f8113c16a43ae18e53cf74311020f017585cb29377`. `pnpm setup` can fund the faucet account this way without Circle's faucet. Horizon was down, so the path was sent directly without a path query.
 
 ## Gate G1 verdict (R2.11)
-- Path chosen: main / delegated-G fallback / pocket-float fallback
-- L8 (site-budget contract) allowed: yes / no
-- Confirmed by the user on:
+**Proposed, pending the user's confirmation.**
+- **Main path (smart account + device key + on-chain cap) works for x402.** Signing works with a raw key and with a non-extractable WebCrypto key; the cap holds on-chain. The condition: Penny needs a facilitator that allows the policy event and a realistic fee ceiling. Options for G1:
+  - (a) run our own facilitator in `apps/merchants`, the official scheme with those two settings;
+  - (b) file the two changes upstream and use a hosted facilitator if one accepts them in time.
+- **MPP cannot work on the main path with 0.7.1.** It crashes on SDK 17, and even fixed it rejects C-address payers. Options:
+  - (1) MPP → P1, ship x402 only (R1.11 option (b));
+  - (2) MPP through a delegated-G or pocket-float fallback, which needs the user (fallback ladder);
+  - (3) wait for an upstream release with SDK 17 and #90.
+- **L8 (site-budget contract) allowed:** depends on the path chosen. The main path holds by Dec 22 for x402.
+- Path chosen: _pending_
+- Confirmed by the user on: _pending_
