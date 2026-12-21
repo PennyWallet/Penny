@@ -199,9 +199,11 @@ No content script and no `window.stellarPay` in the MVP (P2).
 ```
 apps/merchants/
 ├─ package.json                   # name: @penny/merchants
+├─ tsconfig.json                  # adds Node types for this server only
 └─ src/
-   ├─ server.ts                   # Hono app on :8787; mounts the routes below
-   ├─ env.ts                      # zod-validated env (secrets live only in this app)
+   ├─ server.ts                   # Hono app on :8787; mounts the routes below; loads the hub .env with process.loadEnvFile
+   ├─ env.ts                      # zod-validated env (core's public schema + server-only secrets)
+   ├─ env.test.ts
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance; + facilitator.test.ts
    ├─ routes/
    │  ├─ index.tsx                # GET / : links, payment links, QR codes

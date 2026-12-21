@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 40% (35 of 87 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 41% (36 of 87 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -58,13 +58,13 @@ The repo is **100% ready** when all of these are true:
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut, 1 in progress) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
 | 3. `packages/core` | Dec 23 | 16 / 17 | 0 / 1 | 🟡 Built and unit-tested; R3.18 (testnet run) waits on R4.12 |
-| 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 2 | ⚪ Stubs only |
+| 4. Setup + demo merchants | Dec 24 | 1 / 10 | 0 / 2 | ⚪ Stubs only |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **35 / 87** | **0 / 13** | |
+| **Total** | | **36 / 87** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -161,7 +161,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 ## 8. Phase 4: Setup and demo merchants (Dec 24)
 
 - [ ] **R4.01** `P0` `scripts/setup.ts` from an empty testnet: keys, friendbot, USDC trustlines, faucet funding, shared-contract checks, TTL extension, writes `.env` · Req: M6 · Needs: R2.10, R3.03 · Done when: works twice in a row with fresh keys
-- [ ] **R4.02** `P0` Merchants server skeleton (Hono, `env.ts` zod) on :8787 · Needs: R1.05 · Done when: boots with `.env`; refuses to boot with a bad one
+- [x] **R4.02** `P0` Merchants server skeleton (Hono, `env.ts` zod) on :8787 · Needs: R1.05 · Done when: boots with `.env`; refuses to boot with a bad one · Evidence: Penny-merchants `053db9f` (PennyWallet/Penny-merchants#1): `env.test.ts`; booted with throwaway test keys → `GET /ping` 200; booted without `.env` → exit 1 listing 17 keys. Core portability fix found here: Penny-core `fa237ec` (PennyWallet/Penny-core#9)
 - [ ] **R4.03** `P0` `GET /article/:slug`: x402, 0.05 USDC · Req: M1 · Needs: R4.02, R4.12 · Done when: Penny pays it on testnet (tx hash)
 - [ ] **R4.04** `P1` `GET /ai/answer`: MPP charge, 0.02 USDC, canned answers labeled · Req: M2 · Needs: R4.02, R3.06 · Done when: Penny pays it on testnet (tx hash) · Moved P0→P1 at G1 (D22, user)
 - [ ] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet
@@ -267,6 +267,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R4.02 (done) | Merchants zod env (core public schema + server secrets) and Hono skeleton that refuses a bad env; core key store made to compile under Node; Penny-merchants PR #1, Penny-core PR #9 |
 | 2026-12-21 | Claude (as Teescom) | R3.17 (done) | `createPenny(platform, config, chainIo)` and the public API (internals private); Phase 3 is built and unit-tested, with only the R3.18 testnet run left; core: 174 tests; Penny-core PR #8 |
 | 2026-12-21 | Claude (as Teescom) | R3.13 (done), R3.18 (new) | Payment pipeline: sign once with payload persisted before send, retry resends the stored payload, price change re-asked with `price_changed`, unknown on lost response; x402 builder on the official client; new R3.18 for its testnet run; core: 168 tests; Penny-core PR #7 |
 | 2026-12-21 | Claude (as Teescom) | R3.16 (done) | Pairing code, fragment-only approve URL, on-chain verification of the callback (exact key, USDC target, spending-limit policy); core: 153 tests; Penny-core PR #6 |
