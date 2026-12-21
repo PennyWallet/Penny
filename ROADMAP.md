@@ -192,7 +192,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R5.12** `P0` Accessibility pass on the approval sheet (keyboard, labels, focus) · Done when: full approve/cancel by keyboard only
 - [ ] **R5.13** `P0` Manual run of F1, F3 (via `/pay`), F5 in the PWA · Done when: tx hashes recorded for the README
 - [ ] **R5.14** `P0` Reconnect a wallet from another browser profile: find the contract for a passkey without the kit's default indexer (not a configured endpoint): add `INDEXER_URL` to config, or recover it on-chain · Req: W2 · Needs: R5.03 · Done when: a wallet made in one profile connects in a fresh profile
-- [~] **R5.15** `P0` Premium visual design and motion pass (user request, 2026-12-21): design system and app shell (`docs/design.md`, tokens, `packages/ui`), PWA screens, demo merchant pages; no new dependencies, no remote fonts or assets, reduced-motion respected · Done when: every PWA screen and merchant page follows `docs/design.md`; checked at desktop and 375 px; typecheck, lint, tests pass · Progress: design agents running (system + shell, merchants)
+- [~] **R5.15** `P0` Premium visual design and motion pass (user request, 2026-12-21): design system and app shell (`docs/design.md`, tokens, `packages/ui`), PWA screens, demo merchant pages; no new dependencies, no remote fonts or assets, reduced-motion respected · Done when: every PWA screen and merchant page follows `docs/design.md`; checked at desktop and 375 px; typecheck, lint, tests pass · Progress: demo merchants redesigned as a printed broadsheet with two shop identities ("Small Change" articles, "Countinghouse" files), CSS-only motion, no scripts, no remote assets; checked at desktop and 375 px. PWA design system and shell done (`docs/design.md`, "ledger paper"); screens being restyled
 
 ---
 
@@ -270,6 +270,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R5.15 (in progress) | Demo merchant pages redesigned (index, 402 page, article; `theme.ts`, `content/catalogue.ts`); merchants tests unchanged and passing |
 | 2026-12-21 | Claude (as Teescom) | R7.02 (done) | `pnpm test:integration`: wallet, device, faucet, x402 payment, over-cap and revoked payments refused by the chain (client checks bypassed on purpose); green twice on testnet. Core `createPasskeyKit` takes a test authenticator for Node; `scripts/lib/soft-passkey.ts` |
 | 2026-12-21 | Claude (as Teescom) | R5.08, R5.09, R5.10 (done), R5.15 (new, in progress) | Devices with revoke (core `revokeDevice`; revoked `dev:r506` on testnet `f28a7358…7dea`, its next payment refused by the chain), History with all statuses and Clear history, Settings for auto-pay and site budget (applies to the next payment). New R5.15 for the user's premium design pass |
 | 2026-12-21 | Claude (as Teescom) | R5.06 (in progress), R5.02 (in progress) | `/pay?url=` with `ApprovalSheet`: paid the article (`93c150c4…5e72`) and the file (`90069eb3…b5b9`) in the in-app browser with a device key generated in IndexedDB; one payment per visit even when React re-runs effects; merchants paid routes get PWA-only CORS; spike 12 adds a rule for an outside key. Phone check left |
