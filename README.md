@@ -12,6 +12,10 @@ A website asks for a few cents with an HTTP **402 Payment Required** response ([
 - **You can cut a device off.** Revoke it from the web app with your passkey, and the chain refuses its next payment.
 - **No fees to think about.** Penny's demo server pays the network fees, so you only ever see the price.
 
+| A demo shop answers 402 with a price | Penny asks before paying a new site |
+|---|---|
+| ![The demo shop: "Shops that charge per request", with the 402 exchange shown on the right](docs/screenshots/demo-shop.jpg) | ![Penny's approval sheet: pay 0.05 USDC to localhost, the payee address, 4.95 USDC left today, a "Trust this site for 30 days" checkbox, Cancel and Pay](docs/screenshots/approval-sheet.jpg) |
+
 ## Who it's for
 - **Readers** who want one article, not a sixth subscription.
 - **People who use AI tools now and then**, and would rather pay per use in dollars than hold a card or a seed phrase.

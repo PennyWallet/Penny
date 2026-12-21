@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 69% (64 of 93 P0 tasks done, 14 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 70% (65 of 93 P0 tasks done, 13 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 4 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **64 / 93** | **0 / 13** | |
+| 9. Submission | Dec 28–29 | 1 / 8 | 0 / 1 | 🟡 README done (R9.01); fresh-clone test, freeze and submission left |
+| **Total** | | **65 / 93** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -242,7 +242,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 ## 13. Phase 9: Submission readiness (Dec 28–29)
 
-- [~] **R9.01** `P0` `README.md`: what it is and who it's for; screenshots/GIF; **How to run** (one-command demo); what's mocked; which limits are on-chain vs client-side; testnet-only and unaudited; "payments on Stellar are public"; contract IDs and tx hashes; links to `ROADMAP.md` and the roadmap rule · Done when: a reader can run it without asking anything · Note (R7.05): mention that the Stellar SDK and smart-account-kit bundle mainnet URL defaults that Penny turns off (`horizonUrl`/`indexerUrl: false`) and never calls · Progress (2026-12-22): written: who it's for, how to run (setup, demo, web app, extension), checks, what's real vs mocked, on-chain vs client limits, mainnet defaults note, contract IDs and tx hashes, privacy, repos. Left: screenshots/GIF
+- [x] **R9.01** `P0` `README.md`: what it is and who it's for; screenshots/GIF; **How to run** (one-command demo); what's mocked; which limits are on-chain vs client-side; testnet-only and unaudited; "payments on Stellar are public"; contract IDs and tx hashes; links to `ROADMAP.md` and the roadmap rule · Done when: a reader can run it without asking anything · Note (R7.05): mention that the Stellar SDK and smart-account-kit bundle mainnet URL defaults that Penny turns off (`horizonUrl`/`indexerUrl: false`) and never calls · Progress (2026-12-22): written: who it's for, how to run (setup, demo, web app, extension), checks, what's real vs mocked, on-chain vs client limits, mainnet defaults note, contract IDs and tx hashes, privacy, repos. Screenshots added (2026-12-22): demo shop and approval sheet in `docs/screenshots/`, taken from the running demo · Evidence: `README.md` (PRs #38, #39, #40 and this change); every section in "Done when" present; UI labels checked against the code
 - [ ] **R9.02** `P0` Docs sync: every `[VERIFY]` answered; `Decision.md` statuses current; `FLOW.md` matches the code; `project_structure.md` matches the tree; this roadmap's counts correct; no `notImplemented` / `NOT_IMPLEMENTED` left in the code · Done when: checklist in the update log
 - [ ] **R9.03** `P0` Fresh-clone test on a clean machine or new user account, following only the README · Done when: F1–F7 complete; time noted
 - [ ] **R9.04** `P0` **Gate G3** code freeze at Dec 28 18:00 UTC+1 · Done when: only fixes/docs merged after
@@ -273,6 +273,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R9.01 (done) | README screenshots: the demo shop and the approval sheet, taken from the running demo |
 | 2026-12-22 | Claude (as Teescom) | R7.08 (done), R7.07 (progress), R7.06 (note) | `HORIZON_URL` is now a configured endpoint passed to `@x402/stellar` (user's choice, T26); a timed testnet run called only configured hosts; demo faucet topped up by setup |
 | 2026-12-22 | Claude (as Teescom) | R7.07 (progress), R7.08 (new) | Profiled a testnet payment call by call: ~10 s is the facilitator waiting for the ledger (5 s target not reachable on testnet as designed); found `@x402/stellar` calling Horizon testnet on every payment, an endpoint outside config (R7.08, needs the user) |
 | 2026-12-22 | Claude (as Teescom) | R0.08, R5.12, R7.04 (done); R9.01 (progress); R7.07 (new) | README rewritten (run steps, what's real vs mocked, evidence); approval sheet passes a keyboard-only check (focus return, reason announced, answers once); FLOW.md diagrams render on GitHub; integration run timed: 773 ms to approval, 10.1 s round trip, both over target, so R7.07 added |
