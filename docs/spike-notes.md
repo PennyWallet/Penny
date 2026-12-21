@@ -96,3 +96,8 @@ Not part of the day 1 spike (P1).
 - **L8 (site-budget contract) allowed:** depends on the path chosen. The main path holds by Dec 22 for x402.
 - Path chosen: _pending_
 - Confirmed by the user on: _pending_
+
+### G1 decision, 2026-12-21 (appended)
+- **MPP:** the user chose **"MPP to P1, x402 only"** (option (1)); recorded as Decision D22. R2.06 is cut from P0; MPP work moves to P1 (R3.06, R4.04, R6.09, new R8.07).
+- **Main path confirmed for x402:** smart account + device key + on-chain spending limit. No delegated or pocket-float fallback.
+- **Still open:** which x402 facilitator settles payments for policy-guarded accounts (R2.13): our own in `apps/merchants`, or a hosted one once it accepts the two changes. L8 may start per G2, since the main path held by Dec 22.

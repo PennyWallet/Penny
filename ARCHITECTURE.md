@@ -129,8 +129,8 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - Default caps: **5 USDC/day** for the PWA and extension, **1 USDC/day** for the CLI.
 - **Revoke** = remove the `dev:<id>` rule, signed by the passkey in the PWA.
 - **No passkey payment path** (CH2). Payments over the cap are denied; the user raises the cap in the PWA.
-- **[VERIFY]** Spending-limit policy semantics: period unit (ledgers or seconds), whether usage is readable (for the cap meter, B9), and that it counts a SAC `transfer` inside auth entries submitted by a third party.
-- **[VERIFY]** The facilitator and MPP server accept a **C-address payer** with smart-account signatures (B1), and resource fees are simulated correctly (B2).
+- **[VERIFY]** Spending-limit policy semantics: period unit (ledgers or seconds), whether usage is readable (for the cap meter, B9), and that it counts a SAC `transfer` inside auth entries submitted by a third party. **Answered 2026-12-21 (spike notes V2):** period in ledgers (17280 = 1 day, rolling); usage readable via `get_spending_limit_data`; counts facilitator-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
+- **[VERIFY]** The facilitator and MPP server accept a **C-address payer** with smart-account signatures (B1), and resource fees are simulated correctly (B2). **Answered 2026-12-21 (spike notes V1):** x402 yes, but the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). MPP 0.7.1 no; MPP moved to P1 (D22).
 - **Fallback ladder if B1/B2 fail:** (1) device rules use `Delegated(G-address)` signers; (2) if that also fails, each device key becomes a plain G-account "pocket" funded with a small float from the smart account, so the float size is the limit. The README must say which one shipped.
 
 ### 5.2 What a payment looks like on-chain
@@ -663,6 +663,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D19 | `ROADMAP.md` is the single progress record, updated on every contribution |
 | D20 | Five repos: hub `PennyWallet/Penny` + four component submodules |
 | D21 | Repos live in the PennyWallet GitHub organization |
+| D22 | Ship x402 only; MPP charge moves to P1 (gate G1) |
 
 ---
 

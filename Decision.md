@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D21 |
+| Architecture and security patterns | D1–D22 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1… (none yet) |
 
@@ -222,6 +222,15 @@ Accepted · 2026-12-21 · *Decided by the user*
 - **Why:** one place for judges and contributors, a project identity separate from a personal account, room for later repos (CLI, contract).
 - **Consequences:** `.gitmodules` and docs use the new URLs; GitHub redirects the old `Teescom/...` URLs, but clones should update their remotes (`git remote set-url`, `git submodule sync`).
 - **Revisit if:** never, unless the name needs to change before submission.
+
+## D22. Ship x402 only; MPP charge moves to P1 (gate G1)
+Accepted · 2026-12-21 · *Decided by the user at gate G1 ("MPP to P1, x402 only")*
+- **Context:** the day 1 spike (R2.06, `docs/spike-notes.md` V1) found that `@stellar/mpp` 0.7.1 crashes on SDK 17.4 on both the client and the server (`envelope.v1`, `txEnvelope.switch`), and that its server rejects contract-account (C-address) payers by design (stellar/stellar-mpp-sdk#90). x402 settles from the smart account with the device key.
+- **Choice:** the MVP pays **x402 only**. MPP charge (PAY1's MPP half, M2, R3.06, R4.04, R6.09) moves to **P1**. This is option (b) of R1.11 and option (1) of the G1 verdict.
+- **Why:** keeps the main path (smart account + on-chain cap) intact instead of adding a delegated or pocket-float fallback just for one protocol. x402 alone still proves every limit on-chain.
+- **Rejected:** a delegated-G or pocket-float fallback for MPP (weakens the on-chain-limit story, more setup); waiting for upstream (no release date).
+- **Consequences:** `@stellar/mpp` and `mppx` stay installed under X2 for now, but no P0 code imports them. The README must say MPP is not supported in the MVP.
+- **Revisit when:** `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (#90); then do R8.07.
 
 ---
 
