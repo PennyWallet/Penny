@@ -332,3 +332,5 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 | 2026-12-21 | Claude (as Teescom) | R1.01–R1.04 (done); R1.05, R1.07, R1.08, R1.09 (in progress); R1.11 (new, blocked) | git init with Teescom identity; installed deps (single SDK 17.4.0); typecheck, lint and tests pass (62 todo); lint bans verified; core test stubs became it.todo plans; MPP SDK conflict found and logged; Decision T18 |
 | 2026-12-21 | Claude | R1.10 (done); R1.02–R1.08, R3.01, R3.02 (in progress) | Scaffolded the repo per project_structure.md: 118 files, all folders, root configs, stubs naming their tasks, real data models; README stub with the roadmap rule |
 | 2026-12-21 | Claude (planning) | R0.01–R0.07 | Created ROADMAP.md with all remaining work; added the roadmap rule to every instruction and design doc |
+
+<!-- CI probe (R1.07). Never merge. -->
