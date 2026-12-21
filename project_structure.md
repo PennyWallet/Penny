@@ -76,6 +76,7 @@ packages/core/
 │  │  ├─ validate.ts              # amount/payTo/asset/self-payment checks → PaymentRequest or PennyError
 │  │  ├─ url.ts                   # final-URL parts: origin, resource URL without query (E18), punycode display domain (E13)
 │  │  ├─ x402.ts                  # wraps @x402/stellar; no hand-rolled encoding
+│  │  ├─ x402-payment.ts          # builds the payment with the @x402/stellar client via the signing session
 │  │  ├─ mpp.ts                   # wraps @stellar/mpp + mppx (charge, pull)
 │  │  └─ *.test.ts
 │  ├─ decide/
@@ -88,7 +89,8 @@ packages/core/
 │  │  └─ payment-queue.test.ts
 │  ├─ pipeline/
 │  │  ├─ fetch.ts                 # penny.fetch: 402 → parse → decide → approve → queue → sign → retry
-│  │  ├─ retry.ts                 # resend the stored signed payload; price-changed handling
+│  │  ├─ retry.ts                 # resend the stored signed payload; never re-signs
+│  │  ├─ site-rules.ts            # trust, rejection/mute and auto-pay timestamp updates (pure)
 │  │  └─ fetch.test.ts
 │  ├─ signing/
 │  │  ├─ signer.ts                # device-key signing through smart-account-kit; sign once
