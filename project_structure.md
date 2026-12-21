@@ -152,10 +152,22 @@ packages/ui/
 apps/web/
 ├─ package.json                   # name: @penny/web
 ├─ index.html
-├─ vite.config.ts                 # vite-plugin-pwa
+├─ vite.config.ts                 # injects PUBLIC config only (.env.example < .env < process env); vite-plugin-pwa (R5.11)
 ├─ public/                        # icons, manifest assets
 └─ src/
-   ├─ main.tsx
+   ├─ main.tsx                    # config check, Query client, AppContext, <App>
+   ├─ App.tsx                     # route table → screens, inside <Shell>
+   ├─ app-context.tsx             # Platform + PennyConfig for routes (useApp)
+   ├─ config.ts                   # parses the injected public env with core's schema
+   ├─ index.css                   # Tailwind entry; @source packages/ui
+   ├─ vite-env.d.ts
+   ├─ lib/
+   │  ├─ public-env.ts            # allowlist of public config keys (no secret reaches the bundle; tested)
+   │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
+   ├─ components/
+   │  ├─ Shell.tsx                # TestnetBanner, header, nav
+   │  ├─ Link.tsx                 # in-app <a> without reload
+   │  └─ Page.tsx                 # page heading + NotBuiltYet placeholder
    ├─ penny.ts                    # createPenny(browserPlatform, config); passkey-enabled WalletService
    ├─ routes/
    │  ├─ Onboard.tsx              # create/connect wallet, backup-passkey warning (W1, W2, W5)
@@ -164,6 +176,7 @@ apps/web/
    │  ├─ Approve.tsx              # pairing approval for extension/CLI (L2)
    │  ├─ Devices.tsx              # list, revoke, change cap (L4, L5)
    │  ├─ History.tsx              # receipts, clear history (H1–H3)
+   │  ├─ NotFound.tsx
    │  └─ Settings.tsx             # auto-pay limit, site budget, trusted sites (L6, L7, H4)
    ├─ approver.tsx                # Approver implementation using <ApprovalSheet>
    └─ platform.ts                 # browser Platform (Dexie, WebCrypto, window.open)

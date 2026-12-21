@@ -363,6 +363,11 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## T21. PWA routing and config injection without new dependencies (2026-12-21, R5.01)
+- **Routing:** a ~40-line path router in `apps/web/src/lib/router.ts` (`useSyncExternalStore` over `location`), not a router library. Seven fixed routes don't need one, and none is on the allowlist (Constraints.md §2.1). Paths, not hashes, so `/pay?url=` merchant links and `/approve#…` pairing links work as documented; Vite's dev server falls back to `index.html`, and the static host must too (R9).
+- **Config:** `vite.config.ts` injects only the keys of core's `configSchema` (`src/lib/public-env.ts`, an allowlist checked against the schema by a test), from `.env.example` < hub `.env` < process env. Vite's `VITE_` prefix was not used: it would make every public key need a second name, and a prefix is a denylist by naming convention, while the allowlist makes it impossible to bundle `RELAYER_API_KEY` or any merchant secret. The public testnet values in `.env.example` mean the PWA runs on a fresh clone before `pnpm run setup`.
+- Checked: a production build with fake secrets in the environment contains none of them (R5.01 evidence).
+
 ## T20. Hub scripts are a private workspace package `@penny/scripts` (2026-12-21)
 Accepted · 2026-12-21 · approved by the user (allowlist exception for `scripts/`)
 - **Context:** `pnpm run setup` (R4.01) needs `@stellar/stellar-sdk`, but the hub root cannot resolve it: only workspace packages can. The same holds for `demo.ts` and `integration.ts`.
