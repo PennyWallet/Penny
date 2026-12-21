@@ -96,7 +96,7 @@
 
 ## Open [VERIFY] items (day 1 spike)
 - ~~MPP on SDK 17.4~~ **Answered: no.** 0.7.1 crashes on SDK 17.4 and rejects C-address payers; MPP is P1 (D22). Never import `viem` ourselves.
-- ~~C-address payer~~ **Answered: x402 yes**, if the facilitator allows fees above 50,000 stroops (measured 3.79M first payment, 349k after) and the policy's `spending_limit_enforced` event (R2.13).
+- ~~C-address payer~~ **Answered: x402 yes**, if the facilitator allows fees above 50,000 stroops (measured 3.79M first payment, 349k after) and the policy's `spending_limit_enforced` event (R2.13). Our in-process facilitator (D23, R4.12) does both and settled one on testnet (`c9f3df5d…e868`).
 - ~~Spending-limit policy~~ **Answered:** period in ledgers (17280, rolling), usage readable, counts third-party-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
 - ~~WebCrypto key~~ **Answered: yes**, via the kit's `AuthDigestSigner` callback. The kit's storage must be persisted (IndexedDB) or `connectWallet` throws `WalletProvenanceError`.
 - ~~Header names~~ **Answered:** x402 v2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`.
