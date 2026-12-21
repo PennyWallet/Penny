@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 70% (65 of 93 P0 tasks done, 13 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 71% (66 of 93 P0 tasks done, 13 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -61,10 +61,10 @@ The repo is **100% ready** when all of these are true:
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 10 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
-| 7. Proof + hardening | Dec 27 | 4 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
+| 7. Proof + hardening | Dec 27 | 5 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 1 / 8 | 0 / 1 | 🟡 README done (R9.01); fresh-clone test, freeze and submission left |
-| **Total** | | **65 / 93** | **0 / 13** | |
+| **Total** | | **66 / 93** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -215,7 +215,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 - [~] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx · Note (R7.05): today a revoked key's payment shows "Could not sign the payment"; recognise the chain's `Error(Auth, InvalidAction)` and show the device as disconnected · Progress: core and PWA done. `wallet/revocation.ts`: on `Error(Auth, InvalidAction)` the device reads its own rule; only if it's gone is the device marked revoked and the error DEVICE_REVOKED (an over-cap refusal looks the same but keeps its rule). `/pay` shows "This browser can't pay right now" with "Set it up again". Testnet: `pnpm test:integration` (2026-12-21, wallet `CDK4XMRMYMT5PVE3DKSBOIWWJWTZX4DR6RKZOM6QEDNFJNEQROFIPTRO`): revoke `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447`, then the key's payment → DEVICE_REVOKED and local device revoked; the over-cap refusal in the same run stayed a plain refusal; balance moved 0.00 both times. Tests: `revocation.test.ts` (4). Extension: popup shows "This extension was disconnected" and a page payment gets the same notice; left: see it in Chrome
 - [x] **R7.02** `P0` `scripts/integration.ts` + `pnpm test:integration`: create, add device, x402, over-cap fails, revoked fails; prints hashes · Done when: runs green twice on testnet · Evidence: green twice on testnet against `pnpm demo` (2026-12-21). Run 1: wallet `CBLXCZTA…ZOUM` deploy `4e12e318e801913755f84b79905b42f686a3f7063c54c386c9eaece266e322a1`, rule `be7dbd13…195b`, faucet `81bc18f9…09bc`, article `d62304fe09b7c351f44aebb50e8284118332768ec5ccda655439962eb0a071c0`, over-cap refused by the chain (`Error(Auth, InvalidAction)`, client fooled on purpose), revoke `6c9ce087…49bd8`, revoked key refused by the chain. Run 2: wallet `CCTIIGLK…UXY7` deploy `3020b00d…a378`, rule `15f6bc44…e36e`, faucet `f95dee0b…e544`, article `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, over-cap and revoked refused by the chain, revoke `0b740840…d7dd9`. Balance moved 0.00 on both refusals. MPP not included (P1, D22)
-- [ ] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm run setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any)
+- [x] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm run setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any) · Evidence: 2026-12-22, `setup --fresh --out <scratch>` with all-new keys (the user's `.env` left alone, same effect as deleting it) took 62 s with no manual step, faucet USDC bought on the DEX by setup itself (`1dc2da52…e8fc`); demo healthy; `pnpm test:integration` 10/10 on wallet `CDIBZMCJ…XPOG`, article `e1531d23…9ffd`. `docs/spike-notes.md`
 - [x] **R7.04** `P0` Performance check: auto-pay round trip < 5 s, approval sheet < 500 ms · Done when: measured numbers recorded · Evidence: `pnpm test:integration` (2026-12-22, wallet `CA6WV5VA…BQ6T`, article tx `af2ae108030f8195728d0779610e903b25b2416909fdf5dadd758f956552fbea`) now times the payment: the pipeline reached the approval step after **773 ms** (target 500 ms) and the paid page came back after **10.1 s** (target 5 s). **Both targets missed**; speed-up is R7.07
 - [x] **R7.05** `P0` Security pass: every `Constraints.md` check, `ARCHITECTURE.md` §11 table, secrets scan, dependency list vs allowlist · Done when: findings fixed or logged as tasks · Evidence: `docs/security-pass.md` (2026-12-21): every Constraints.md grep check clean; one SDK; full-history secret scan of all five repos 0 hits; production PWA build carries no secret canary and no MPP/viem code; §11 threats mapped to tests and testnet runs. Findings logged: Constraints.md wording (R7.06), revoked-device message (R7.01), library mainnet URL defaults (R9.01)
 - [ ] **R7.06** `P0` Correct `Constraints.md` §2.1 (found by R7.05): MPP packages are installed under X2 (not "not installed yet"), and `apps/merchants` uses `@penny/core` (workspace) · Needs: the user's OK (protected file) · Done when: the allowlist matches `pnpm ls --depth 0 -r` · Also (T26): §3.2's list of configured endpoints ("`RPC_URL`, facilitator, relayer, merchants") should add `HORIZON_URL`
@@ -273,6 +273,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R7.03 (done) | Fresh-key rehearsal: setup from all-new keys in 62 s with no manual step, demo healthy, integration 10/10 |
 | 2026-12-22 | Claude (as Teescom) | R9.01 (done) | README screenshots: the demo shop and the approval sheet, taken from the running demo |
 | 2026-12-22 | Claude (as Teescom) | R7.08 (done), R7.07 (progress), R7.06 (note) | `HORIZON_URL` is now a configured endpoint passed to `@x402/stellar` (user's choice, T26); a timed testnet run called only configured hosts; demo faucet topped up by setup |
 | 2026-12-22 | Claude (as Teescom) | R7.07 (progress), R7.08 (new) | Profiled a testnet payment call by call: ~10 s is the facilitator waiting for the ledger (5 s target not reachable on testnet as designed); found `@x402/stellar` calling Horizon testnet on every payment, an endpoint outside config (R7.08, needs the user) |
