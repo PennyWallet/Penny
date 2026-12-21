@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 56% (50 of 89 P0 tasks done, 8 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 59% (53 of 90 P0 tasks done, 9 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -59,12 +59,12 @@ The repo is **100% ready** when all of these are true:
 | 2. Testnet spike + gate G1 | Dec 21–22 | 11 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
-| 5. PWA | Dec 24–25 | 3 / 14 | 0 / 0 | 🟡 Shell, device rule, home done (R5.01, R5.04, R5.05); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
+| 5. PWA | Dec 24–25 | 6 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); design pass running (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **50 / 89** | **0 / 13** | |
+| **Total** | | **53 / 90** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -185,13 +185,14 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R5.05** `P0` `/` home: balance, address + QR, cap meter ("estimated" label when needed), recent payments, "Get test funds" · Req: W3, W4, L3 · Done when: balance updates after a faucet claim · Evidence: in-app browser on the R5.04 testnet wallet `CBEF2WCL…VYES`: balance 0.00 → 2.00 USDC after "Get test funds" (`23e1959b899c6805a43f455c34e65072e4bf8d34cdb37e5d8927d950b18741fa`), second claim shows the rate-limit message; cap meter 0.00 of 5.00 read from the policy on-chain (not estimated); QR + copy + explorer link. Core `rpcChainIo` (5 tests), web `faucet.test.ts`, `time.test.ts`
 - [~] **R5.06** `P0` PWA approver + `/pay?url=` payment links · Req: PAY4, PAY10 · Needs: R5.02 · Done when: the article and AI endpoint can be paid from a link, on desktop and phone · Progress: desktop done in the in-app browser: `/pay?url=` paid the article (`93c150c465560bd6fe87eec7441dbaa17344e7e7827fb186410054c83b895e72`, shown in a sandboxed iframe) and the file (`90069eb3124a763c717efbe1602a81419646f5a4ab40c4c4fcd2e9b0b60fb5b9`, offered as a download) from a device key generated in the PWA's IndexedDB (rule `dev:r506` added by spike 12, `e2f709701e3f9cb8da13b715c42b77ec0a77b92303c0445b0a8cd25270db69ff`); cancel and muted-site shown as status; home then read 0.40 of 1.00 on-chain. Merchants paid routes now allow CORS from the PWA origin only. Left: phone check (needs R4.09's HTTPS/phone path); the AI endpoint is MPP, P1 since D22
 - [ ] **R5.07** `P0` `/approve`: pairing page (shows label, surface, cap, matching code) · Req: L2 · Needs: R3.16 · Done when: a test device pairs and verifies on-chain
-- [ ] **R5.08** `P0` `/devices`: list and revoke · Req: L4 · Done when: revoked key's next payment fails on-chain (tx hash)
-- [ ] **R5.09** `P0` `/history`: receipts with status and explorer links; "Clear history" · Req: H1, H2, H3 · Done when: shows `settled`, `failed` and `paid_not_delivered` correctly
-- [ ] **R5.10** `P0` `/settings`: auto-pay limit, default site budget · Req: L6, L7 · Done when: changes affect `decide()` immediately
+- [x] **R5.08** `P0` `/devices`: list and revoke · Req: L4 · Done when: revoked key's next payment fails on-chain (tx hash) · Evidence: core `createPasskeyWallet().revokeDevice()` (one admin signature, confirms the rule is gone on-chain, marks the device revoked, deletes its key; 4 new tests) removed the browser key's rule `dev:r506` on testnet with the spike passkey (`scripts/spike/13-revoke.ts`): `f28a735881c90667cb80da0fe2ca07eca9aa5fd19c59130f074ff15fef657dea`. That key's next payment from `/pay` was refused by the chain (`Error(Auth, InvalidAction)` in simulation, so no transaction can even be built) and the balance stayed 11.07. `/devices` lists devices with on-chain usage and a confirm-then-revoke button; its real-passkey prompt was not clicked by the agent
+- [x] **R5.09** `P0` `/history`: receipts with status and explorer links; "Clear history" · Req: H1, H2, H3 · Done when: shows `settled`, `failed` and `paid_not_delivered` correctly · Evidence: in-app browser: `/history` showed the four settled payments with explorer links and protocol, plus `paid_not_delivered` ("Paid, not delivered", with link) and `failed` ("Failed", no link) from two test receipts; "Clear history" asks to confirm, then empties the list (in-flight receipts are kept by the store, E18)
+- [x] **R5.10** `P0` `/settings`: auto-pay limit, default site budget · Req: L6, L7 · Done when: changes affect `decide()` immediately · Evidence: in-app browser: site budget set to 0.30 (below the 0.40 already paid to localhost today) → the next `/pay` was refused "Limit reached" with no approval sheet; an auto-pay limit above the daily cap is refused with a message; `lib/settings-form.test.ts` (5 tests: base units, 0 = always ask, cap `==` and `+1`, junk, very large). The site budget is also written to this browser's device record, which `decide()` reads. Trusted/muted sites can be forgotten/unmuted
 - [ ] **R5.11** `P0` Installable PWA and mobile layout · Done when: installs on a phone; approval sheet usable at 375 px wide
 - [ ] **R5.12** `P0` Accessibility pass on the approval sheet (keyboard, labels, focus) · Done when: full approve/cancel by keyboard only
 - [ ] **R5.13** `P0` Manual run of F1, F3 (via `/pay`), F5 in the PWA · Done when: tx hashes recorded for the README
 - [ ] **R5.14** `P0` Reconnect a wallet from another browser profile: find the contract for a passkey without the kit's default indexer (not a configured endpoint): add `INDEXER_URL` to config, or recover it on-chain · Req: W2 · Needs: R5.03 · Done when: a wallet made in one profile connects in a fresh profile
+- [~] **R5.15** `P0` Premium visual design and motion pass (user request, 2026-12-21): design system and app shell (`docs/design.md`, tokens, `packages/ui`), PWA screens, demo merchant pages; no new dependencies, no remote fonts or assets, reduced-motion respected · Done when: every PWA screen and merchant page follows `docs/design.md`; checked at desktop and 375 px; typecheck, lint, tests pass · Progress: design agents running (system + shell, merchants)
 
 ---
 
@@ -269,6 +270,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R5.08, R5.09, R5.10 (done), R5.15 (new, in progress) | Devices with revoke (core `revokeDevice`; revoked `dev:r506` on testnet `f28a7358…7dea`, its next payment refused by the chain), History with all statuses and Clear history, Settings for auto-pay and site budget (applies to the next payment). New R5.15 for the user's premium design pass |
 | 2026-12-21 | Claude (as Teescom) | R5.06 (in progress), R5.02 (in progress) | `/pay?url=` with `ApprovalSheet`: paid the article (`93c150c4…5e72`) and the file (`90069eb3…b5b9`) in the in-app browser with a device key generated in IndexedDB; one payment per visit even when React re-runs effects; merchants paid routes get PWA-only CORS; spike 12 adds a rule for an outside key. Phone check left |
 | 2026-12-21 | Claude (as Teescom) | R5.05 (done), R5.02 (in progress) | Home: balance, QR address, on-chain cap meter, recent payments, "Get test funds"; core `rpcChainIo` (RPC-only balance, policy reads, receipt lookup); ui `Money`/`CapMeter`/`ReceiptRow` take formatted amounts (T22). Browser check: balance 0 → 2 USDC after a faucet claim (`23e1959b…41fa`) |
 | 2026-12-21 | Claude (as Teescom) | R5.04 (done) | Web device key at onboarding: core `addDevice` adds `dev:web-…` (USDC only, Ed25519 key from the key store, 5 USDC/day) through `/relay`, re-checks it on-chain with the pairing check, removes the key on any failure; `/onboard` step 2. Testnet rule `dd521ad0…09e1`, policy 5 USDC / 17280 ledgers |
