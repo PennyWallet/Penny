@@ -137,3 +137,9 @@ Not part of the day 1 spike (P1).
 ### OZ relayer upstream, 2026-12-21 (appended; R4.07)
 - The OpenZeppelin Channels docs (relayer 1.3.x and 1.10.x, read 2026-12-21) document the self-hosted route `POST /api/v1/plugins/{plugin-id}/call` with `Authorization: Bearer <key>`, bodies wrapped as `{"params": {"func", "auth"}}` or `{"params": {"xdr"}}`, and `{success, data: {transactionId, status, hash}, error}` responses. They do **not** state a hosted testnet endpoint path, its auth header, whether its body is wrapped, or where a testnet API key comes from (only `https://channels.openzeppelin.com` appears, in a client example).
 - smart-account-kit 0.11.1 posts bare `{func, auth}` or `{xdr}` JSON to `relayerUrl`, with no credentials. So `/relay` must add the key and possibly wrap the body; which one depends on the upstream, which is not documented. R4.07 waits on a key and the upstream URL (R2.12).
+
+### `/relay` as our own fee sponsor, 2026-12-21 (appended; R4.07, D24)
+- smart-account-kit 0.11.1 with **only** `relayerUrl` (no deployer secret) uses its auth-entry deploy route: it posts `{func, auth}` with its shared deployer's auth entry already signed. Our `/relay` made a fresh friendbot-funded sponsor the transaction source and fee payer; the sponsor never funded, paid for or signed as the shared deployer.
+- Deploy through `/relay`: wallet `CCXGWNXEAHZQEJKDMERLATP26727NEJ2DH67OB3TDP7EGXLSXLWM3JFC`, tx `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a`, fee charged 874,925 stroops.
+- Passkey-signed admin change through `/relay` (add rule `dev:relay`, 5 USDC/day, ruleId 1): `73f7bd08702bc287857b55d81330347a783aef7556aec9262f6277fe7fe1e5ae`, fee charged 3,060,581 stroops.
+- `/health` reported `relayer: ok` with the sponsor address. Run: `pnpm --filter @penny/spike exec tsx 10-relay.ts`.

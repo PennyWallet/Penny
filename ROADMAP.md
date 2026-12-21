@@ -50,21 +50,21 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 52% (46 of 88 P0 tasks done, 5 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 55% (48 of 88 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
-| 2. Testnet spike + gate G1 | Dec 21–22 | 10 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
+| 2. Testnet spike + gate G1 | Dec 21–22 | 11 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
-| 4. Setup + demo merchants | Dec 24 | 8 / 11 | 0 / 2 | 🟡 All but R4.07 (blocked: relayer key), R4.09 (QR, phone) and R4.13 (user OK) done |
+| 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 1 / 13 | 0 / 0 | 🟡 App shell, routing and public config done (R5.01); screens next |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **46 / 88** | **0 / 13** | |
+| **Total** | | **48 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -130,7 +130,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R2.09** `P0` Throwaway MV3 extension: single-use DNR header rule + reload pays a 402 page · Done when: **V5 answered** (works, or viewer fallback chosen) · Note: needs the user to load an unpacked extension in Chrome; not run in the 2026-12-21 spike session
 - [x] **R2.10** `P0` Find the next testnet reset date and a testnet USDC source for the faucet account · Done when: both in spike notes (PRD open questions 4–5) · Evidence: Stellar docs (checked 2026-12-21): no more testnet resets scheduled in 2026; USDC bought on the testnet DEX with friendbot XLM, `c07ad82e…9377` (spike notes §R2.10)
 - [x] **R2.11** `P0` **Gate G1:** write the verdict in spike notes, update `[VERIFY]` items and `Pending spike` entries in `ARCHITECTURE.md`, `ARCHITECTURE_ESSENTIALS.md` and `Decision.md`; **get the user's confirmation** of the path (main or fallback) · Needs: R2.01–R2.10 · Done when: user confirmed; G1 row in §3 updated · Evidence: user confirmed 2026-12-21: main path (smart account + device key + on-chain cap) for x402; MPP to P1 (D22); spike notes §G1 decision; `[VERIFY]` items answered in `ARCHITECTURE.md` §5 and `ARCHITECTURE_ESSENTIALS.md`. Facilitator choice stays open as R2.13
-- [ ] **R2.12** `P0` Re-check the SDF relayer proxy deploy path (and Horizon) when the services are up; record a relayer-deployed wallet or switch `pnpm run setup`/PWA onboarding to a dedicated deployer · Needs: R2.02 · Done when: relayer deploy tx hash, or a recorded decision
+- [x] **R2.12** `P0` Re-check the SDF relayer proxy deploy path (and Horizon) when the services are up; record a relayer-deployed wallet or switch `pnpm run setup`/PWA onboarding to a dedicated deployer · Needs: R2.02 · Done when: relayer deploy tx hash, or a recorded decision · Evidence: recorded decision D24 (own sponsor at `/relay`; SDF proxy timed out, OZ Channels hosted endpoint undocumented, spike notes R4.07) and a wallet deployed through it, `eb2046f1…907a`
 - [x] **R2.13** `P0` **x402 facilitator for policy-guarded smart accounts:** settle needs a fee ceiling above the stock 50,000 stroops and must accept the spending-limit policy's `spending_limit_enforced` event. Pick (user, at G1): run the official facilitator scheme in `apps/merchants` with both settings, and/or file both changes upstream and test the OZ hosted facilitator · Needs: R2.05, G1, R4.12 · Done when: an x402 payment settles through the chosen facilitator with no spike-only patch, tx hash recorded · Progress: **user chose our own facilitator in `apps/merchants`** 2026-12-21 (Decision D23); built in R4.12 · Evidence: settled through our own facilitator (D23) with no spike-only patch: `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` (spike notes, R4.12)
 
 ---
@@ -166,7 +166,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R4.04** `P1` `GET /ai/answer`: MPP charge, 0.02 USDC, canned answers labeled · Req: M2 · Needs: R4.02, R3.06 · Done when: Penny pays it on testnet (tx hash) · Moved P0→P1 at G1 (D22, user)
 - [x] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet · Evidence: `apps/merchants/src/routes/files.ts` + `files.test.ts` (4 tests, incl. price 0.25 > core `DEFAULT_SETTINGS.autoPayLimit` 0.10, so `decide()` returns `ask` per core test "10 asks over_autopay"; the sheet itself is PWA work, Phase 5); testnet payment of the real route `9b0a87c3…74fa` (spike notes, R4.05)
 - [x] **R4.06** `P0` `POST /faucet`: 2 USDC, 1 claim / 10 min / wallet, clear "empty" error · Req: M5, W4 · Done when: rate limit tested · Evidence: `apps/merchants/src/routes/faucet.ts` + `faucet.test.ts` (8 tests: 429 at 10 min − 1 ms, allowed at exactly 10 min; per wallet; 3 concurrent claims pay once; empty → 503 `faucet_empty` with the faucet address and the claim kept free; failed send frees the claim; C-addresses only; CORS PWA only); testnet claim `1344c6a1…639a` then 429 (spike notes, R4.06)
-- [!] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works · Blocked: needs an OZ Channels API key and the hosted testnet endpoint (path, auth header, body wrapping). The docs don't state them (spike notes, R4.07, 2026-12-21), and the kit posts bare `{func, auth}`/`{xdr}`. Unblocked by R2.12 (the user obtains a key and the endpoint)
+- [x] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works · Blocked: needs an OZ Channels API key and the hosted testnet endpoint (path, auth header, body wrapping). The docs don't state them (spike notes, R4.07, 2026-12-21), and the kit posts bare `{func, auth}`/`{xdr}`. Unblocked by R2.12 (the user obtains a key and the endpoint) · **Superseded design (D24):** our own fee sponsor instead of an OZ proxy. Evidence: `scripts/spike/10-relay.ts` deployed a passkey wallet through `/relay` (`eb2046f1…907a`) and added a rule (`73f7bd08…e5ae`); `relay.test.ts` (allowlist, `{xdr}` refused, rate limit, serialized, CORS); a web build with fake secrets contains none (R5.01). The sponsor key lives only in merchants
 - [x] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason · Evidence: `apps/merchants/src/routes/health.ts` + `health.test.ts` (10 tests: each of rpc, facilitator missing / low XLM, faucet empty / no trustline, merchant trustline fails alone with its reason while the rest stay ok; hung → `timeout`, throwing → `unreachable`; no secrets in the body); testnet run with the trustline check failing on purpose (spike notes, R4.08). The relayer check reports `skipped` until R4.07
 - [~] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network · Progress: index page with every route, price and a Pay with Penny link (built from the request origin, so LAN addresses work), and our own 402 page for browsers without Penny (Penny-merchants PR #8; checked in the in-app browser). Left: QR codes (`qrcode` is not on the merchants allowlist: needs the user's OK) and the phone check, which needs the PWA served where a phone can use passkeys (HTTPS, not a LAN `http://` address)
 - [x] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs · Evidence: `scripts/demo.ts` + `scripts/lib/health-report.test.ts`; run against a fresh `setup --out` env on testnet: merchants up, health printed (rpc, facilitator, faucet, trustlines ok; relayer skipped), PWA up on :5173, URLs printed, Ctrl+C stopped both. The extension build step runs and reports its failure: the extension entrypoints are still Phase 6 stubs
@@ -268,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R4.07, R2.12 (done, D24) | `/relay` is our own fee sponsor (like D23): account-WASM deploys and calls only, `{xdr}` refused, 2 XLM ceiling, 20/min, PWA-only CORS. On testnet a kit with only `relayerUrl` deployed a passkey wallet (`eb2046f1…907a`) and added a rule (`73f7bd08…e5ae`). Setup writes and funds `RELAY_SPONSOR_SECRET`; `/health` checks it. Unblocks R5.03 |
 | 2026-12-21 | Claude (as Teescom) | R5.01 (done) | PWA shell: path router (no dependency), TestnetBanner, browser Platform, TanStack Query, public-config allowlist injected by Vite (T21); every route renders; a build with fake secrets in the env bundles none |
 | 2026-12-21 | Claude (as Teescom) | R3.18 (done), R4.07 (blocked) | Penny's own pipeline paid the real article route on testnet (`899d8dd6…b80e`; core key store, decide, sign once, settled receipt); Phase 3 complete. `/relay` blocked: no key, and the hosted Channels endpoint is undocumented (spike notes) |
 | 2026-12-21 | Claude (as Teescom) | R4.10 (done) | `pnpm demo`: merchants, health report, extension build (reports the stub's failure), PWA, URLs, clean Ctrl+C; run against a fresh setup env; `zod` added to `@penny/scripts` (allowlisted everywhere) |
