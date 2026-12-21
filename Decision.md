@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D20 |
+| Architecture and security patterns | D1–D21 |
 | Tech stack and libraries | T1–T18 |
 | Exceptions to `Constraints.md` | X1… (none yet) |
 
@@ -213,6 +213,15 @@ Accepted · 2026-12-21 · *Decided by the user*
 - **Rejected:** *four independent repos depending on `github:Teescom/penny-core`* (no single clone for judges; cross-repo changes need a push before anyone sees them; lockfile and SDK pin drift); *one monorepo* (not what the user asked for).
 - **Trade-off:** two commits per component change (component + hub bump), and contributors must remember `--recurse-submodules`.
 - **Revisit if:** submodule friction costs more time than it saves before the deadline.
+- **Update:** moved to the PennyWallet organization and renamed (D21).
+
+## D21. Repos live in the PennyWallet GitHub organization
+Accepted · 2026-12-21 · *Decided by the user*
+- **Context:** the user wants the project under its own organization, like their SoroSentinel org, instead of the Teescom personal account.
+- **Choice:** the user created the `PennyWallet` org (`Penny` and `PennyPay` were taken); the five repos were transferred from Teescom and renamed SoroSentinel-style: `Penny` (hub), `Penny-core`, `Penny-web`, `Penny-extension`, `Penny-merchants`; plus `PennyWallet/.github` with the org profile. Teescom stays the commit identity and an org admin.
+- **Why:** one place for judges and contributors, a project identity separate from a personal account, room for later repos (CLI, contract).
+- **Consequences:** `.gitmodules` and docs use the new URLs; GitHub redirects the old `Teescom/...` URLs, but clones should update their remotes (`git remote set-url`, `git submodule sync`).
+- **Revisit if:** never, unless the name needs to change before submission.
 
 ---
 

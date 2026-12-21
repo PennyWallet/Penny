@@ -108,16 +108,16 @@ Before you say a task is done, run `pnpm typecheck && pnpm lint && pnpm test`, a
 - **Every change, without exception → update `ROADMAP.md`** (status, evidence, new tasks, counts, log line).
 - `README.md` must always say honestly what's mocked, which limits are on-chain versus client-side, and that it's testnet only. Judges count anything they can't confirm as not done.
 
-## Repositories (multi-repo, decision D20)
-This hub joins four component repos as git submodules; together they form one pnpm workspace.
+## Repositories (multi-repo, decisions D20, D21)
+All repos live in the **[PennyWallet](https://github.com/PennyWallet)** GitHub organization (Teescom is an admin and the commit identity). This hub joins four component repos as git submodules; together they form one pnpm workspace. The org profile is in `PennyWallet/.github`.
 
 | Repo | Mounted at | Holds |
 |---|---|---|
-| [Teescom/Penny](https://github.com/Teescom/Penny) (hub) | `/` | Docs, `ROADMAP.md`, workspace config and lockfile, `scripts/`, `contracts/`, `apps/cli` (P1), CI |
-| [Teescom/penny-core](https://github.com/Teescom/penny-core) | `packages/` | `@penny/core` and `@penny/ui` |
-| [Teescom/penny-web](https://github.com/Teescom/penny-web) | `apps/web/` | The PWA |
-| [Teescom/penny-extension](https://github.com/Teescom/penny-extension) | `apps/extension/` | The MV3 extension |
-| [Teescom/penny-merchants](https://github.com/Teescom/penny-merchants) | `apps/merchants/` | Demo merchants, faucet, relayer proxy, health |
+| [PennyWallet/Penny](https://github.com/PennyWallet/Penny) (hub) | `/` | Docs, `ROADMAP.md`, workspace config and lockfile, `scripts/`, `contracts/`, `apps/cli` (P1), CI |
+| [PennyWallet/Penny-core](https://github.com/PennyWallet/Penny-core) | `packages/` | `@penny/core` and `@penny/ui` |
+| [PennyWallet/Penny-web](https://github.com/PennyWallet/Penny-web) | `apps/web/` | The PWA |
+| [PennyWallet/Penny-extension](https://github.com/PennyWallet/Penny-extension) | `apps/extension/` | The MV3 extension |
+| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo merchants, faucet, relayer proxy, health |
 
 - Clone with `git clone --recurse-submodules`. `pnpm install` runs `prepare`, which enables the hooks in the hub and in every submodule.
 - **A change inside a component:** commit in the submodule (message must name a task ID, enforced by its `commit-msg` hook), push it, then commit the submodule bump in the hub **together with the `ROADMAP.md` update** (the hub's `pre-commit` hook enforces that). Never leave the hub pointing at an unpushed submodule commit.

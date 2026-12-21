@@ -4,7 +4,7 @@
 > This is the target layout. Nothing exists yet. Create files where this document says they go.
 > If you need a file that isn't listed here, add it to this document in the same change.
 
-**Repos:** this tree spans five repos (D20). `packages/` → `Teescom/penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `Teescom/penny-web`, `penny-extension`, `penny-merchants`; everything else is the hub `Teescom/Penny`. Each component repo also has `README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.githooks/commit-msg` (requires a roadmap task ID).
+**Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.githooks/commit-msg` (requires a roadmap task ID).
 
 **Priority tags:** `[P0]` build now · `[P1]` only after the P0 work in that area works end to end · `[P2]` don't create.
 **Related:** `ARCHITECTURE.md` (design) · `Constraints.md` (what you must not touch) · `Decision.md` (why) · `ROADMAP.md` (tasks and status).

@@ -50,12 +50,12 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 8% (7 of 85 P0 tasks done, 7 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 9% (8 of 86 P0 tasks done, 7 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
-| 1. Repo bootstrap | Dec 21–22 | 7 / 12 (5 in progress) | 0 / 0 | 🟡 In progress |
+| 1. Repo bootstrap | Dec 21–22 | 8 / 13 (5 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 0 / 11 | 0 / 0 | ⚪ Not started |
 | 3. `packages/core` | Dec 23 | 0 / 17 (2 in progress) | 0 / 0 | 🟡 Started (data models, test plans) |
 | 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 1 | ⚪ Stubs only |
@@ -64,7 +64,7 @@ The repo is **100% ready** when all of these are true:
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 6 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **7 / 85** | **0 / 9** | |
+| **Total** | | **8 / 86** | **0 / 9** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -110,6 +110,7 @@ The repo is **100% ready** when all of these are true:
 - [x] **R1.10** `P0` Scaffold the full repo per `project_structure.md`: every folder (empty ones with `.gitkeep`), root configs, package manifests, stub files with header comments naming their roadmap task, and the real data models (`packages/core/src/types.ts`, `errors.ts`, `money/amount.ts`) · Done when: the tree matches `project_structure.md` and every stub names its task · Evidence: 118 files created on 2026-12-21; money helpers sanity-checked with Node type stripping (parse/serialize/format, ceilings, 7-decimal limit)
 - [x] **R1.11** `P0` **Resolve the MPP SDK conflict (user decision).** `@stellar/mpp` 0.7.1 (latest) declares peers `@stellar/stellar-sdk ^15.1.0` (we pin 17.4 for the kit and x402) and `mppx ^0.6.29`; `mppx` requires `viem` (blacklisted in `Constraints.md` §2.2). Options: (a) install with an exception: accept the SDK peer mismatch under our 17.4 override + allow `viem` only where `mppx` needs it, and prove it works in the spike (R2.06); (b) drop MPP to P1 and ship x402 only; (c) wait for an `@stellar/mpp` release on SDK 17. · Req: PAY1, M2 · Blocks: R2.06, R3.06, R4.04 · Done when: the user picks an option and it is recorded in `Decision.md` · Evidence: user chose (a) "Test MPP in spike" 2026-12-21; Decision.md **X2**; installed `@stellar/mpp` 0.7.1 + `mppx` 0.6.31 in core and merchants (single SDK 17.4.0 kept); all MPP entry points load and the client types compile offline. Testnet proof moves to R2.06
 - [x] **R1.12** `P0` **Split into five repos (user request, D20):** hub `Teescom/Penny` + submodules `penny-core` (`packages/`), `penny-web`, `penny-extension`, `penny-merchants` (`apps/*`), history kept via `git subtree split`; each component has README, AGENTS/CLAUDE pointer, `.gitignore`, `commit-msg` hook requiring a task ID, repo-local Teescom identity and credential helper; hub CI checks out submodules (X1); `prepare` enables hooks everywhere · Done when: a fresh `git clone --recurse-submodules` installs and passes typecheck, lint and test · Evidence: repos created public on Teescom 2026-12-21; component commits `dcc831c` (core), `5b26395` (web), `fac5abd` (extension), `f18f28b` (merchants); fresh-clone check recorded in the update log
+- [x] **R1.13** `P0` **Move the repos into the PennyWallet org (user request, D21):** transfer and rename to `PennyWallet/Penny`, `Penny-core`, `Penny-web`, `Penny-extension`, `Penny-merchants`; add `PennyWallet/.github` org profile; update `.gitmodules`, READMEs and docs; repoint clones · Done when: a fresh `git clone --recurse-submodules https://github.com/PennyWallet/Penny.git` installs and passes checks, and CI is green · Evidence: transfers done 2026-12-21 (all public); org profile commit `233328c`; fresh-clone and CI results in the update log
 
 ---
 
@@ -260,6 +261,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R1.13 (done) | Moved all five repos into the PennyWallet org and renamed them (Penny, Penny-core, Penny-web, Penny-extension, Penny-merchants); org profile repo; submodule URLs and docs updated (D21) |
 | 2026-12-21 | Claude (as Teescom) | R1.11 (done); R2.06 (note); R6.09 (new) | User chose to test MPP in the spike: installed `@stellar/mpp` 0.7.1 + `mppx` 0.6.31 under exception X2 (SDK stays 17.4.0; viem transitive only); entry points load and client types compile offline; testnet proof is R2.06; added a bundle guard against viem |
 | 2026-12-21 | Claude (as Teescom) | R1.07, R1.08 (progress) | CI green on `main` (run 50794261605); noted what R1.07 and R1.08 still need to prove |
 | 2026-12-21 | Claude (as Teescom) | R1.02, R1.07, R1.12 | First CI run was rejected (YAML syntax error from the scaffold); fixed it, pinned `packageManager pnpm@11.17.0`, raised Node to 22.13 (pnpm 11 needs it); fresh `git clone --recurse-submodules` of Teescom/Penny installs and passes typecheck, lint and test |

@@ -15,7 +15,7 @@ Penny pays **HTTP 402** requests (**x402** and **MPP**) on **Stellar** in **USDC
 <!-- R9.01: must work on an empty testnet. Target: -->
 The code is split across five repos (below), joined here as git submodules, so **clone recursively**:
 ```bash
-git clone --recurse-submodules https://github.com/Teescom/Penny.git
+git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
 cd Penny
 pnpm install
 pnpm setup
@@ -27,11 +27,11 @@ Already cloned without submodules? Run `git submodule update --init --recursive`
 ## Repositories
 | Repo | Mounted at | Holds |
 |---|---|---|
-| [Teescom/Penny](https://github.com/Teescom/Penny) (hub) | `/` | Docs, `ROADMAP.md`, workspace config and lockfile, `scripts/`, `contracts/`, `apps/cli` (P1), CI |
-| [Teescom/penny-core](https://github.com/Teescom/penny-core) | `packages/` | `@penny/core` and `@penny/ui` |
-| [Teescom/penny-web](https://github.com/Teescom/penny-web) | `apps/web/` | The PWA |
-| [Teescom/penny-extension](https://github.com/Teescom/penny-extension) | `apps/extension/` | The MV3 extension |
-| [Teescom/penny-merchants](https://github.com/Teescom/penny-merchants) | `apps/merchants/` | Demo merchants, faucet, relayer proxy, health |
+| [PennyWallet/Penny](https://github.com/PennyWallet/Penny) (hub) | `/` | Docs, `ROADMAP.md`, workspace config and lockfile, `scripts/`, `contracts/`, `apps/cli` (P1), CI |
+| [PennyWallet/Penny-core](https://github.com/PennyWallet/Penny-core) | `packages/` | `@penny/core` and `@penny/ui` |
+| [PennyWallet/Penny-web](https://github.com/PennyWallet/Penny-web) | `apps/web/` | The PWA |
+| [PennyWallet/Penny-extension](https://github.com/PennyWallet/Penny-extension) | `apps/extension/` | The MV3 extension |
+| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo merchants, faucet, relayer proxy, health |
 
 ## What's real and what's mocked
 <!-- R9.01: AI answers (canned?), which limits are on-chain vs client-side, fallbacks chosen at gate G1. -->

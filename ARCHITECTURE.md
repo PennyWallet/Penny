@@ -86,7 +86,7 @@
 
 ## 4. Repository layout
 
-The tree below is one pnpm workspace spread across five GitHub repos (Decision.md D20): the hub `Teescom/Penny` holds docs, scripts, contracts, `apps/cli` and the workspace config; `packages/` is `Teescom/penny-core`, and `apps/web`, `apps/extension`, `apps/merchants` are `Teescom/penny-web`, `penny-extension`, `penny-merchants`, all mounted as git submodules.
+The tree below is one pnpm workspace spread across five GitHub repos (Decision.md D20): the hub `PennyWallet/Penny` holds docs, scripts, contracts, `apps/cli` and the workspace config; `packages/` is `PennyWallet/Penny-core`, and `apps/web`, `apps/extension`, `apps/merchants` are `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`, all mounted as git submodules.
 
 ```
 penny/
@@ -638,7 +638,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D20**); library choices are **T1–T18**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D21**); library choices are **T1–T18**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
@@ -661,7 +661,8 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D17 | Setup rebuilds from an empty testnet |
 | D18 | Per-site budget policy in Rust, gated on the spike |
 | D19 | `ROADMAP.md` is the single progress record, updated on every contribution |
-| D20 | Five repos: hub `Teescom/Penny` + four component submodules |
+| D20 | Five repos: hub `PennyWallet/Penny` + four component submodules |
+| D21 | Repos live in the PennyWallet GitHub organization |
 
 ---
 
