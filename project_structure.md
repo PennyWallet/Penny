@@ -199,12 +199,17 @@ No content script and no `window.stellarPay` in the MVP (P2).
 ```
 apps/merchants/
 ├─ package.json                   # name: @penny/merchants
-├─ tsconfig.json                  # adds Node types for this server only
+├─ tsconfig.json                  # adds Node types for this server only; includes src and test
+├─ test/
+│  ├─ test-env.ts                 # a valid env with throwaway keys, shared by the tests
+│  └─ fixtures/
+│     └─ x402-settle-simulation.json  # recorded settle-time simulation events of a real smart-account payment (never hand-edited)
 └─ src/
    ├─ server.ts                   # Hono app on :8787; mounts the routes below; loads the hub .env with process.loadEnvFile
    ├─ env.ts                      # zod-validated env (core's public schema + server-only secrets)
    ├─ env.test.ts
-   ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance; + facilitator.test.ts
+   ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance
+   ├─ facilitator.test.ts         # the tolerance on the recorded simulation: policy event passes, any other extra event fails
    ├─ routes/
    │  ├─ index.tsx                # GET / : links, payment links, QR codes
    │  ├─ article.ts               # GET /article/:slug : x402, 0.05 USDC (M1)
@@ -262,6 +267,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ integration.ts                 # [P0] scripted testnet run; prints tx hashes (incl. on-chain failures)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
+   └─ 05-facilitator.ts           # R4.12: settles a smart-account x402 payment through apps/merchants/src/facilitator.ts; records the fixture above
    ├─ package.json, tsconfig.json # private package; typecheck only; never imported by apps or packages
    ├─ lib/common.ts               # testnet constants, state file, evidence log, RPC helpers, policy reads
    ├─ lib/kit.ts                  # SmartAccountKit factory (dedicated deployer or relayer) with persisted kit storage

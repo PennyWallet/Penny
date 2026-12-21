@@ -101,3 +101,9 @@ Not part of the day 1 spike (P1).
 - **MPP:** the user chose **"MPP to P1, x402 only"** (option (1)); recorded as Decision D22. R2.06 is cut from P0; MPP work moves to P1 (R3.06, R4.04, R6.09, new R8.07).
 - **Main path confirmed for x402:** smart account + device key + on-chain spending limit. No delegated or pocket-float fallback.
 - **Still open:** which x402 facilitator settles payments for policy-guarded accounts (R2.13): our own in `apps/merchants`, or a hosted one once it accepts the two changes. L8 may start per G2, since the main path held by Dec 22.
+
+### Product facilitator settles a smart-account payment, 2026-12-21 (appended; R4.12, R2.13)
+- **Settled through `apps/merchants/src/facilitator.ts`**, with no spike-only patch: the official `x402Facilitator` + `@x402/stellar` 2.34 exact scheme, a fresh friendbot-funded fee key, `maxTransactionFeeStroops` 5,000,000, and the D23 tolerance (drops only `spending_limit_enforced` from `SPENDING_LIMIT_POLICY`). **`c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868`**.
+- 0.01 USDC from the smart account `CD6V3XRO…6DOP`, signed only by the device key under rule `dev:web`. Smart account 9.83 → 9.82 USDC; the policy counted it (`cached_total_spent` 0.16 → 0.17 USDC).
+- The settle-time simulation emitted 10 events (one `spending_limit_enforced` from our policy). Recorded in `apps/merchants/test/fixtures/x402-settle-simulation.json`; the unit tests show the stock check refuses it (`event_not_transfer`), the tolerance lets it pass, and the same event from another contract still fails.
+- Run: `pnpm --filter @penny/spike exec tsx 05-facilitator.ts`.

@@ -50,21 +50,21 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 42% (37 of 88 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 44% (39 of 88 P0 tasks done, 4 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
-| 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut, 1 in progress) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
+| 2. Testnet spike + gate G1 | Dec 21–22 | 10 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 16 / 17 | 0 / 1 | 🟡 Built and unit-tested; R3.18 (testnet run) waits on R4.12 |
-| 4. Setup + demo merchants | Dec 24 | 2 / 11 | 0 / 2 | ⚪ Stubs only |
+| 4. Setup + demo merchants | Dec 24 | 3 / 11 | 0 / 2 | ⚪ Stubs only |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **37 / 88** | **0 / 13** | |
+| **Total** | | **39 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -131,7 +131,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R2.10** `P0` Find the next testnet reset date and a testnet USDC source for the faucet account · Done when: both in spike notes (PRD open questions 4–5) · Evidence: Stellar docs (checked 2026-12-21): no more testnet resets scheduled in 2026; USDC bought on the testnet DEX with friendbot XLM, `c07ad82e…9377` (spike notes §R2.10)
 - [x] **R2.11** `P0` **Gate G1:** write the verdict in spike notes, update `[VERIFY]` items and `Pending spike` entries in `ARCHITECTURE.md`, `ARCHITECTURE_ESSENTIALS.md` and `Decision.md`; **get the user's confirmation** of the path (main or fallback) · Needs: R2.01–R2.10 · Done when: user confirmed; G1 row in §3 updated · Evidence: user confirmed 2026-12-21: main path (smart account + device key + on-chain cap) for x402; MPP to P1 (D22); spike notes §G1 decision; `[VERIFY]` items answered in `ARCHITECTURE.md` §5 and `ARCHITECTURE_ESSENTIALS.md`. Facilitator choice stays open as R2.13
 - [ ] **R2.12** `P0` Re-check the SDF relayer proxy deploy path (and Horizon) when the services are up; record a relayer-deployed wallet or switch `pnpm run setup`/PWA onboarding to a dedicated deployer · Needs: R2.02 · Done when: relayer deploy tx hash, or a recorded decision
-- [~] **R2.13** `P0` **x402 facilitator for policy-guarded smart accounts:** settle needs a fee ceiling above the stock 50,000 stroops and must accept the spending-limit policy's `spending_limit_enforced` event. Pick (user, at G1): run the official facilitator scheme in `apps/merchants` with both settings, and/or file both changes upstream and test the OZ hosted facilitator · Needs: R2.05, G1, R4.12 · Done when: an x402 payment settles through the chosen facilitator with no spike-only patch, tx hash recorded · Progress: **user chose our own facilitator in `apps/merchants`** 2026-12-21 (Decision D23); built in R4.12
+- [x] **R2.13** `P0` **x402 facilitator for policy-guarded smart accounts:** settle needs a fee ceiling above the stock 50,000 stroops and must accept the spending-limit policy's `spending_limit_enforced` event. Pick (user, at G1): run the official facilitator scheme in `apps/merchants` with both settings, and/or file both changes upstream and test the OZ hosted facilitator · Needs: R2.05, G1, R4.12 · Done when: an x402 payment settles through the chosen facilitator with no spike-only patch, tx hash recorded · Progress: **user chose our own facilitator in `apps/merchants`** 2026-12-21 (Decision D23); built in R4.12 · Evidence: settled through our own facilitator (D23) with no spike-only patch: `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` (spike notes, R4.12)
 
 ---
 
@@ -170,7 +170,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason
 - [ ] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network
 - [ ] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs
-- [ ] **R4.12** `P0` **In-process x402 facilitator** (`apps/merchants/src/facilitator.ts`, D23): official `x402Facilitator` + `@x402/stellar` scheme, `FACILITATOR_SECRET` fee key (setup funds it), `FACILITATOR_MAX_FEE_STROOPS` (default 5,000,000), and a filter that drops only `spending_limit_enforced` events from `SPENDING_LIMIT_POLICY` before the stock check · Req: M1, M3 · Needs: R4.02, R4.01 · Done when: unit test with a recorded simulation shows the policy event passes and any other extra event still fails; a test fails if the library's private method disappears; a smart-account payment settles on testnet (tx hash)
+- [x] **R4.12** `P0` **In-process x402 facilitator** (`apps/merchants/src/facilitator.ts`, D23): official `x402Facilitator` + `@x402/stellar` scheme, `FACILITATOR_SECRET` fee key (setup funds it), `FACILITATOR_MAX_FEE_STROOPS` (default 5,000,000), and a filter that drops only `spending_limit_enforced` events from `SPENDING_LIMIT_POLICY` before the stock check · Req: M1, M3 · Needs: R4.02, R4.01 · Done when: unit test with a recorded simulation shows the policy event passes and any other extra event still fails; a test fails if the library's private method disappears; a smart-account payment settles on testnet (tx hash) · Evidence: `apps/merchants/src/facilitator.ts` + `facilitator.test.ts` (8 tests on the recorded simulation: our policy event passes; the stock check alone refuses it; the same event from another contract, a second transfer, a wrong amount or recipient still fail; building throws if the wrapped method disappears); testnet settle `c9f3df5d…e868` (spike notes, R4.12)
 - [ ] **R4.13** `P0` Correct `Constraints.md` §1.1: "Only `pnpm setup` writes it" → `pnpm run setup` (plain `pnpm setup` is pnpm's built-in) · Needs: the user's OK (protected file) · Done when: the line is fixed
 - [ ] **R4.11** `P1` `GET /drain`: repeating 0.09 USDC demo · Req: M4 · Done when: budget and rate limit visibly stop it
 
@@ -268,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R4.12 (done), R2.13 (done) | In-process x402 facilitator (official scheme, 5M-stroop ceiling, policy-event tolerance) settled a smart-account payment on testnet, `c9f3df5d…e868`; recorded simulation fixture and 8 tests; Penny-merchants PR #3 |
 | 2026-12-21 | Claude (as Teescom) | R4.01 (done), R4.13 (new) | `pnpm run setup` builds `.env` from an empty testnet (keys, friendbot, trustlines, DEX USDC for the faucet, shared-contract checks); ran twice with fresh keys. `scripts/` is now the package `@penny/scripts` (T20, allowlist row approved by the user). Docs now say `pnpm run setup`, since `pnpm setup` is pnpm's built-in. Merchants: `RELAYER_API_KEY` optional (Penny-merchants PR #2) |
 | 2026-12-21 | Claude (as Teescom) | R4.02 (done) | Merchants zod env (core public schema + server secrets) and Hono skeleton that refuses a bad env; core key store made to compile under Node; Penny-merchants PR #1, Penny-core PR #9 |
 | 2026-12-21 | Claude (as Teescom) | R3.17 (done) | `createPenny(platform, config, chainIo)` and the public API (internals private); Phase 3 is built and unit-tested, with only the R3.18 testnet run left; core: 174 tests; Penny-core PR #8 |
