@@ -48,6 +48,7 @@ Only these may be installed. **Anything else needs the user's OK first**, and an
 | `packages/core` | `@stellar/stellar-sdk` (17.4.x, one copy, forced by `overrides` in `pnpm-workspace.yaml`), `smart-account-kit` (0.11.x), `@x402/stellar`, `@x402/core`, `@x402/fetch` (2.34.x), `dexie`; dev: `fake-indexeddb`. **`@stellar/mpp` and `mppx` are not installed yet: see ROADMAP R1.11** |
 | `packages/ui`, `apps/web`, `apps/extension` | `react`, `react-dom` (19), `tailwindcss`, `@tailwindcss/vite`, `@tanstack/react-query`, `vite`, `@vitejs/plugin-react`, `vite-plugin-pwa`, `wxt`, `qrcode`; types: `@types/react`, `@types/react-dom`, `@types/qrcode` |
 | `apps/merchants` | `hono` (4.x; `@x402/hono` requires < 5), `@hono/node-server`, `@x402/hono`, `@x402/core`, `@x402/stellar`, `@stellar/stellar-sdk`, `zod`; `@stellar/mpp` (server) pending ROADMAP R1.11 |
+| `scripts/` (`@penny/scripts`, T20) | `@stellar/stellar-sdk` (17.4.x, the same single copy), `@penny/core` (workspace) |
 | `apps/cli` | `commander`, `open`, `qrcode-terminal` |
 | `contracts/*` | `soroban-sdk` 30.0.0 (+ its `testutils` feature) |
 

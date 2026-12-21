@@ -1,6 +1,8 @@
 packages:
   - "apps/*"
   - "packages/*"
+  # Hub scripts (setup, demo, integration): a package so they are type-checked (Decision.md T20).
+  - "scripts"
   # Day 1 testnet spike (ROADMAP phase 2); throwaway, not shipped.
   - "scripts/spike"
 allowBuilds:

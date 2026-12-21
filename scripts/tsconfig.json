@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Node scripts: the base config leaves Node types out for core's sake.
+    "types": ["node"]
+  },
+  "include": ["*.ts", "lib"],
+  "exclude": ["spike"]
+}

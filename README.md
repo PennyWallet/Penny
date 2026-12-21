@@ -18,7 +18,7 @@ The code is split across five repos (below), joined here as git submodules, so *
 git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
 cd Penny
 pnpm install
-pnpm setup
+pnpm run setup
 pnpm demo
 ```
 

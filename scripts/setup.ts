@@ -1,17 +1,249 @@
 /**
- * Builds everything from an EMPTY testnet: keys, friendbot, USDC trustlines, faucet funding, shared-contract checks, TTL extension, writes .env, enables .githooks.
+ * `pnpm run setup`: builds everything from an EMPTY testnet (ARCHITECTURE.md §5.5). Every step is idempotent:
+ * 1. Check Node; refuse anything but testnet.
+ * 2. Keys for the facilitator, faucet and three merchants (kept from an existing .env unless --fresh).
+ * 3. Friendbot XLM for each account.
+ * 4. USDC trustlines for every G-address that receives USDC (faucet, merchants).
+ * 5. Fund the faucet with testnet USDC bought on the testnet DEX with friendbot XLM (spike R2.10).
+ * 6. Check the shared contracts (verifiers, spending-limit policy, USDC SAC, account WASM) exist on-chain.
+ * 7. (P1) TTL extension for our own contracts: none deployed yet.
+ * 8. Write .env (mode 600; also saved right after step 2). Prints public addresses and tx hashes only, NEVER a secret.
  *
- * Roadmap: R4.01 · Req: M6 · Design: ARCHITECTURE.md §5.5
- * Status: scaffold stub. Implement per ROADMAP.md, then update ROADMAP.md.
+ * Usage: pnpm run setup [--fresh] [--out <path>]
+ * Roadmap: R4.01 · Req: M6 · Design: ARCHITECTURE.md §5.5, Decision.md T20
  */
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { parseConfig, TESTNET_PASSPHRASE } from '@penny/core';
+import {
+  Asset,
+  Keypair,
+  Operation,
+  rpc,
+  TransactionBuilder,
+  xdr,
+  type Transaction,
+} from '@stellar/stellar-sdk';
+import { mergeEnv, parseEnv, renderEnv, type EnvMap } from './lib/env-file.js';
 
-export {};
-// Steps (each must be idempotent):
-// 1. Validate Node version and pnpm.
-// 2. Generate testnet keys (faucet, merchants, relayer source) if missing; friendbot-fund them.
-// 3. Create USDC trustlines for every G-address that receives USDC.
-// 4. Fund the faucet with testnet USDC (document any manual step).
-// 5. Check shared contract IDs exist on-chain (verifiers, spending-limit policy, account WASM).
-// 6. (P1) Deploy contracts/site-budget; extend TTLs.
-// 7. Write .env (never print secrets).
-// 8. git config core.hooksPath .githooks
+const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const FRIENDBOT_URL = process.env['FRIENDBOT_URL'] ?? 'https://friendbot.stellar.org';
+/** The faucet hands out 2 USDC per claim; keep enough for a demo day. */
+const FAUCET_MIN_USDC = 10n * 10_000_000n;
+const FAUCET_BUY_USDC = '20';
+/** Upper bound of friendbot XLM to spend on that USDC (friendbot gives 10,000). */
+const FAUCET_MAX_XLM = '5000';
+
+const ACCOUNTS = [
+  { key: 'FACILITATOR_SECRET', label: 'facilitator', usdc: false },
+  { key: 'FAUCET_SECRET', label: 'faucet', usdc: true },
+  { key: 'MERCHANT_ARTICLE_SECRET', label: 'merchant (article)', usdc: true },
+  { key: 'MERCHANT_AI_SECRET', label: 'merchant (ai)', usdc: true },
+  { key: 'MERCHANT_FILES_SECRET', label: 'merchant (files)', usdc: true },
+] as const;
+
+function step(msg: string): void {
+  console.log(`\n▸ ${msg}`);
+}
+function fail(msg: string): never {
+  console.error(`\n✗ ${msg}`);
+  process.exit(1);
+}
+
+/** Atomic write, mode 600: the file holds secrets. */
+function writeEnvFile(path: string, templateText: string, env: EnvMap): void {
+  const tmp = `${path}.tmp`;
+  writeFileSync(tmp, renderEnv(templateText, env), { mode: 0o600 });
+  renameSync(tmp, path);
+}
+
+function checkNode(): void {
+  const [major = 0, minor = 0] = process.versions.node
+    .split('.')
+    .map((n) => Number.parseInt(n, 10));
+  if (major < 22 || (major === 22 && minor < 13))
+    fail(`Node 22.13+ is required (found ${process.versions.node})`);
+}
+
+async function submit(server: rpc.Server, tx: Transaction): Promise<string> {
+  const sent = await server.sendTransaction(tx);
+  if (sent.status === 'ERROR')
+    throw new Error(`send failed: ${sent.errorResult?.result.type ?? 'unknown'}`);
+  const final = await server.pollTransaction(sent.hash, { attempts: 30 });
+  if (final.status !== 'SUCCESS') throw new Error(`tx ${sent.hash} ${final.status}`);
+  return sent.hash;
+}
+
+async function classic(server: rpc.Server, source: Keypair, op: xdr.Operation): Promise<string> {
+  const account = await server.getAccount(source.publicKey());
+  const tx = new TransactionBuilder(account, { fee: '1000', networkPassphrase: TESTNET_PASSPHRASE })
+    .addOperation(op)
+    .setTimeout(60)
+    .build();
+  tx.sign(source);
+  return submit(server, tx);
+}
+
+async function ensureFunded(server: rpc.Server, publicKey: string): Promise<'funded' | 'already'> {
+  try {
+    await server.getAccount(publicKey);
+    return 'already';
+  } catch {
+    const res = await fetch(`${FRIENDBOT_URL}?addr=${encodeURIComponent(publicKey)}`);
+    if (!res.ok) throw new Error(`friendbot ${res.status}`);
+    return 'funded';
+  }
+}
+
+async function usdcBalance(
+  server: rpc.Server,
+  usdc: Asset,
+  holder: string,
+): Promise<bigint | undefined> {
+  // getSACBalance only takes contract holders, so a G-address is read through its trustline entry.
+  const key = xdr.LedgerKey.trustline(
+    new xdr.LedgerKeyTrustLine({
+      accountId: Keypair.fromPublicKey(holder).xdrAccountId(),
+      asset: usdc.toTrustLineXDRObject(),
+    }),
+  );
+  const res = await server.getLedgerEntries(key);
+  const data = res.entries[0]?.val;
+  // No entry: the G-address has no USDC trustline yet.
+  return data?.type === 'trustline' ? data.trustLine.balance : undefined;
+}
+
+async function contractExists(server: rpc.Server, id: string): Promise<boolean> {
+  try {
+    await server.getContractData(id, xdr.ScVal.scvLedgerKeyContractInstance());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function main(): Promise<void> {
+  const { values: args } = parseArgs({
+    options: { fresh: { type: 'boolean', default: false }, out: { type: 'string' } },
+  });
+  checkNode();
+  const outPath = resolve(args.out ?? join(HUB, '.env'));
+  const templateText = readFileSync(join(HUB, '.env.example'), 'utf8');
+  const template = parseEnv(templateText);
+  const existing = existsSync(outPath) ? parseEnv(readFileSync(outPath, 'utf8')) : {};
+
+  // Testnet only (Constraints.md §3.2): checked on the template AND on any existing file.
+  for (const env of [template, existing]) {
+    if (
+      env['NETWORK'] !== undefined &&
+      env['NETWORK'] !== '' &&
+      env['NETWORK'] !== 'stellar:testnet'
+    ) {
+      fail('NETWORK must be stellar:testnet. Penny never touches mainnet.');
+    }
+  }
+
+  step('Keys');
+  const generated: EnvMap = {};
+  for (const a of ACCOUNTS) generated[a.key] = Keypair.random().secret();
+  const env = mergeEnv({
+    template,
+    existing,
+    generated,
+    secretKeys: ACCOUNTS.map((a) => a.key),
+    fresh: args.fresh,
+  });
+  const keys = ACCOUNTS.map((a) => ({ ...a, kp: Keypair.fromSecret(env[a.key] ?? '') }));
+  for (const k of keys) console.log(`  ${k.label.padEnd(20)} ${k.kp.publicKey()}`);
+  // Saved before any testnet step, so a failure later never loses keys that friendbot already funded.
+  writeEnvFile(outPath, templateText, env);
+
+  const server = new rpc.Server(env['RPC_URL'] ?? '');
+  const usdc = new Asset('USDC', env['USDC_ISSUER'] ?? '');
+  // Assets match by contract ID (D9): the issuer's SAC must be the configured USDC contract.
+  if (usdc.contractId(TESTNET_PASSPHRASE) !== env['USDC_SAC']) {
+    fail('USDC_ISSUER does not derive USDC_SAC; check .env.example');
+  }
+
+  step('Friendbot XLM');
+  for (const k of keys)
+    console.log(`  ${k.label.padEnd(20)} ${await ensureFunded(server, k.kp.publicKey())}`);
+
+  step('USDC trustlines');
+  for (const k of keys.filter((x) => x.usdc)) {
+    if ((await usdcBalance(server, usdc, k.kp.publicKey())) !== undefined) {
+      console.log(`  ${k.label.padEnd(20)} already`);
+      continue;
+    }
+    const hash = await classic(server, k.kp, Operation.changeTrust({ asset: usdc }));
+    console.log(`  ${k.label.padEnd(20)} tx ${hash}`);
+  }
+
+  step('Faucet USDC');
+  const faucet = keys.find((k) => k.key === 'FAUCET_SECRET');
+  if (faucet === undefined) fail('no faucet key');
+  const before = (await usdcBalance(server, usdc, faucet.kp.publicKey())) ?? 0n;
+  if (before >= FAUCET_MIN_USDC) {
+    console.log(`  balance ${before} base units: enough`);
+  } else {
+    try {
+      const hash = await classic(
+        server,
+        faucet.kp,
+        Operation.pathPaymentStrictReceive({
+          sendAsset: Asset.native(),
+          sendMax: FAUCET_MAX_XLM,
+          destination: faucet.kp.publicKey(),
+          destAsset: usdc,
+          destAmount: FAUCET_BUY_USDC,
+          path: [],
+        }),
+      );
+      console.log(`  bought ${FAUCET_BUY_USDC} USDC on the testnet DEX: tx ${hash}`);
+    } catch (e) {
+      fail(
+        `Could not buy USDC on the testnet DEX (${e instanceof Error ? e.message : 'unknown'}).\n` +
+          `  Manual step: send testnet USDC to the faucet ${faucet.kp.publicKey()}, then rerun pnpm run setup.`,
+      );
+    }
+  }
+
+  step('Shared contracts on-chain');
+  for (const name of [
+    'WEBAUTHN_VERIFIER',
+    'ED25519_VERIFIER',
+    'SPENDING_LIMIT_POLICY',
+    'USDC_SAC',
+  ]) {
+    const id = env[name] ?? '';
+    if (!(await contractExists(server, id))) {
+      fail(
+        `${name} ${id} does not exist on testnet. SDF may have redeployed it: update .env.example.`,
+      );
+    }
+    console.log(`  ${name.padEnd(22)} ok`);
+  }
+  const wasm = await server.getContractWasmByHash(
+    Buffer.from(env['ACCOUNT_WASM_HASH'] ?? '', 'hex'),
+  );
+  if (wasm.length === 0) fail('ACCOUNT_WASM_HASH is not uploaded on testnet');
+  console.log(`  ${'ACCOUNT_WASM_HASH'.padEnd(22)} ok (${wasm.length} bytes)`);
+
+  step('Own contracts (TTL)');
+  console.log('  none deployed: contracts/site-budget is P1 (R8.01)');
+
+  step('Write env');
+  parseConfig(env); // the public half must already be valid for every surface
+  writeEnvFile(outPath, templateText, env);
+  console.log(`  wrote ${outPath} (secrets not shown)`);
+  if ((env['RELAYER_API_KEY'] ?? '') === '') {
+    console.log(
+      '  note: RELAYER_API_KEY is empty, so /relay stays off until one is pasted in (R2.12)',
+    );
+  }
+  console.log('\n✓ Setup done. Next: pnpm demo');
+}
+
+main().catch((e: unknown) => fail(e instanceof Error ? e.message : 'setup failed'));

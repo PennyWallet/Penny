@@ -62,7 +62,7 @@ Use **pnpm** only (no npm or yarn). Node 22.13+ (pnpm 11 needs it).
 | Task | Command |
 |---|---|
 | Install | `pnpm install` |
-| Set up testnet accounts and `.env` (works on an empty testnet) | `pnpm setup` |
+| Set up testnet accounts and `.env` (works on an empty testnet) | `pnpm run setup` |
 | Run everything (health check, merchants :8787, PWA :5173, extension build) | `pnpm demo` |
 | Unit tests (all) | `pnpm test` |
 | Unit tests (one package) | `pnpm --filter @penny/core test` |
