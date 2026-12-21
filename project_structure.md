@@ -62,8 +62,9 @@ packages/core/
 ├─ package.json                   # name: @penny/core
 ├─ tsconfig.json
 ├─ src/
-│  ├─ index.ts                    # public API: createPenny(), types, errors. Nothing else is exported.
-│  ├─ penny.ts                    # createPenny(platform, config) → { fetch, wallet, pairing, receipts }
+│  ├─ index.ts                    # public API: createPenny(), types, errors, config, Dexie store, chain helpers; internals private
+│  ├─ penny.ts                    # createPenny(platform, config, chainIo) → { fetch, wallet, pairing, receipts }
+│  ├─ penny.test.ts               # wiring + public-surface test
 │  ├─ config/
 │  │  ├─ schema.ts                # zod schema for env/config (ARCHITECTURE §12)
 │  │  └─ networks.ts              # testnet constants: RPC, passphrase, USDC SAC, account WASM hash
