@@ -31,6 +31,7 @@
 - P1 contract: Rust `soroban-sdk` 30.0.0, Stellar CLI 30.0.1
 
 ## Layout
+- **Multi-repo (D20):** hub `Teescom/Penny` + submodules `penny-core` (`packages/`), `penny-web`, `penny-extension`, `penny-merchants` (`apps/*`). Clone with `--recurse-submodules`; one pnpm workspace.
 - `apps/web` · `apps/extension` · `apps/cli` (P1) · `apps/merchants`
 - `packages/core` (includes config) · `packages/ui`
 - `contracts/site-budget` (P1) · `scripts/` (`setup.ts`, `integration.ts`)

@@ -15,7 +15,8 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "check:roadmap": "tsx scripts/check-roadmap.ts"
+    "check:roadmap": "tsx scripts/check-roadmap.ts",
+    "prepare": "git config core.hooksPath .githooks && git submodule foreach --quiet 'git config core.hooksPath .githooks' || true"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

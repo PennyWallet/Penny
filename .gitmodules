@@ -1,0 +1,12 @@
+[submodule "packages"]
+	path = packages
+	url = https://github.com/Teescom/penny-core.git
+[submodule "apps/web"]
+	path = apps/web
+	url = https://github.com/Teescom/penny-web.git
+[submodule "apps/extension"]
+	path = apps/extension
+	url = https://github.com/Teescom/penny-extension.git
+[submodule "apps/merchants"]
+	path = apps/merchants
+	url = https://github.com/Teescom/penny-merchants.git

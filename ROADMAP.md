@@ -50,12 +50,12 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 6% (5 of 83 P0 tasks done, 7 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 7% (6 of 84 P0 tasks done, 7 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
-| 0. Planning docs | Dec 21 | n/a (7 of 10 tasks done) | n/a | 🟡 Almost done |
-| 1. Repo bootstrap | Dec 21–22 | 5 / 11 (5 in progress, 1 blocked) | 0 / 0 | 🟡 In progress; R1.11 blocked on the user |
+| 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
+| 1. Repo bootstrap | Dec 21–22 | 6 / 12 (5 in progress, 1 blocked) | 0 / 0 | 🟡 In progress; R1.11 blocked on the user |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 0 / 11 | 0 / 0 | ⚪ Not started |
 | 3. `packages/core` | Dec 23 | 0 / 17 (2 in progress) | 0 / 0 | 🟡 Started (data models, test plans) |
 | 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 1 | ⚪ Stubs only |
@@ -64,7 +64,7 @@ The repo is **100% ready** when all of these are true:
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 6 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **5 / 83** | **0 / 9** | |
+| **Total** | | **6 / 84** | **0 / 9** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -92,7 +92,7 @@ The repo is **100% ready** when all of these are true:
 - [x] **R0.07** `P0` Cross-check all docs agree · Evidence: consistency pass on 2026-12-21
 - [ ] **R0.08** `P0` Render-check the 9 Mermaid diagrams in `FLOW.md` · Done when: all render on GitHub (or in a Mermaid previewer) without errors
 - [ ] **R0.09** `P0` **(User)** Register for the hackathon on DoraHacks · Done when: registered
-- [ ] **R0.10** `P0` **(User decides)** Create the GitHub repository (public by submission time) and push the docs · Done when: remote exists and docs are on `main`
+- [x] **R0.10** `P0` **(User decides)** Create the GitHub repository (public by submission time) and push the docs · Done when: remote exists and docs are on `main` · Evidence: user chose public repos on Teescom, split into 5 (D20); hub https://github.com/Teescom/Penny `main` pushed 2026-12-21 (see R1.12)
 
 ---
 
@@ -109,6 +109,7 @@ The repo is **100% ready** when all of these are true:
 - [~] **R1.09** `P0` Install pinned core deps · Needs: R1.05 · Done when: `pnpm why @stellar/stellar-sdk` shows one version · Progress: installed `@stellar/stellar-sdk` 17.4.0 (single copy, verified in `node_modules/.pnpm`), `smart-account-kit` 0.11.1, `@x402/stellar`/`core`/`fetch`/`hono` 2.34.0, `zod` 4.6, `dexie` 4.4, React 19.3, Vite 8.4, WXT 0.21, Hono 4.13, Tailwind 4.3, TanStack Query 5. **MPP packages blocked → R1.11**. CLI deps deferred to R8.02
 - [x] **R1.10** `P0` Scaffold the full repo per `project_structure.md`: every folder (empty ones with `.gitkeep`), root configs, package manifests, stub files with header comments naming their roadmap task, and the real data models (`packages/core/src/types.ts`, `errors.ts`, `money/amount.ts`) · Done when: the tree matches `project_structure.md` and every stub names its task · Evidence: 118 files created on 2026-12-21; money helpers sanity-checked with Node type stripping (parse/serialize/format, ceilings, 7-decimal limit)
 - [!] **R1.11** `P0` **Resolve the MPP SDK conflict (user decision).** `@stellar/mpp` 0.7.1 (latest) declares peers `@stellar/stellar-sdk ^15.1.0` (we pin 17.4 for the kit and x402) and `mppx ^0.6.29`; `mppx` requires `viem` (blacklisted in `Constraints.md` §2.2). Options: (a) install with an exception (X1): accept the SDK peer mismatch under our 17.4 override + allow `viem` only where `mppx` needs it, and prove it works in the spike (R2.06); (b) drop MPP to P1 and ship x402 only; (c) wait for an `@stellar/mpp` release on SDK 17. · Req: PAY1, M2 · Blocks: R2.06, R3.06, R4.04 · Done when: the user picks an option and it is recorded in `Decision.md`
+- [x] **R1.12** `P0` **Split into five repos (user request, D20):** hub `Teescom/Penny` + submodules `penny-core` (`packages/`), `penny-web`, `penny-extension`, `penny-merchants` (`apps/*`), history kept via `git subtree split`; each component has README, AGENTS/CLAUDE pointer, `.gitignore`, `commit-msg` hook requiring a task ID, repo-local Teescom identity and credential helper; hub CI checks out submodules (X1); `prepare` enables hooks everywhere · Done when: a fresh `git clone --recurse-submodules` installs and passes typecheck, lint and test · Evidence: repos created public on Teescom 2026-12-21; component commits `dcc831c` (core), `5b26395` (web), `fac5abd` (extension), `f18f28b` (merchants); fresh-clone check recorded in the update log
 
 ---
 
@@ -258,6 +259,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R0.10, R1.12 (done) | Split into 5 public Teescom repos (hub + 4 submodules, D20); component READMEs, pointers and task-ID hooks; CI checks out submodules (exception X1); docs updated for the multi-repo layout |
 | 2026-12-21 | Claude (as Teescom) | R1.01, R1.08 (evidence) | Recorded first commit hash `10a2271`; verified the pre-commit hook rejects a commit without a roadmap update |
 | 2026-12-21 | Claude (as Teescom) | R1.01–R1.04 (done); R1.05, R1.07, R1.08, R1.09 (in progress); R1.11 (new, blocked) | git init with Teescom identity; installed deps (single SDK 17.4.0); typecheck, lint and tests pass (62 todo); lint bans verified; core test stubs became it.todo plans; MPP SDK conflict found and logged; Decision T18 |
 | 2026-12-21 | Claude | R1.10 (done); R1.02–R1.08, R3.01, R3.02 (in progress) | Scaffolded the repo per project_structure.md: 118 files, all folders, root configs, stubs naming their tasks, real data models; README stub with the roadmap rule |

@@ -108,8 +108,24 @@ Before you say a task is done, run `pnpm typecheck && pnpm lint && pnpm test`, a
 - **Every change, without exception → update `ROADMAP.md`** (status, evidence, new tasks, counts, log line).
 - `README.md` must always say honestly what's mocked, which limits are on-chain versus client-side, and that it's testnet only. Judges count anything they can't confirm as not done.
 
+## Repositories (multi-repo, decision D20)
+This hub joins four component repos as git submodules; together they form one pnpm workspace.
+
+| Repo | Mounted at | Holds |
+|---|---|---|
+| [Teescom/Penny](https://github.com/Teescom/Penny) (hub) | `/` | Docs, `ROADMAP.md`, workspace config and lockfile, `scripts/`, `contracts/`, `apps/cli` (P1), CI |
+| [Teescom/penny-core](https://github.com/Teescom/penny-core) | `packages/` | `@penny/core` and `@penny/ui` |
+| [Teescom/penny-web](https://github.com/Teescom/penny-web) | `apps/web/` | The PWA |
+| [Teescom/penny-extension](https://github.com/Teescom/penny-extension) | `apps/extension/` | The MV3 extension |
+| [Teescom/penny-merchants](https://github.com/Teescom/penny-merchants) | `apps/merchants/` | Demo merchants, faucet, relayer proxy, health |
+
+- Clone with `git clone --recurse-submodules`. `pnpm install` runs `prepare`, which enables the hooks in the hub and in every submodule.
+- **A change inside a component:** commit in the submodule (message must name a task ID, enforced by its `commit-msg` hook), push it, then commit the submodule bump in the hub **together with the `ROADMAP.md` update** (the hub's `pre-commit` hook enforces that). Never leave the hub pointing at an unpushed submodule commit.
+- Each submodule needs the same repo-local Teescom git config as the hub (see "Git" below).
+- New files go in the repo that owns their folder; `project_structure.md` still describes the combined tree.
+
 ## Git
-- **Identity:** this repo commits as the **Teescom** GitHub account (set in the repo's local git config: `user.name Teescom`, the Teescom noreply email, and `credential.https://github.com.username Teescom`). Don't change it, and don't change the global git config or the active `gh` account.
+- **Identity:** the hub and every submodule commit and push as the **Teescom** GitHub account (repo-local git config: `user.name Teescom`, the Teescom noreply email, `credential.https://github.com.username Teescom`, and a repo-local credential helper that asks `gh auth token --user Teescom` at push time, so no token is stored and the active `gh` account stays as it is). Don't change it, and don't change the global git config or the active `gh` account.
 - Commits are signed with the existing SSH signing key (user's choice). They show as "Unverified" on GitHub until that key is added to the Teescom account as a signing key.
 - The pre-commit hook (`.githooks/pre-commit`) runs the roadmap check. Never bypass it.
 - Work on a branch, never directly on `main` (the initial scaffold commit is the only exception). Small, focused commits.

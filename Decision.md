@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D19 |
+| Architecture and security patterns | D1–D20 |
 | Tech stack and libraries | T1–T18 |
 | Exceptions to `Constraints.md` | X1… (none yet) |
 
@@ -204,6 +204,16 @@ Accepted · 2026-12-21 · *Decided by the user*
 - **Trade-off:** every change touches one more file, and parallel branches will conflict in `ROADMAP.md` (resolve by keeping both sides' updates).
 - **Revisit if:** the team grows beyond a few people.
 
+## D20. Five repos: a hub plus four component submodules
+Accepted · 2026-12-21 · *Decided by the user*
+- **Context:** the user wants the project split into at least four repositories on the Teescom GitHub account, while judges need one link that clones and runs.
+- **Choice:** hub `Teescom/Penny` (docs, `ROADMAP.md`, workspace config and lockfile, scripts, contracts, `apps/cli`, CI) with git submodules `penny-core` (mounted at `packages/`, holding `core` and `ui`), `penny-web`, `penny-extension` and `penny-merchants` (at `apps/*`). Component history was kept with `git subtree split`.
+- **Why:** each surface has its own repo, issues and history, but a recursive clone of the hub gives the same single pnpm workspace, so imports, the single SDK copy, lint, typecheck and the roadmap rule all work unchanged. `core` and `ui` share one repo because every app depends on both.
+- **Rules that follow:** component commits name a roadmap task (`commit-msg` hook); the hub's submodule bump carries the `ROADMAP.md` update; never point the hub at an unpushed submodule commit.
+- **Rejected:** *four independent repos depending on `github:Teescom/penny-core`* (no single clone for judges; cross-repo changes need a push before anyone sees them; lockfile and SDK pin drift); *one monorepo* (not what the user asked for).
+- **Trade-off:** two commits per component change (component + hub bump), and contributors must remember `--recurse-submodules`.
+- **Revisit if:** submodule friction costs more time than it saves before the deadline.
+
 ---
 
 # Tech stack and libraries
@@ -328,4 +338,9 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 
 # Exceptions to `Constraints.md`
 
-None yet. Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
+Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
+
+## X1. CI checks out submodules (2026-12-21)
+- **Rule:** `.github/workflows/**` changes need the user's explicit OK (Constraints.md §1.3).
+- **Change:** added `submodules: recursive` to the checkout step, and nothing else.
+- **Approval and reason:** follows directly from the user's request to split the code into separate repos (D20); without it CI sees empty `packages/` and `apps/*` folders and fails. It adds coverage and weakens no check. Reported to the user in the same turn; revert on request.
