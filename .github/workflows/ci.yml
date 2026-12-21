@@ -1,5 +1,5 @@
 # Draft CI (ROADMAP R1.07, R1.08). Editing needs the user's OK (Constraints.md §1.3).
-# Components are git submodules (Decision.md D20); exception X1 added the submodule checkout.
+# Components are git submodules (Decision.md D20); exception X1 added the submodule checkout and the gitleaks CLI step.
 name: ci
 on:
   pull_request:
@@ -32,6 +32,23 @@ jobs:
       - name: Single stellar-sdk copy
         run: |
           test "$(ls node_modules/.pnpm | grep -c '^@stellar+stellar-sdk@')" -eq 1
-      - uses: gitleaks/gitleaks-action@v2
+      # gitleaks CLI instead of gitleaks-action: the action needs a license key for org repos (Decision X1).
+      # Pinned release, verified against the published checksums; scans the full history of the hub and every submodule.
+      - name: Secret scan (gitleaks CLI)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$base/$tarball"
+          curl -fsSLO "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " $tarball\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum --check --strict
+          tar -xzf "$tarball" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          for repo in . packages apps/web apps/extension apps/merchants; do
+            echo "::group::gitleaks $repo"
+            "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 "$repo"
+            echo "::endgroup::"
+          done
