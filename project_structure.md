@@ -211,13 +211,14 @@ apps/merchants/
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance
    ├─ facilitator.test.ts         # the tolerance on the recorded simulation: policy event passes, any other extra event fails
    ├─ routes/
-   │  ├─ index.tsx                # GET / : links, payment links, QR codes
+   │  ├─ index.tsx                # GET / : links and Pay with Penny links from the request origin (QR codes pending, R4.09)
+   │  ├─ index.test.tsx
    │  ├─ article.ts               # GET /article/:slug : x402, 0.05 USDC (M1); 404 before the paywall; escaped HTML
    │  ├─ article.test.ts
    │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2, P1 per D22); canned answers, labeled
    │  ├─ files.ts                 # GET /files/:id : x402, 0.25 USDC (M3); allowlisted types, attachment, 404 before the paywall
    │  ├─ files.test.ts
-   │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator
+   │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page; formatUsdc, payLink
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
    │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory), CORS: PWA only (M5)
    │  ├─ faucet.test.ts
