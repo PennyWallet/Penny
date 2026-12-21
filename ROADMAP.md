@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 68% (63 of 92 P0 tasks done, 13 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 68% (63 of 93 P0 tasks done, 14 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -61,10 +61,10 @@ The repo is **100% ready** when all of these are true:
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 10 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
-| 7. Proof + hardening | Dec 27 | 3 / 7 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
+| 7. Proof + hardening | Dec 27 | 3 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **63 / 92** | **0 / 13** | |
+| **Total** | | **63 / 93** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -219,7 +219,8 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R7.04** `P0` Performance check: auto-pay round trip < 5 s, approval sheet < 500 ms · Done when: measured numbers recorded · Evidence: `pnpm test:integration` (2026-12-22, wallet `CA6WV5VA…BQ6T`, article tx `af2ae108030f8195728d0779610e903b25b2416909fdf5dadd758f956552fbea`) now times the payment: the pipeline reached the approval step after **773 ms** (target 500 ms) and the paid page came back after **10.1 s** (target 5 s). **Both targets missed**; speed-up is R7.07
 - [x] **R7.05** `P0` Security pass: every `Constraints.md` check, `ARCHITECTURE.md` §11 table, secrets scan, dependency list vs allowlist · Done when: findings fixed or logged as tasks · Evidence: `docs/security-pass.md` (2026-12-21): every Constraints.md grep check clean; one SDK; full-history secret scan of all five repos 0 hits; production PWA build carries no secret canary and no MPP/viem code; §11 threats mapped to tests and testnet runs. Findings logged: Constraints.md wording (R7.06), revoked-device message (R7.01), library mainnet URL defaults (R9.01)
 - [ ] **R7.06** `P0` Correct `Constraints.md` §2.1 (found by R7.05): MPP packages are installed under X2 (not "not installed yet"), and `apps/merchants` uses `@penny/core` (workspace) · Needs: the user's OK (protected file) · Done when: the allowlist matches `pnpm ls --depth 0 -r`
-- [ ] **R7.07** `P0` Speed up a payment toward the R7.04 targets: measured 773 ms to the approval step (target 500 ms) and 10.1 s for the paid round trip (target 5 s). First profile where the time goes (402 fetch, chain reads for balance and cap, simulation, facilitator settle and ledger wait); then cut what's on our side (e.g. read balance and cap in parallel, cache within a request). If settlement waits on ledger close, record that the 5 s target can't be met on testnet and say so in the README · Needs: R7.04 · Done when: new numbers recorded, and each target met or explained
+- [~] **R7.07** `P0` Speed up a payment toward the R7.04 targets: measured 773 ms to the approval step (target 500 ms) and 10.1 s for the paid round trip (target 5 s). First profile where the time goes (402 fetch, chain reads for balance and cap, simulation, facilitator settle and ledger wait); then cut what's on our side (e.g. read balance and cap in parallel, cache within a request). If settlement waits on ledger close, record that the 5 s target can't be met on testnet and say so in the README · Needs: R7.04 · Done when: new numbers recorded, and each target met or explained · Progress (2026-12-22): profiled (`docs/spike-notes.md`, "where a payment's time goes"): ~10 s of the round trip is the facilitator's settle (submit + wait for a ledger), so 5 s isn't reachable on testnet while content waits for settlement; client side ~0.8 s is a Horizon call made by `@x402/stellar` (R7.08) and ~2 s is local store writes measured under fake-indexeddb. Left: the user's call on R7.08; measure in a real browser
+- [ ] **R7.08** `P0` `@x402/stellar`'s exact client calls Horizon testnet (`GET /ledgers`, ~0.8 s) on every payment to estimate ledger time; Horizon isn't a configured endpoint (Constraints §3.2) and the README says Penny doesn't call it. Core already limits expiry itself. Options: add `HORIZON_URL` (testnet) to config and pass it; or point the library's `horizonUrl` at something that fails fast so it uses its 5 s default; or ask upstream for a way to skip it · Needs: the user's choice · Done when: no unconfigured endpoint is called during a payment (checked with the fetch-timing preload) and the README says what's called
 
 ---
 
@@ -272,6 +273,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R7.07 (progress), R7.08 (new) | Profiled a testnet payment call by call: ~10 s is the facilitator waiting for the ledger (5 s target not reachable on testnet as designed); found `@x402/stellar` calling Horizon testnet on every payment, an endpoint outside config (R7.08, needs the user) |
 | 2026-12-22 | Claude (as Teescom) | R0.08, R5.12, R7.04 (done); R9.01 (progress); R7.07 (new) | README rewritten (run steps, what's real vs mocked, evidence); approval sheet passes a keyboard-only check (focus return, reason announced, answers once); FLOW.md diagrams render on GitHub; integration run timed: 773 ms to approval, 10.1 s round trip, both over target, so R7.07 added |
 | 2026-12-21 | Claude (as Teescom) | R6.03, R6.07 (done); R6.02, R6.04, R6.05, R6.06 (progress) | The user ran the extension in Chrome: passkey wallet, pairing verified on-chain, the article paid through the approval window and the tab's reload (`8c4fc7fd…c540`), popup updated |
 | 2026-12-21 | Claude (as Teescom) | R1.08 (CI) | One more gitleaks false positive (the public verifier contract ID in the extension's pairing test) ignored by fingerprint, approved by the user (X4 addendum) |
