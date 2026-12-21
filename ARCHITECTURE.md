@@ -249,10 +249,18 @@ Checks in order; the first match wins.
 ### 6.5 Signer
 
 ```ts
-interface Signer {
-  signPayment(req: PaymentRequest, authEntryXdr: string): Promise<SignedPayment>;
+interface DeviceSigner {
+  /** The only signing session a request ever gets; a second call for the same request throws SIGNING_FAILED. */
+  forRequest(requestId: string, expiresAtLedger: number): SigningSession;
+  hasSigned(requestId: string): boolean;
+}
+interface SigningSession {
+  /** Shaped for the x402 client's authorizeEntry(entry, signer, validUntil) hook (spike R2.05); stricter expiry wins. */
+  authorizeEntry(entryXdr: string, validUntilLedger?: number): Promise<string>;
 }
 ```
+- The digest is signed by the `KeyStore` (non-extractable WebCrypto Ed25519, spike V6) through the kit's `AuthDigestSigner`; the kit builds the auth payload.
+- Expiry: `expiryLedger(closes, timeout)` = latest + ⌊min(timeout, 120 s) / slowest recent close interval⌋, so real time never exceeds the window (D10).
 - Always the **device key**, with rule ids `[dev:<id>]`, through the kit's auth-entry signing with an Ed25519 external signer. There is no passkey payment path.
 - Called **only after** `decide()` returned `auto` or the user approved (CH6).
 - Each `PaymentRequest` is signed **at most once**. The signed payload is stored on the receipt and reused for any retry (CH7).

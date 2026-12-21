@@ -50,21 +50,21 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 33% (28 of 86 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 35% (30 of 86 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut, 1 in progress) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
-| 3. `packages/core` | Dec 23 | 9 / 16 | 0 / 1 | 🟡 Started (data models, test plans) |
+| 3. `packages/core` | Dec 23 | 11 / 16 | 0 / 1 | 🟡 Started (data models, test plans) |
 | 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 2 | ⚪ Stubs only |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **28 / 86** | **0 / 13** | |
+| **Total** | | **30 / 86** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -147,10 +147,10 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R3.08** `P0` `decide.ts` (pure) with all 12 rules in order · Req: PAY3, PAY5, PAY11, L6, L7 · Needs: R3.01, R3.02 · Done when: one test per row plus `==`/`+1` boundaries · Evidence: Penny-core `58023ea` (PennyWallet/Penny-core#1): `decide.test.ts`, one test per rule, ==/+1 boundaries for balance, cap, site budget, auto-pay, rate limit, expiry, mute, trust; precedence and purity; order and conditions exactly as ARCHITECTURE.md §6.3
 - [ ] **R3.09** `P0` `decide/context.ts`: balance and cap reads (15 s cache), reservations, site spent today, trust/mute state · Needs: R3.08, R3.15 · Done when: tested with a fake chain reader
 - [x] **R3.10** `P0` `payment-queue.ts`: one in flight per device, reservations · Req: PAY7 · Done when: concurrency test (3 simultaneous requests) passes · Evidence: Penny-core `f5a274c` (PennyWallet/Penny-core#3): `payment-queue.test.ts`: FIFO per device, devices independent, reserve/release on settle and failure, failure doesn't block, 3 simultaneous requests vs cap → 2 run + 1 `OVER_CAP`, refused admission reserves nothing
-- [ ] **R3.11** `P0` `signer.ts` + `expiry.ts`: device-key signing via the kit, sign-once guard, expiry `min(timeout, 120 s)` from ledger close times · Req: PAY6, D10 · Needs: R2.04 · Done when: signing a request twice throws; expiry unit-tested
+- [x] **R3.11** `P0` `signer.ts` + `expiry.ts`: device-key signing via the kit, sign-once guard, expiry `min(timeout, 120 s)` from ledger close times · Req: PAY6, D10 · Needs: R2.04 · Done when: signing a request twice throws; expiry unit-tested · Evidence: Penny-core `9c09c9a` (PennyWallet/Penny-core#4): `signer.test.ts` (real WebCrypto key + real kit on a smart-account auth entry; rule binding; stricter expiry wins; signing a request twice throws) and `expiry.test.ts` (120 s cap, shorter timeout, faster ledgers, slowest-interval rule, ==/+1 boundaries)
 - [x] **R3.12** `P0` `receipts.ts`: state machine (`FLOW.md` §4.2), persist before signing, reconcile on startup · Req: H2 · Done when: every transition tested, including `unknown` → settled/failed · Evidence: Penny-core `f5a274c` (PennyWallet/Penny-core#3): `receipts.test.ts`: every allowed and every forbidden transition, final states, signed payload kept in flight and dropped at final (D15), no query strings (E18), reconcile of queued/signing/submitted/unknown incl. `unknown` → settled/failed, chain-only (never re-signs)
 - [ ] **R3.13** `P0` `pipeline/fetch.ts` + `retry.ts`: full pipeline, GET-only option, price-changed re-ask, `paid_not_delivered`, retry reuses payload · Req: PAY6, PAY8, PAY9 · Needs: R3.05–R3.12 · Done when: mocked-fetch tests for each outcome in `FLOW.md` §3.3
-- [ ] **R3.14** `P0` `dexie-store.ts`: tables `receipts`, `devices`, `kv`, `keys`; `AmountStr` at the boundary; no query strings stored · Req: H1, H3 · Done when: round-trip tests (fake-indexeddb)
+- [x] **R3.14** `P0` `dexie-store.ts`: tables `receipts`, `devices`, `kv`, `keys`; `AmountStr` at the boundary; no query strings stored · Req: H1, H3 · Done when: round-trip tests (fake-indexeddb) · Evidence: Penny-core `9c09c9a` (PennyWallet/Penny-core#4): `dexie-store.test.ts` on fake-indexeddb: round trips for receipts, devices, settings, wallet, site rules; AmountStr in rows; query strings refused; clearHistory keeps in-flight; corrupted rows rejected; non-extractable keys verify
 - [ ] **R3.15** `P0` `wallet-service.ts` + `cap-usage.ts` (estimated fallback) · Req: L3 · Needs: R2.03 · Done when: works against testnet in a manual check; unit tests with a fake reader
 - [ ] **R3.16** `P0` `pairing.ts`: code, approve URL (fragment), on-chain verification · Req: L2 · Done when: tests; a callback with a mismatched key is rejected
 - [ ] **R3.17** `P0` `createPenny()` public API and `index.ts` exports only · Needs: all above · Done when: `apps/*` can import only from `@penny/core`
@@ -266,6 +266,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R3.14, R3.11 (done) | Dexie store and non-extractable key store; device signer with a per-request signing session for the x402 hook; expiry from the slowest recent ledger interval; ARCHITECTURE §6.5 updated; core: 124 tests; Penny-core PR #4 |
 | 2026-12-21 | Claude (as Teescom) | R3.03, R3.10, R3.12, R1.06 (done) | Config schema (public keys only, checked against `.env.example`), payment queue with admission re-check, receipt state machine and startup reconciliation; core: 98 tests; Penny-core PR #3 |
 | 2026-12-21 | Claude (as Teescom) | R3.04, R3.05, R3.07 (done) | x402 adapter on `@x402/core`, request validation, recorded testnet fixtures in core; `SignedPayment.retryHeaders` added (ARCHITECTURE §7.1); core: 77 tests; Penny-core PR #2 |
 | 2026-12-21 | Claude (as Teescom) | R3.01, R3.02, R3.08 (done) | `decide()` implemented per §6.3 with rule, boundary, precedence and purity tests; money and error-mapping tests (core: 53 tests); Penny-core PR #1 |
