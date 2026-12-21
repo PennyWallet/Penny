@@ -1,9 +1,9 @@
 /**
- * R4.03 testnet run: pay GET /article/hello-paid-web on the REAL merchants app (createApp: route, 0.05 USDC
- * price by USDC contract ID, in-process facilitator) from the smart account, signed only by the device key.
- * The article merchant key is the spike merchant (it has a USDC trustline); the facilitator key is fresh.
+ * R4.03 / R4.05 testnet run: pay a route on the REAL merchants app (createApp: route, price by USDC
+ * contract ID, in-process facilitator) from the smart account, signed only by the device key.
+ * The paid merchant's key is the spike merchant (it has a USDC trustline); the facilitator key is fresh.
  * Keys stay in memory; the hub .env is never read or written.
- * Run: pnpm --filter @penny/spike exec tsx 06-article.ts
+ * Run: pnpm --filter @penny/spike exec tsx 06-article.ts [path]  (default /article/hello-paid-web)
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,6 +18,8 @@ import { parseServerEnv } from '../../apps/merchants/src/env.js';
 import { createApp } from '../../apps/merchants/src/server.js';
 import { evidence, friendbot, KIT, keypair, loadState, PASSPHRASE, RPC_URL, spendingLimitData, tokenBalance, USDC_SAC, usdc } from './lib/common.js';
 
+const path = process.argv[2] ?? '/article/hello-paid-web';
+const task = path.startsWith('/files/') ? 'R4.05' : 'R4.03';
 const here = dirname(fileURLToPath(import.meta.url));
 const state = loadState();
 if (!state.contractId || state.devRuleId === undefined) throw new Error('run 02-wallet.ts first');
@@ -27,19 +29,19 @@ const merchant = keypair(state, 'merchant');
 const device = keypair(state, 'deviceWeb');
 
 const facilitatorKp = Keypair.random();
-evidence('R4.03', { facilitator: facilitatorKp.publicKey(), friendbot: await friendbot(facilitatorKp.publicKey()) });
+evidence(task, { facilitator: facilitatorKp.publicKey(), friendbot: await friendbot(facilitatorKp.publicKey()) });
 const example = parseEnv(readFileSync(join(here, '../../.env.example'), 'utf8'));
 const env = parseServerEnv({
   ...example,
   PORT: '8797',
   FACILITATOR_SECRET: facilitatorKp.secret(),
   FAUCET_SECRET: Keypair.random().secret(),
-  MERCHANT_ARTICLE_SECRET: merchant.secret(),
+  MERCHANT_ARTICLE_SECRET: task === 'R4.03' ? merchant.secret() : Keypair.random().secret(),
   MERCHANT_AI_SECRET: Keypair.random().secret(),
-  MERCHANT_FILES_SECRET: Keypair.random().secret(),
+  MERCHANT_FILES_SECRET: task === 'R4.05' ? merchant.secret() : Keypair.random().secret(),
 });
 const httpServer = serve({ fetch: createApp(env).fetch, port: env.port });
-const url = `http://localhost:${env.port}/article/hello-paid-web`;
+const url = `http://localhost:${env.port}${path}`;
 
 try {
   const deviceSigner = Ed25519Signer.fromSecret(device.secret(), KIT.ed25519Verifier);
@@ -76,12 +78,14 @@ try {
   }
   const after = await tokenBalance(USDC_SAC, contractId, merchant.publicKey());
   const policy = await spendingLimitData(KIT.spendingLimitPolicy, ruleId, contractId, merchant.publicKey());
-  evidence('R4.03', {
-    route: 'GET /article/hello-paid-web (apps/merchants createApp)',
+  evidence(task, {
+    route: `GET ${path} (apps/merchants createApp)`,
     asked: required.accepts[0],
     status: second.status,
     contentType: second.headers.get('content-type'),
     title: /<h1>(.*?)<\/h1>/.exec(body)?.[1] ?? null,
+    disposition: second.headers.get('content-disposition'),
+    bytes: body.length,
     settled: settle.success ?? false,
     tx: settle.transaction ?? null,
     errorReason: settle.errorReason,

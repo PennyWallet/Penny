@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 45% (40 of 88 P0 tasks done, 4 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 47% (41 of 88 P0 tasks done, 4 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -58,13 +58,13 @@ The repo is **100% ready** when all of these are true:
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 10 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 16 / 17 | 0 / 1 | 🟡 Built and unit-tested; R3.18 (testnet run) waits on R4.12 |
-| 4. Setup + demo merchants | Dec 24 | 4 / 11 | 0 / 2 | 🟡 Setup, facilitator and article route done; R4.13 waits on the user |
+| 4. Setup + demo merchants | Dec 24 | 5 / 11 | 0 / 2 | 🟡 Setup, facilitator, article and file routes done; R4.13 waits on the user |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **40 / 88** | **0 / 13** | |
+| **Total** | | **41 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -164,7 +164,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R4.02** `P0` Merchants server skeleton (Hono, `env.ts` zod) on :8787 · Needs: R1.05 · Done when: boots with `.env`; refuses to boot with a bad one · Evidence: Penny-merchants `053db9f` (PennyWallet/Penny-merchants#1): `env.test.ts`; booted with throwaway test keys → `GET /ping` 200; booted without `.env` → exit 1 listing 17 keys. Core portability fix found here: Penny-core `fa237ec` (PennyWallet/Penny-core#9)
 - [x] **R4.03** `P0` `GET /article/:slug`: x402, 0.05 USDC · Req: M1 · Needs: R4.02, R4.12 · Done when: Penny pays it on testnet (tx hash) · Evidence: `apps/merchants/src/routes/article.ts` + `article.test.ts` (6 tests: 402 names our USDC contract ID, 0.05 USDC and the article merchant; 404 with no paywall for unknown or path-like slugs and non-GET; escaped rendering); testnet payment of the real route from the smart account via the device key `2f7afe54…176b` (spike notes, R4.03). The payer side was the kit + official x402 client; paying through `pennyFetch` is R3.18
 - [ ] **R4.04** `P1` `GET /ai/answer`: MPP charge, 0.02 USDC, canned answers labeled · Req: M2 · Needs: R4.02, R3.06 · Done when: Penny pays it on testnet (tx hash) · Moved P0→P1 at G1 (D22, user)
-- [ ] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet
+- [x] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet · Evidence: `apps/merchants/src/routes/files.ts` + `files.test.ts` (4 tests, incl. price 0.25 > core `DEFAULT_SETTINGS.autoPayLimit` 0.10, so `decide()` returns `ask` per core test "10 asks over_autopay"; the sheet itself is PWA work, Phase 5); testnet payment of the real route `9b0a87c3…74fa` (spike notes, R4.05)
 - [ ] **R4.06** `P0` `POST /faucet`: 2 USDC, 1 claim / 10 min / wallet, clear "empty" error · Req: M5, W4 · Done when: rate limit tested
 - [ ] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works
 - [ ] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason
@@ -268,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R4.05 (done) | `GET /files/:id` (x402, 0.25 USDC, above auto-pay so Penny always asks; allowlisted types as attachments) and a shared `paywall.ts`; paid on testnet `9b0a87c3…74fa`; Penny-merchants PR #5 |
 | 2026-12-21 | Claude (as Teescom) | R4.03 (done) | `GET /article/:slug` (x402, 0.05 USDC by USDC contract ID, 404 before the paywall, escaped HTML) mounted in the merchants app; paid on testnet `2f7afe54…176b`; Penny-merchants PR #4 |
 | 2026-12-21 | Claude (as Teescom) | R4.12 (done), R2.13 (done) | In-process x402 facilitator (official scheme, 5M-stroop ceiling, policy-event tolerance) settled a smart-account payment on testnet, `c9f3df5d…e868`; recorded simulation fixture and 8 tests; Penny-merchants PR #3 |
 | 2026-12-21 | Claude (as Teescom) | R4.01 (done), R4.13 (new) | `pnpm run setup` builds `.env` from an empty testnet (keys, friendbot, trustlines, DEX USDC for the faucet, shared-contract checks); ran twice with fresh keys. `scripts/` is now the package `@penny/scripts` (T20, allowlist row approved by the user). Docs now say `pnpm run setup`, since `pnpm setup` is pnpm's built-in. Merchants: `RELAYER_API_KEY` optional (Penny-merchants PR #2) |
