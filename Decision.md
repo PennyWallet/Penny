@@ -1,0 +1,331 @@
+# Decisions: why we chose what we chose
+
+> The single log of **why** each library and pattern was picked: the context, the reasoning, what was rejected and why, and when to revisit.
+> `ARCHITECTURE.md` describes *what* the design is; this file explains *why*. Other docs refer to entries here by ID.
+
+## How to use this file
+- **Before changing a decision,** read its entry. If the "Revisit if" condition hasn't happened, ask the user before changing it.
+- **When you make a new choice** (a library, a pattern, an exception to `Constraints.md`), add an entry in the same change. Use the next free ID.
+- **Never delete an entry.** If a decision is replaced, set its status to `Superseded by <ID>` and add the new entry.
+- **Status values:** `Accepted` · `Pending spike` (depends on the day 1 testnet results) · `Superseded by …`
+- **Who decided:** all entries below were proposed by the AI during planning and accepted by the user with the docs on 2026-12-21, unless noted.
+
+### Entry format
+```
+## <ID>. <title>
+Status · Date
+Context:   the problem or force that required a choice
+Choice:    what we picked
+Why:       the reasons that tipped it
+Rejected:  alternatives, each with why not
+Trade-off: what this costs us
+Revisit if: the condition that should reopen it
+```
+
+## Index
+| Area | IDs |
+|---|---|
+| Architecture and security patterns | D1–D19 |
+| Tech stack and libraries | T1–T18 |
+| Exceptions to `Constraints.md` | X1… (none yet) |
+
+---
+
+# Architecture and security patterns
+
+## D1. OpenZeppelin smart account with the spending-limit policy, through the Smart Account Kit
+Accepted · 2026-12-21 · *Pending spike for C-address payers (B1/B2)*
+- **Context:** the product promise is "software can spend for you, but never more than X." That ceiling has to hold even if our code is compromised.
+- **Choice:** each user gets an OZ `stellar-accounts v0.8.0` smart account. Device keys sit in context rules guarded by the OZ spending-limit policy. We use `smart-account-kit` to manage it.
+- **Why:** the limit is enforced by the chain, not by our client. Passkeys, policies and fee sponsorship already exist and are maintained by SDF and OpenZeppelin. We write no custom wallet contract on the critical path, so there's less to get wrong in 8 days.
+- **Rejected:** *a custom Rust wallet contract* (too slow and too risky to write and test by Dec 29); *a classic G-account* (no programmable limits); *client-side limits only* (a compromised client could drain everything).
+- **Trade-off:** we depend on young, unaudited kits and on facilitators accepting smart-account payers.
+- **Revisit if:** the spike shows facilitators or MPP servers can't settle from a C-address. Then follow the fallback ladder in `ARCHITECTURE.md` §5.1 and record it as a new entry.
+
+## D2. One device key and context rule per surface
+Accepted · 2026-12-21
+- **Context:** the web app, the extension and later the CLI all need to pay.
+- **Choice:** each surface has its own Ed25519 device key in its own `dev:<id>` rule with its own cap.
+- **Why:** a leak on one surface is bounded by that surface's cap; each can be revoked alone; usage is visible per device.
+- **Rejected:** *one shared session key* (one leak drains the whole cap, and revoking it breaks every surface).
+- **Trade-off:** pairing is needed for every new surface.
+- **Revisit if:** the per-account rule limit in the kit is too low for the number of devices.
+
+## D3. Both protocols reduce to "sign a SEP-41 transfer auth entry"
+Accepted · 2026-12-21
+- **Context:** x402 and MPP encode payment requests differently.
+- **Choice:** adapters translate each protocol into one `PaymentRequest`. One signer signs the Soroban auth entry for `USDC.transfer(wallet → payTo, amount)`.
+- **Why:** on Stellar both protocols actually ask for this same signature. One decision engine and one signer means one place to get the security right.
+- **Rejected:** *separate code paths per protocol* (duplicate safety logic that can drift apart).
+- **Trade-off:** a future protocol that isn't a transfer (e.g. streaming channels) needs a new primitive.
+- **Revisit if:** MPP sessions are added.
+
+## D4. MPP charge only; no sessions
+Accepted · 2026-12-21
+- **Context:** MPP has a one-off *charge* mode and a streaming *session* mode over payment channels.
+- **Choice:** charge mode (pull, sponsored) only.
+- **Why:** charge is stateless and has the most examples. Sessions need channel opening, cumulative commitments and closing, which is a project on its own.
+- **Rejected:** *sessions in the MVP* (high risk of an unfinished demo).
+- **Trade-off:** no pay-per-token streaming yet, which is a compelling story.
+- **Revisit if:** the MVP is finished early, or after the hackathon.
+
+## D5. The PWA is the primary surface
+Accepted · 2026-12-21
+- **Context:** judges must be able to run and see it working quickly.
+- **Choice:** lead the demo with the web app and payment links; the extension is the second act.
+- **Why:** no install, works on phones, and it's where the passkey lives anyway (D11).
+- **Rejected:** *leading with the extension* (judges may not load an unpacked extension).
+- **Trade-off:** the "pay anywhere on the web" magic is shown second.
+- **Revisit if:** never for the hackathon.
+
+## D6. No backend database
+Accepted · 2026-12-21
+- **Context:** we need balances, limits, device lists and history.
+- **Choice:** money state comes from the chain; history, site rules and settings stay in local IndexedDB per surface.
+- **Why:** nothing to host or secure; the chain is the source of truth for money; payment history (browsing history) never leaves the device.
+- **Rejected:** *a Postgres account service* (more to run, a privacy liability, no benefit for the demo).
+- **Trade-off:** no sync of history or site rules across surfaces.
+- **Revisit if:** users need cross-device history (then design end-to-end-encrypted sync).
+
+## D7. Extension pays page-load 402s with a single-use DNR header rule and a reload
+Accepted · 2026-12-21 · *Pending spike*
+- **Context:** in Manifest V3, an extension can't rewrite a page navigation's request headers directly.
+- **Choice:** detect a `main_frame` 402, re-fetch and pay in the background, add a one-time `declarativeNetRequest` rule that attaches the payment header for that exact URL, then reload the tab.
+- **Why:** the user stays on the real site, with its real page, after paying.
+- **Rejected:** *always showing paid content in an extension viewer page* (breaks the site's scripts and links; kept as fallback); *a content-script provider* (needs site cooperation; P2).
+- **Trade-off:** works only for GET page loads (E8).
+- **Revisit if:** header injection is unreliable with the demo merchants.
+
+## D8. `bigint` inside core, decimal strings at every boundary
+Accepted · 2026-12-21
+- **Context:** money must be exact; JSON and `chrome.runtime` messaging can't carry `bigint`.
+- **Choice:** `Amount = bigint` in core; `AmountStr` (decimal string of base units) in messages, storage, HTTP and files, through one `parseAmount`/`serializeAmount` pair.
+- **Why:** no float rounding, and no crashes at serialization boundaries.
+- **Rejected:** *`number`* (floats lose precision); *`bigint` everywhere* (throws in `JSON.stringify` and messaging); *a decimal library* (two money representations).
+- **Trade-off:** conversion code at every boundary.
+- **Revisit if:** never.
+
+## D9. Match assets by SAC contract ID
+Accepted · 2026-12-21
+- **Context:** anyone can issue an asset called "USDC."
+- **Choice:** a payment request's asset must match the configured USDC SAC contract ID.
+- **Why:** the contract ID is unique; the code is not.
+- **Rejected:** *matching by code*, *code + issuer string comparison in UI only*.
+- **Trade-off:** adding an asset means adding its contract ID to config.
+- **Revisit if:** multi-asset support is added (then keep an allowlist of contract IDs).
+
+## D10. Signature expiry in seconds (≤ 120 s), signed only after approval
+Accepted · 2026-12-21
+- **Context:** Protocol 28 made ledgers faster, so a fixed ledger count no longer means a fixed time. An approval sheet left open can outlive a signature.
+- **Choice:** expiry = `min(merchant timeout, 120 s)`, converted to a ledger number from recent close times; sign only after approval.
+- **Why:** a small replay window, and no "expired" errors caused by our own timing.
+- **Rejected:** *the kit default of 720 ledgers* (long replay window); *a fixed 60 ledgers* (wrong after Protocol 28).
+- **Trade-off:** one extra RPC read before signing.
+- **Revisit if:** facilitators routinely take longer than 120 s to settle.
+
+## D11. The passkey lives only in the PWA; other surfaces pair
+Accepted · 2026-12-21
+- **Context:** passkeys are bound to one domain, so the extension (`chrome-extension://…`) and the CLI can't use the PWA's passkey.
+- **Choice:** all passkey actions happen in the PWA. The extension and CLI get device keys through `/approve` pairing with a 6-character matching code and on-chain verification.
+- **Why:** it works with how passkeys actually behave, and gives one pairing implementation for two callers.
+- **Rejected:** *a passkey per surface* (different domains, separate wallets); *trusting the pairing callback alone* (a malicious link could register an attacker's key).
+- **Trade-off:** pairing needs the PWA open in a browser; headless agents use `--print`.
+- **Revisit if:** browsers let extensions assert a website's passkey.
+
+## D12. No passkey payment path; over the cap means deny
+Accepted · 2026-12-21
+- **Context:** an earlier design let the passkey approve payments over a device's cap.
+- **Choice:** over the cap → deny with "Raise your limit in Penny."
+- **Why:** one signing path is easier to secure and test, and the extension couldn't use the passkey anyway (D11).
+- **Rejected:** *a passkey override* (a second signing path and UI).
+- **Trade-off:** one extra step for a big one-off purchase.
+- **Revisit if:** users often hit the cap for legitimate large payments.
+
+## D13. Site rules are one "trusted" flag with expiry, plus budget, rate limit and mute
+Accepted · 2026-12-21
+- **Context:** an earlier design had auto/ask/block modes and per-site overrides. It also let one site drain the cap with many small payments.
+- **Choice:** sites are trusted (for 30 days) or not; untrusted sites always ask. Each site has a daily budget (1 USDC) and a 10 s auto-pay rate limit; a site is muted for an hour after 3 rejections.
+- **Why:** one concept people understand, and it closes the drain, trust-forever and popup-spam cases (E1, E14, E15).
+- **Rejected:** *three modes with overrides* (confusing; more branches in `decide()`).
+- **Trade-off:** less fine-grained control.
+- **Revisit if:** users ask for per-site limits.
+
+## D14. One payment in flight per device, with reservations
+Accepted · 2026-12-21
+- **Context:** a page can request several payments at once; each would read the same remaining cap.
+- **Choice:** a per-device FIFO queue; queued amounts are reserved against the balance and cap.
+- **Why:** predictable behavior and no surprise on-chain failures.
+- **Rejected:** *parallel signing* (concurrent overspend, confusing failures).
+- **Trade-off:** pages with many paid items load more slowly.
+- **Revisit if:** paying many subresources becomes a feature.
+
+## D15. Sign once per request; retries reuse the payload
+Accepted · 2026-12-21
+- **Context:** a payment can settle while the response is lost; re-running the pipeline would sign and pay again.
+- **Choice:** the signed payload is stored on the receipt; retries resend it; unknown outcomes are reconciled by transaction hash.
+- **Why:** the auth nonce makes a duplicate settlement fail, so users are never charged twice.
+- **Rejected:** *re-running the pipeline on failure*.
+- **Trade-off:** receipts store signed payloads until they reach a final status.
+- **Revisit if:** never.
+
+## D16. Scope: PWA + extension P0, CLI P1, SDK/provider P2; lean tooling
+Accepted · 2026-12-21
+- **Context:** the first design had four surfaces, four packages, Turborepo and Playwright, for one developer in 8 days.
+- **Choice:** two P0 surfaces; packages `core` + `ui`; pnpm workspaces only; unit tests plus one scripted testnet run.
+- **Why:** judges score a working product first; two surfaces done well beat four half-done.
+- **Rejected:** *all four surfaces*; *Turborepo* (pnpm handles a few packages); *Playwright* (a day of setup, flaky against shared testnet).
+- **Trade-off:** developers and agents wait for the CLI and SDK.
+- **Revisit if:** P0 is finished by Dec 26.
+
+## D17. Setup rebuilds everything from an empty testnet
+Accepted · 2026-12-21
+- **Context:** testnet resets periodically, and contract state expires; judging may happen weeks after submission.
+- **Choice:** `pnpm setup` creates and funds every account, trustline and contract from scratch, checks shared contract IDs, and extends TTLs.
+- **Why:** the demo must work whenever a judge runs it.
+- **Rejected:** *hard-coding our deployment IDs*.
+- **Trade-off:** a slower first setup.
+- **Revisit if:** we move to mainnet.
+
+## D18. Per-site budget policy in Rust, gated on the spike
+Accepted · 2026-12-21 · *Pending spike*
+- **Context:** the per-site budget is client-side only, so a compromised client could still give one site the whole cap. Also, the project otherwise has no Soroban code, in a Soroban hackathon.
+- **Choice:** a small policy contract keyed by `(account, rule, payee)`, built only if the spike passes by Dec 22.
+- **Why:** it enforces the site budget on-chain and shows real Rust work with tests.
+- **Rejected:** *a merchant allowlist policy* (less useful to users; the budget covers the real risk); *no contract at all*.
+- **Trade-off:** about a day of work and one more contract to deploy in setup.
+- **Revisit if:** the spike fails or P0 slips past Dec 26 (then it's cut, and the README says the budget is client-side).
+
+## D19. ROADMAP.md is the single progress record, updated on every contribution
+Accepted · 2026-12-21 · *Decided by the user*
+- **Context:** several agents and the user work on the repo under a hard deadline. Progress spread across chat, commits and memory gets lost, and "done" gets claimed without proof.
+- **Choice:** one `ROADMAP.md` with every task, its dependencies, "done when" criteria and status. Every contribution updates it in the same change, with evidence for anything marked done, and an append-only update log. CI and a pre-commit hook enforce it.
+- **Why:** anyone (the user, a judge, a new agent) can see exactly what's done, what's next and what's blocked, from one file that can't fall behind the code.
+- **Rejected:** *GitHub Issues/Projects* (outside the repo; agents may not have access; not visible to judges in a clone); *PRD milestones only* (too coarse; no evidence); *updating the roadmap "at the end of the day"* (it falls behind).
+- **Trade-off:** every change touches one more file, and parallel branches will conflict in `ROADMAP.md` (resolve by keeping both sides' updates).
+- **Revisit if:** the team grows beyond a few people.
+
+---
+
+# Tech stack and libraries
+
+## T1. TypeScript (strict) everywhere except contracts
+Accepted · 2026-12-21
+- **Why:** every Stellar client library we need (`stellar-sdk`, `smart-account-kit`, `@x402/stellar`, `@stellar/mpp`) is TypeScript-first; one language across PWA, extension, CLI and servers; strict types catch money and XDR mistakes.
+- **Rejected:** *JavaScript* (no type safety on payment data); *Rust/WASM clients* (no maintained kit equivalents).
+- **Revisit if:** never.
+
+## T2. Node 22.12+
+Accepted · 2026-12-21
+- **Why:** the minimum for `@stellar/stellar-sdk` 17.4 and `smart-account-kit`.
+- **Revisit if:** the libraries raise their minimum.
+
+## T3. pnpm workspaces (no Turborepo)
+Accepted · 2026-12-21
+- **Why:** strict dependency resolution (helps keep one `stellar-sdk` copy), fast installs, and `smart-account-kit` itself uses pnpm. A handful of packages doesn't need a task runner.
+- **Rejected:** *npm/yarn workspaces* (looser resolution); *Turborepo/Nx* (overhead without benefit at this size).
+- **Revisit if:** builds get slow enough that caching matters.
+
+## T4. `@stellar/stellar-sdk` 17.4.x, single copy
+Accepted · 2026-12-21
+- **Why:** the version the hackathon resources pin and `smart-account-kit` depends on directly. Two copies break XDR `instanceof` checks silently.
+- **Revisit if:** the kit moves to a new major.
+
+## T5. `smart-account-kit` 0.11.x with stellar-accounts v0.8.0
+Accepted · 2026-12-21 · *Pending spike*
+- **Why:** the official TypeScript client for OZ smart accounts: passkeys, multiple signer types, context rules, typed spending-limit policy client, fee sponsoring, and auth-entry signing for external apps.
+- **Rejected:** *calling the contracts with raw `stellar-sdk`* (re-implementing digests and WebAuthn handling); *other wallet kits* (no policy support).
+- **Trade-off:** unaudited; we stay on testnet and say so.
+- **Revisit if:** it can't sign with our device-key storage (B10) or a breaking release lands before Dec 29 (then pin the exact version).
+
+## T6. `@x402/stellar` + official x402 client and server packages; OZ Channels facilitator
+Accepted · 2026-12-21 · *Pending spike*
+- **Why:** the official implementation, listed in the Stellar docs, supports x402 v2. The OZ Channels facilitator runs on testnet with sponsored fees and is documented by SDF.
+- **Rejected:** *hand-parsing x402* (spec details, v1/v2 differences); *community facilitators* (varying readiness, some free-tier cold starts).
+- **Revisit if:** the OZ facilitator rejects smart-account payers; then try running the OZ relayer plugin ourselves.
+
+## T7. `@stellar/mpp` + `mppx`
+Accepted · 2026-12-21 · *Pending spike*
+- **Why:** the official MPP SDK for Stellar; charge mode needs no facilitator, and its pull mode has a sponsored path so the user pays no fees.
+- **Rejected:** *a hand-rolled MPP client*.
+- **Revisit if:** sessions are added (D4).
+
+## T8. OpenZeppelin Relayer / Channels for fee sponsoring, behind our own `/relay` proxy
+Accepted · 2026-12-21
+- **Why:** the kit supports it directly through `relayerUrl`; the proxy keeps the API key server-side.
+- **Rejected:** *putting the API key in the PWA* (leaks it); *a dedicated funded deployer* (changes derived addresses; more keys to manage).
+- **Revisit if:** the testnet relayer is unreliable during development.
+
+## T9. Vite + React 19 + vite-plugin-pwa for the web app
+Accepted · 2026-12-21
+- **Why:** fast dev server; React is shared with the extension UI; vite-plugin-pwa gives installability and offline shell with little config; no server rendering needed for a wallet.
+- **Rejected:** *Next.js* (server features we don't need; harder to share code with the extension); *Svelte/Vue* (would split the UI stack with the extension).
+- **Revisit if:** never for the hackathon.
+
+## T10. WXT for the Manifest V3 extension
+Accepted · 2026-12-21
+- **Why:** MV3-first, Vite-based (same toolchain as the web app), file-based entrypoints, good TypeScript support, handles manifest generation and dev reloads.
+- **Rejected:** *Plasmo* (heavier conventions, its own bundler); *CRXJS* (less active); *a hand-written MV3 setup* (time spent on tooling).
+- **Revisit if:** WXT blocks a needed manifest field (e.g. `externally_connectable` or `key`).
+
+## T11. Tailwind CSS
+Accepted · 2026-12-21
+- **Why:** quick, consistent styling shared by the web app and extension without a component library.
+- **Rejected:** *a component library* (heavier bundle in the extension); *CSS modules only* (slower to build screens).
+- **Revisit if:** never for the hackathon.
+
+## T12. TanStack Query for chain reads in the UI
+Accepted · 2026-12-21
+- **Why:** caching, refetching and stale times for balance and cap-usage reads (15 s cache) with little code.
+- **Rejected:** *a global state manager* (not needed; banned in `Constraints.md`).
+- **Revisit if:** never.
+
+## T13. Dexie (IndexedDB) for local storage
+Accepted · 2026-12-21
+- **Why:** IndexedDB works in both the PWA and the extension's service worker (unlike `localStorage`), can store non-extractable `CryptoKey` objects, and Dexie adds typed tables and indexes with little weight.
+- **Rejected:** *`localStorage`* (not available in service workers; strings only); *`idb`* (lower level, more code); *`chrome.storage`* (extension-only; can't hold `CryptoKey`).
+- **Revisit if:** never.
+
+## T14. Hono for the demo merchants and dev services
+Accepted · 2026-12-21
+- **Why:** small, fast, TypeScript-first, built on standard `Request`/`Response` (matches how x402/MPP server middleware work).
+- **Rejected:** *Express* (older API, less type safety); *Fastify* (more setup for a demo).
+- **Revisit if:** the official x402 or MPP server middleware only supports Express (then use Express for that route).
+
+## T15. Vitest for tests
+Accepted · 2026-12-21
+- **Why:** same config and transforms as Vite; fast; good TypeScript support.
+- **Rejected:** *Jest* (separate transform setup for TS/ESM).
+- **Revisit if:** never.
+
+## T16. zod for validation at every boundary
+Accepted · 2026-12-21
+- **Why:** 402 responses, extension messages, storage and env all come from outside our types; zod validates and narrows them, and the same schemas document the shapes.
+- **Rejected:** *valibot* (smaller, but zod is more familiar to agents and has more examples); *no runtime validation* (unsafe for payment data).
+- **Revisit if:** extension bundle size becomes a problem.
+
+## T17. Small utilities: commander, open, qrcode / qrcode-terminal, tsx, @hono/node-server
+Accepted · 2026-12-21
+- **Why:** each does one job we'd otherwise hand-write: `commander` (CLI arguments), `open` (launch the browser for pairing), `qrcode` / `qrcode-terminal` (payment links and headless pairing), `tsx` (run TypeScript scripts without a build), `@hono/node-server` (run Hono on Node). All are small and widely used.
+- **Rejected:** *yargs* (bigger API than we need); *ts-node* (slower, ESM friction); *writing our own QR encoder* (pointless).
+- **Revisit if:** never.
+
+## T18. Install-time choices (2026-12-21): TypeScript 6.0, Hono 4, extra tooling packages, pnpm 11 settings
+Accepted · 2026-12-21 · *Extra packages approved by the user*
+- **Context:** installing the planned stack surfaced version limits and missing pieces.
+- **Choice and why:**
+  - **TypeScript ~6.0.3**, not 7.x: `typescript-eslint` 8.76 supports TypeScript `<6.1`. (ARCHITECTURE said 5.x; 6.0 is the newest that works with our lint setup.)
+  - **Hono 4.x**, not 5: `@x402/hono` 2.34 requires `hono <5`.
+  - **Extra packages** (user-approved): `@vitejs/plugin-react` and `@tailwindcss/vite` (Vite plugins for React and Tailwind 4), `@types/react`, `@types/react-dom`, `@types/qrcode`, `@types/node` (type definitions), `fake-indexeddb` (storage tests without a browser). Also the official x402 split packages `@x402/core`, `@x402/fetch`, `@x402/hono`.
+  - **One SDK copy:** `smart-account-kit` and `@x402/stellar` ask for `^17.4.0`, which would pull 17.5 next to our 17.4 pin; `overrides` in `pnpm-workspace.yaml` forces `~17.4.0` everywhere.
+  - **`allowBuilds: esbuild: false`:** pnpm 11 blocks install scripts by default; esbuild works from its optional platform package, so its script isn't needed (Constraints.md §2.2: no unread install scripts).
+  - **`minimumReleaseAgeExclude: vite@8.4.5`:** added by pnpm because that Vite release is newer than pnpm's minimum-age policy. Revisit when a newer Vite has aged in.
+  - **`packages/core` uses `lib: [ES2023, WebWorker]` and `types: []`:** gives `fetch`/`Response`/`crypto.subtle` types without `window`, `document` or Node globals, enforcing "core runs everywhere."
+  - **Lint allows unused `_`-prefixed parameters:** needed for stubs and interface implementations; doesn't weaken any safety rule.
+- **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
+- **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
+
+---
+
+# Exceptions to `Constraints.md`
+
+None yet. Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.

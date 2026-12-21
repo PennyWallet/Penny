@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  # esbuild ships its binary as an optional platform package; its install script is not needed.
+  esbuild: false
+minimumReleaseAgeExclude:
+  - vite@8.4.5
+
+# One @stellar/stellar-sdk copy across the workspace (Constraints.md §2.2, Decision.md T4).
+overrides:
+  "@stellar/stellar-sdk": "~17.4.0"

@@ -1,0 +1,34 @@
+# Draft CI (ROADMAP R1.07, R1.08). Editing needs the user's OK (Constraints.md §1.3).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Roadmap rule (every change updates ROADMAP.md)
+        run: pnpm -s check:roadmap --base "origin/${{ github.base_ref || 'main' }}"
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - name: Constraints greps
+        run: |
+          ! grep -rn "Public Global Stellar\|CCW67TSZ\|horizon.stellar.org" apps packages scripts
+          ! grep -rn "navigator.credentials" apps/extension apps/cli packages/core
+      - name: Single stellar-sdk copy
+        run: test "$(pnpm why @stellar/stellar-sdk --json | grep -o '"version": "[^"]*"' | sort -u | wc -l)" -le 1
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

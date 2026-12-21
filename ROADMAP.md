@@ -1,0 +1,263 @@
+# ROADMAP: Penny, from docs to 100% readiness
+
+> The single, living task list for this repo: every piece of remaining work, its order, what "done" means, and where it stands.
+> **Deadline: 2026-12-29 21:00 UTC+1** (Stellar Hacks: Full Orbit submission).
+> Requirement IDs (W1, L2, PAY6, …) refer to `PRD.md` §7. Design: `ARCHITECTURE.md`. Rules: `Constraints.md`.
+
+---
+
+## ⚠️ The roadmap rule: update this file on every contribution
+
+**Every contribution to this repo (every commit, pull request or agent turn that changes a file) must update this file in the same change.** No exceptions for "small" changes, docs-only changes, or fixes.
+
+On each contribution:
+1. **Status.** Change the status of every task you worked on (`[ ]` → `[~]` → `[x]`, or `[!]` / `[-]`).
+2. **Evidence.** When you mark a task `[x]`, add `· Evidence:` with a commit hash, PR link, test name or testnet transaction hash. No evidence, no `[x]`.
+3. **New work.** If you find work that isn't listed, add it as a new task in the right phase, with the next free ID. Never do unlisted work silently.
+4. **Never delete a task.** If it's no longer needed, mark it `[-]` with the reason and who approved the cut.
+5. **Blocked.** Mark `[!]` with what blocks it and what you need.
+6. **Progress table.** Update the counts and readiness % in §2.
+7. **Update log.** Add one line at the top of §15 (date, who, tasks touched, one-line summary). The log is append-only.
+
+CI enforces the first part: `scripts/check-roadmap.ts` (task R1.08) fails any change set that modifies files but not `ROADMAP.md`.
+
+---
+
+## 1. What "100% readiness" means
+
+The repo is **100% ready** when all of these are true:
+- Every **P0** task in phases 1–7 and 9 is `[x]` with evidence, or `[-]` with the user's written approval.
+- Gates **G1**, **G3** and **G4** are passed (G2 only matters if L8 is attempted).
+- A fresh clone on a clean machine runs `pnpm install && pnpm setup && pnpm demo` on an empty testnet and completes flows F1–F7 using only the README.
+- Every `[VERIFY]` item in the docs is answered in `docs/spike-notes.md`.
+- The submission is filed on DoraHacks before the deadline.
+
+**P1 tasks** make the project stronger but don't count toward readiness. **P2** (phase 10) is post-hackathon.
+
+### Status legend
+| Mark | Meaning |
+|---|---|
+| `[ ]` | Not started |
+| `[~]` | In progress |
+| `[x]` | Done, with evidence |
+| `[!]` | Blocked (reason given) |
+| `[-]` | Cut (reason and approver given) |
+
+### Task line format
+`- [ ] **R<phase>.<nn>** \`P0\` Task · Req: … · Needs: … · Done when: … · Evidence: …`
+
+---
+
+## 2. Progress
+
+**Readiness: 6% (5 of 83 P0 tasks done, 7 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
+
+| Phase | Dates | P0 done / total | P1 done / total | Status |
+|---|---|---|---|---|
+| 0. Planning docs | Dec 21 | n/a (7 of 10 tasks done) | n/a | 🟡 Almost done |
+| 1. Repo bootstrap | Dec 21–22 | 5 / 11 (5 in progress, 1 blocked) | 0 / 0 | 🟡 In progress; R1.11 blocked on the user |
+| 2. Testnet spike + gate G1 | Dec 21–22 | 0 / 11 | 0 / 0 | ⚪ Not started |
+| 3. `packages/core` | Dec 23 | 0 / 17 (2 in progress) | 0 / 0 | 🟡 Started (data models, test plans) |
+| 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 1 | ⚪ Stubs only |
+| 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
+| 6. Extension | Dec 26 | 0 / 8 | 0 / 1 | ⚪ Stubs only |
+| 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
+| 8. P1 extras | Dec 27 | n/a | 0 / 6 | ⚪ Stubs only |
+| 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
+| **Total** | | **5 / 83** | **0 / 9** | |
+
+> Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
+
+---
+
+## 3. Gates (hard stops that need the user)
+
+| Gate | When | Question | Decides | Status |
+|---|---|---|---|---|
+| **G1** | End of Dec 22 | Can a smart-account device key pay x402 and MPP on testnet under the spending-limit policy? | Main path vs fallback ladder (`ARCHITECTURE.md` §5.1); whether L8 may start. **User confirms.** | ⚪ |
+| **G2** | Before R8.01 | Did G1 pass by Dec 22, and is all P0 in phases 3–6 on track? | Build the Rust site-budget contract (L8) or the CLI | ⚪ |
+| **G3** | Dec 28 18:00 UTC+1 | Code freeze: only fixes and docs after this | Stops new features | ⚪ |
+| **G4** | Dec 29 before 21:00 UTC+1 | Submitted on DoraHacks? | Done | ⚪ |
+
+---
+
+## 4. Phase 0: Planning docs (Dec 21)
+
+- [x] **R0.01** `P0` Write `PRD.md` · Evidence: in repo
+- [x] **R0.02** `P0` Write `ARCHITECTURE.md` and `ARCHITECTURE_ESSENTIALS.md` · Evidence: in repo
+- [x] **R0.03** `P0` Pre-mortem (`ARCHITECTURE.md` §16) and apply all 11 changes · Evidence: CH1–CH11 marked applied
+- [x] **R0.04** `P0` Write `AGENTS.md` and `CLAUDE.md` · Evidence: in repo
+- [x] **R0.05** `P0` Write `project_structure.md`, `Constraints.md`, `Decision.md`, `FLOW.md` · Evidence: in repo
+- [x] **R0.06** `P0` Write `ROADMAP.md` and add the roadmap rule to every doc · Evidence: this file; D19 in `Decision.md`
+- [x] **R0.07** `P0` Cross-check all docs agree · Evidence: consistency pass on 2026-12-21
+- [ ] **R0.08** `P0` Render-check the 9 Mermaid diagrams in `FLOW.md` · Done when: all render on GitHub (or in a Mermaid previewer) without errors
+- [ ] **R0.09** `P0` **(User)** Register for the hackathon on DoraHacks · Done when: registered
+- [ ] **R0.10** `P0` **(User decides)** Create the GitHub repository (public by submission time) and push the docs · Done when: remote exists and docs are on `main`
+
+---
+
+## 5. Phase 1: Repo bootstrap (Dec 21–22, alongside the spike)
+
+- [x] **R1.01** `P0` `git init`, `.gitignore` (`.env*` except `.env.example`, `node_modules`, `dist`, `.output`, `.wxt`, `target`), first commit of the docs · Done when: clean `git status`; `.env` ignored · Evidence: repo initialized on `main` 2026-12-21 with local identity **Teescom** (`317993064+Teescom@users.noreply.github.com`), `core.hooksPath .githooks`; first commit = scaffold commit (see update log). Remote not created yet (R0.10)
+- [x] **R1.02** `P0` Root `package.json` (scripts: `setup`, `demo`, `test`, `test:integration`, `typecheck`, `lint`, `format`), `pnpm-workspace.yaml`, `.nvmrc` (22.12), `.npmrc` · Done when: `pnpm install` succeeds on Node 22.12 · Evidence: `pnpm install` OK with pnpm 11.17 on Node 26.9 (engines `>=22.12`); `pnpm-workspace.yaml` has `overrides`, `allowBuilds`, `minimumReleaseAgeExclude` (Decision.md T18). Node 22.12 itself not tested
+- [x] **R1.03** `P0` `tsconfig.base.json` with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` · Done when: an empty package type-checks · Evidence: `pnpm -r typecheck` passes in all 6 packages (TypeScript 6.0.3); core uses `lib: [ES2023, WebWorker]`, `types: []`
+- [x] **R1.04** `P0` ESLint + Prettier with the `Constraints.md` bans · Done when: a test file using each banned pattern fails lint · Evidence: temp file in `packages/core/src/money/` with `parseFloat`, `Number()`, `Math.round`, `console.log`, `eval` → 5 lint errors; `pnpm lint` clean on the repo. Unused `_`-params allowed (T18)
+- [~] **R1.05** `P0` Package skeletons per `project_structure.md` · Needs: R1.02 · Done when: `pnpm -r build` and `pnpm typecheck` pass on empty packages · Progress: all packages exist; `pnpm -r typecheck` passes; `pnpm test` passes (core: 9 files, 62 `it.todo`). `pnpm -r build` not run yet (WXT needs real entrypoints, R6.01)
+- [~] **R1.06** `P0` `.env.example` with every variable from `ARCHITECTURE.md` §12, each with a comment, no real values · Done when: matches the zod config schema keys (checked again in R3.03) · Progress: written (R1.10); zod schema pending (R3.03)
+- [~] **R1.07** `P0` CI (`.github/workflows/ci.yml`): typecheck, lint, unit tests, gitleaks, the `Constraints.md` grep checks (mainnet strings, `navigator.credentials` outside `apps/web`), single `@stellar/stellar-sdk` copy · Needs: R1.04, R1.05 · Done when: CI green on `main`; a branch adding a mainnet string fails · Progress: `.github/workflows/ci.yml` drafted (R1.10); never run
+- [~] **R1.08** `P0` **Roadmap guard** `scripts/check-roadmap.ts`: fails if a commit range changes any file but not `ROADMAP.md`; run in CI and as a pre-commit hook · Needs: R1.07 · Done when: a test commit without a roadmap change fails CI and the hook · Progress: `scripts/check-roadmap.ts` and `.githooks/pre-commit` drafted (R1.10); untested (no git repo yet)
+- [~] **R1.09** `P0` Install pinned core deps · Needs: R1.05 · Done when: `pnpm why @stellar/stellar-sdk` shows one version · Progress: installed `@stellar/stellar-sdk` 17.4.0 (single copy, verified in `node_modules/.pnpm`), `smart-account-kit` 0.11.1, `@x402/stellar`/`core`/`fetch`/`hono` 2.34.0, `zod` 4.6, `dexie` 4.4, React 19.3, Vite 8.4, WXT 0.21, Hono 4.13, Tailwind 4.3, TanStack Query 5. **MPP packages blocked → R1.11**. CLI deps deferred to R8.02
+- [x] **R1.10** `P0` Scaffold the full repo per `project_structure.md`: every folder (empty ones with `.gitkeep`), root configs, package manifests, stub files with header comments naming their roadmap task, and the real data models (`packages/core/src/types.ts`, `errors.ts`, `money/amount.ts`) · Done when: the tree matches `project_structure.md` and every stub names its task · Evidence: 118 files created on 2026-12-21; money helpers sanity-checked with Node type stripping (parse/serialize/format, ceilings, 7-decimal limit)
+- [!] **R1.11** `P0` **Resolve the MPP SDK conflict (user decision).** `@stellar/mpp` 0.7.1 (latest) declares peers `@stellar/stellar-sdk ^15.1.0` (we pin 17.4 for the kit and x402) and `mppx ^0.6.29`; `mppx` requires `viem` (blacklisted in `Constraints.md` §2.2). Options: (a) install with an exception (X1): accept the SDK peer mismatch under our 17.4 override + allow `viem` only where `mppx` needs it, and prove it works in the spike (R2.06); (b) drop MPP to P1 and ship x402 only; (c) wait for an `@stellar/mpp` release on SDK 17. · Req: PAY1, M2 · Blocks: R2.06, R3.06, R4.04 · Done when: the user picks an option and it is recorded in `Decision.md`
+
+---
+
+## 6. Phase 2: Testnet spike and gate G1 (Dec 21–22)
+
+Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` with transaction hashes.
+
+- [ ] **R2.01** `P0` Fund testnet accounts with friendbot; record the kit's current testnet IDs (WebAuthn verifier, Ed25519 verifier, spending-limit policy, account WASM `c514d35e…`) and check they exist on-chain · Needs: R1.09 · Done when: IDs and checks in spike notes
+- [ ] **R2.02** `P0` Create a passkey smart account from a minimal page through the relayer · Needs: R2.01 · Done when: contract ID + deploy tx hash recorded
+- [ ] **R2.03** `P0` Add a `dev:<id>` rule (`CallContract(USDC SAC)`, Ed25519 signer, spending-limit policy) · Needs: R2.02 · Done when: tx hash; **V2 answered**: period unit, usage readable, counts third-party-submitted transfers
+- [ ] **R2.04** `P0` Sign with a non-extractable WebCrypto Ed25519 key through the kit (callback) · Needs: R2.03 · Done when: **V3 answered** (works, or fallback chosen per `ARCHITECTURE.md` §6.6)
+- [ ] **R2.05** `P0` Pay an x402 endpoint from the smart account via the OZ testnet facilitator, signed by the device key · Needs: R2.03 · Done when: settled tx hash; **V1 (x402) answered**, including fee simulation (B2)
+- [ ] **R2.06** `P0` Pay an MPP charge (pull, sponsored) from the smart account · Needs: R2.03 · Done when: settled tx hash; **V1 (MPP) answered**
+- [ ] **R2.07** `P0` Over-cap payment fails on-chain · Needs: R2.05 or R2.06 · Done when: failing tx hash and decoded error recorded
+- [ ] **R2.08** `P0` Record real 402 responses (x402 v2, v1 if available, MPP) and the exact header names · Needs: R2.05, R2.06 · Done when: **V4 answered**; raw responses saved for fixtures (R3.04)
+- [ ] **R2.09** `P0` Throwaway MV3 extension: single-use DNR header rule + reload pays a 402 page · Done when: **V5 answered** (works, or viewer fallback chosen)
+- [ ] **R2.10** `P0` Find the next testnet reset date and a testnet USDC source for the faucet account · Done when: both in spike notes (PRD open questions 4–5)
+- [ ] **R2.11** `P0` **Gate G1:** write the verdict in spike notes, update `[VERIFY]` items and `Pending spike` entries in `ARCHITECTURE.md`, `ARCHITECTURE_ESSENTIALS.md` and `Decision.md`; **get the user's confirmation** of the path (main or fallback) · Needs: R2.01–R2.10 · Done when: user confirmed; G1 row in §3 updated
+
+---
+
+## 7. Phase 3: `packages/core` (Dec 23)
+
+- [~] **R3.01** `P0` `types.ts`, `errors.ts` (`PennyError`, codes, `toUserMessage` → 5 messages) · Req: §10 of ARCHITECTURE · Needs: R1.05 · Done when: types compile; message mapping tested · Progress: `types.ts` (all §7.1 models + `DecisionContext` + `DEFAULTS`) and `errors.ts` (`PennyError`, `toUserMessage`, scaffold-only `notImplemented`) written in R1.10; not compiled with tsc yet, no tests
+- [~] **R3.02** `P0` `money/amount.ts`: `parseAmount`, `serializeAmount`, `formatUsdc` · Req: D8 · Done when: tests for zero, negative, > 7 decimals, huge, non-numeric · Progress: implemented in R1.10 (`parseAmount`, `serializeAmount`, `parseUsdc`, `formatUsdc`); ad-hoc sanity run passed; Vitest file `amount.test.ts` still empty
+- [ ] **R3.03** `P0` `config/schema.ts` (zod) and `config/networks.ts` (testnet constants) · Needs: R2.01 · Done when: schema keys match `.env.example`; invalid env fails with a clear message
+- [ ] **R3.04** `P0` Fixtures from R2.08 in `packages/core/test/fixtures/` (plus bad-input cases) · Needs: R2.08 · Done when: at least x402 v2, MPP, wrong network, bad amount, multiple options
+- [ ] **R3.05** `P0` x402 adapter (wrapping `@x402/stellar`) · Req: PAY1 · Needs: R3.04 · Done when: detect/parse/buildRetry/parseReceipt tests pass on fixtures
+- [ ] **R3.06** `P0` MPP adapter (wrapping `@stellar/mpp` + `mppx`) · Req: PAY1 · Needs: R3.04 · Done when: same as R3.05 for MPP
+- [ ] **R3.07** `P0` `validate.ts`: amount, payee, self-payment, asset by SAC ID, final URL origin, `displayDomain` with punycode, no-compatible-option message · Req: PAY2 · Done when: tests for E5, E6, E7, E9, E13
+- [ ] **R3.08** `P0` `decide.ts` (pure) with all 12 rules in order · Req: PAY3, PAY5, PAY11, L6, L7 · Needs: R3.01, R3.02 · Done when: one test per row plus `==`/`+1` boundaries
+- [ ] **R3.09** `P0` `decide/context.ts`: balance and cap reads (15 s cache), reservations, site spent today, trust/mute state · Needs: R3.08, R3.15 · Done when: tested with a fake chain reader
+- [ ] **R3.10** `P0` `payment-queue.ts`: one in flight per device, reservations · Req: PAY7 · Done when: concurrency test (3 simultaneous requests) passes
+- [ ] **R3.11** `P0` `signer.ts` + `expiry.ts`: device-key signing via the kit, sign-once guard, expiry `min(timeout, 120 s)` from ledger close times · Req: PAY6, D10 · Needs: R2.04 · Done when: signing a request twice throws; expiry unit-tested
+- [ ] **R3.12** `P0` `receipts.ts`: state machine (`FLOW.md` §4.2), persist before signing, reconcile on startup · Req: H2 · Done when: every transition tested, including `unknown` → settled/failed
+- [ ] **R3.13** `P0` `pipeline/fetch.ts` + `retry.ts`: full pipeline, GET-only option, price-changed re-ask, `paid_not_delivered`, retry reuses payload · Req: PAY6, PAY8, PAY9 · Needs: R3.05–R3.12 · Done when: mocked-fetch tests for each outcome in `FLOW.md` §3.3
+- [ ] **R3.14** `P0` `dexie-store.ts`: tables `receipts`, `devices`, `kv`, `keys`; `AmountStr` at the boundary; no query strings stored · Req: H1, H3 · Done when: round-trip tests (fake-indexeddb)
+- [ ] **R3.15** `P0` `wallet-service.ts` + `cap-usage.ts` (estimated fallback) · Req: L3 · Needs: R2.03 · Done when: works against testnet in a manual check; unit tests with a fake reader
+- [ ] **R3.16** `P0` `pairing.ts`: code, approve URL (fragment), on-chain verification · Req: L2 · Done when: tests; a callback with a mismatched key is rejected
+- [ ] **R3.17** `P0` `createPenny()` public API and `index.ts` exports only · Needs: all above · Done when: `apps/*` can import only from `@penny/core`
+
+---
+
+## 8. Phase 4: Setup and demo merchants (Dec 24)
+
+- [ ] **R4.01** `P0` `scripts/setup.ts` from an empty testnet: keys, friendbot, USDC trustlines, faucet funding, shared-contract checks, TTL extension, writes `.env` · Req: M6 · Needs: R2.10, R3.03 · Done when: works twice in a row with fresh keys
+- [ ] **R4.02** `P0` Merchants server skeleton (Hono, `env.ts` zod) on :8787 · Needs: R1.05 · Done when: boots with `.env`; refuses to boot with a bad one
+- [ ] **R4.03** `P0` `GET /article/:slug`: x402, 0.05 USDC · Req: M1 · Needs: R4.02 · Done when: Penny pays it on testnet (tx hash)
+- [ ] **R4.04** `P0` `GET /ai/answer`: MPP charge, 0.02 USDC, canned answers labeled · Req: M2 · Needs: R4.02 · Done when: Penny pays it on testnet (tx hash)
+- [ ] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet
+- [ ] **R4.06** `P0` `POST /faucet`: 2 USDC, 1 claim / 10 min / wallet, clear "empty" error · Req: M5, W4 · Done when: rate limit tested
+- [ ] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works
+- [ ] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason
+- [ ] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network
+- [ ] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs
+- [ ] **R4.11** `P1` `GET /drain`: repeating 0.09 USDC demo · Req: M4 · Done when: budget and rate limit visibly stop it
+
+---
+
+## 9. Phase 5: PWA (Dec 24–25)
+
+- [ ] **R5.01** `P0` App shell: routing, `TestnetBanner`, browser `platform.ts`, TanStack Query · Needs: R3.17 · Done when: all routes render
+- [ ] **R5.02** `P0` `packages/ui`: `ApprovalSheet`, `CapMeter`, `ReceiptRow`, `PairingCode`, `Money` · Done when: used by the PWA; no imports of core runtime code
+- [ ] **R5.03** `P0` `/onboard`: create and connect with a passkey; backup-passkey warning · Req: W1, W2, W5 · Done when: new wallet on testnet (tx hash); reconnect works in another browser profile
+- [ ] **R5.04** `P0` Web device key at onboarding with a 5 USDC/day cap · Req: L1 · Needs: R5.03 · Done when: rule visible on-chain
+- [ ] **R5.05** `P0` `/` home: balance, address + QR, cap meter ("estimated" label when needed), recent payments, "Get test funds" · Req: W3, W4, L3 · Done when: balance updates after a faucet claim
+- [ ] **R5.06** `P0` PWA approver + `/pay?url=` payment links · Req: PAY4, PAY10 · Needs: R5.02 · Done when: the article and AI endpoint can be paid from a link, on desktop and phone
+- [ ] **R5.07** `P0` `/approve`: pairing page (shows label, surface, cap, matching code) · Req: L2 · Needs: R3.16 · Done when: a test device pairs and verifies on-chain
+- [ ] **R5.08** `P0` `/devices`: list and revoke · Req: L4 · Done when: revoked key's next payment fails on-chain (tx hash)
+- [ ] **R5.09** `P0` `/history`: receipts with status and explorer links; "Clear history" · Req: H1, H2, H3 · Done when: shows `settled`, `failed` and `paid_not_delivered` correctly
+- [ ] **R5.10** `P0` `/settings`: auto-pay limit, default site budget · Req: L6, L7 · Done when: changes affect `decide()` immediately
+- [ ] **R5.11** `P0` Installable PWA and mobile layout · Done when: installs on a phone; approval sheet usable at 375 px wide
+- [ ] **R5.12** `P0` Accessibility pass on the approval sheet (keyboard, labels, focus) · Done when: full approve/cancel by keyboard only
+- [ ] **R5.13** `P0` Manual run of F1, F3 (via `/pay`), F5 in the PWA · Done when: tx hashes recorded for the README
+
+---
+
+## 10. Phase 6: Extension (Dec 26)
+
+- [ ] **R6.01** `P0` WXT scaffold; manifest with minimal permissions, `externally_connectable` (PWA origin), fixed `key`, `incognito: not_allowed` · Req: S5 · Done when: loads unpacked; permissions reviewed against `Constraints.md` §1.3
+- [ ] **R6.02** `P0` Background worker: core init, store, reconcile in-flight receipts on startup · Req: B8 · Needs: R3.12 · Done when: killing the worker mid-payment leaves no stuck `pending`
+- [ ] **R6.03** `P0` Pairing from the extension (code → PWA `/approve` → callback → on-chain verify) · Req: L2 · Needs: R5.07 · Done when: F2 works
+- [ ] **R6.04** `P0` 402 detection on `main_frame` **GET** + background re-fetch; clear message for non-GET 402s · Req: S2, PAY1 · Done when: GET 402s handled; a POST 402 shows the message
+- [ ] **R6.05** `P0` Approval window: one per origin, trust checkbox, mute after 3 rejections · Req: S3, PAY4 · Done when: spam test opens only one window
+- [ ] **R6.06** `P0` Single-use DNR header rule + reload; viewer fallback if R2.09 required it · Req: PAY8 · Done when: F3 and F4 work in the extension
+- [ ] **R6.07** `P0` Popup: balance, cap, recent payments, trust toggle, open Penny · Req: S2 · Done when: reflects a payment within 2 s
+- [ ] **R6.08** `P0` Manual run of F2–F6 in the extension · Done when: tx hashes recorded
+- [ ] **R6.09** `P1` Badge for paid items the extension can't pay · Req: S4 · Done when: a page with a paid image shows the badge
+
+---
+
+## 11. Phase 7: Proof and hardening (Dec 27)
+
+- [ ] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx
+- [ ] **R7.02** `P0` `scripts/integration.ts` + `pnpm test:integration`: create, add device, x402, MPP, over-cap fails, revoked fails; prints hashes · Done when: runs green twice on testnet
+- [ ] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any)
+- [ ] **R7.04** `P0` Performance check: auto-pay round trip < 5 s, approval sheet < 500 ms · Done when: measured numbers recorded
+- [ ] **R7.05** `P0` Security pass: every `Constraints.md` check, `ARCHITECTURE.md` §11 table, secrets scan, dependency list vs allowlist · Done when: findings fixed or logged as tasks
+
+---
+
+## 12. Phase 8: P1 extras (Dec 27, only after P0 in that area is done)
+
+Order: R8.01 if **G2** passes, otherwise R8.02 first.
+
+- [ ] **R8.01** `P1` Rust site-budget policy (`contracts/site-budget`): contract, unit tests, fuzzing, deployed by `setup`, installed on device rules, integration step showing an on-chain site-budget failure · Req: L8, D18 · Needs: G2 · Done when: failing tx hash recorded
+- [ ] **R8.02** `P1` CLI `stellar-pay`: `login [--print]`, `pay`, `balance`, `limits`, `history`; loopback pairing; 1 USDC/day · Req: S6 · Done when: F8 works (tx hash)
+- [ ] **R8.03** `P1` Backup passkey · Req: W6 · Done when: second passkey can revoke a device
+- [ ] **R8.04** `P1` Change a device's cap · Req: L5 · Done when: new cap enforced on-chain
+- [ ] **R8.05** `P1` Trusted-sites list in settings · Req: H4 · Done when: removing trust makes the next payment ask
+- [ ] **R8.06** `P1` Optional demo video (2–3 min) · Done when: linked in README
+
+*(R4.11 and R6.09 are also P1.)*
+
+---
+
+## 13. Phase 9: Submission readiness (Dec 28–29)
+
+- [ ] **R9.01** `P0` `README.md`: what it is and who it's for; screenshots/GIF; **How to run** (one-command demo); what's mocked; which limits are on-chain vs client-side; testnet-only and unaudited; "payments on Stellar are public"; contract IDs and tx hashes; links to `ROADMAP.md` and the roadmap rule · Done when: a reader can run it without asking anything
+- [ ] **R9.02** `P0` Docs sync: every `[VERIFY]` answered; `Decision.md` statuses current; `FLOW.md` matches the code; `project_structure.md` matches the tree; this roadmap's counts correct; no `notImplemented` / `NOT_IMPLEMENTED` left in the code · Done when: checklist in the update log
+- [ ] **R9.03** `P0` Fresh-clone test on a clean machine or new user account, following only the README · Done when: F1–F7 complete; time noted
+- [ ] **R9.04** `P0` **Gate G3** code freeze at Dec 28 18:00 UTC+1 · Done when: only fixes/docs merged after
+- [ ] **R9.05** `P0` **(User decides)** Repo public on GitHub with a license · Done when: public URL works logged out
+- [ ] **R9.06** `P0` Tag `v0.1.0-hackathon` · Done when: tag pushed
+- [ ] **R9.07** `P0` **(User)** Submit on DoraHacks: repo link, description, contract IDs, tx hashes, optional video · Done when: submission visible before Dec 29 21:00 UTC+1 · **Agents prepare the text; the user submits.**
+- [ ] **R9.08** `P0` **Gate G4** confirmed: submission page checked after submitting · Done when: G4 row in §3 marked ✅
+- [ ] **R9.09** `P1` Short post-submission note in README: known issues and next steps
+
+---
+
+## 14. Phase 10: After the hackathon (P2, not part of readiness)
+
+- [ ] **R10.01** `P2` SDK `payFetch()` and `window.stellarPay` provider (S7)
+- [ ] **R10.02** `P2` MPP sessions: pay-per-token streaming (PAY12)
+- [ ] **R10.03** `P2` Paying subresources and non-GET requests in the extension
+- [ ] **R10.04** `P2` Independent security audit before any mainnet use
+- [ ] **R10.05** `P2` Mainnet configuration and asset allowlist (USDC, EURC, USDT0, PYUSD)
+- [ ] **R10.06** `P2` Cash in/out through anchors (SEP-24)
+- [ ] **R10.07** `P2` End-to-end-encrypted sync of history and site rules
+- [ ] **R10.08** `P2` Chrome Web Store listing
+- [ ] **R10.09** `P2` Merchant directory and seller quickstart
+- [ ] **R10.10** `P2` Spending summary by site and day (H5); manual send (W7)
+
+---
+
+## 15. Update log (append-only, newest first)
+
+| Date | Who | Tasks | Summary |
+|---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R1.01–R1.04 (done); R1.05, R1.07, R1.08, R1.09 (in progress); R1.11 (new, blocked) | git init with Teescom identity; installed deps (single SDK 17.4.0); typecheck, lint and tests pass (62 todo); lint bans verified; core test stubs became it.todo plans; MPP SDK conflict found and logged; Decision T18 |
+| 2026-12-21 | Claude | R1.10 (done); R1.02–R1.08, R3.01, R3.02 (in progress) | Scaffolded the repo per project_structure.md: 118 files, all folders, root configs, stubs naming their tasks, real data models; README stub with the roadmap rule |
+| 2026-12-21 | Claude (planning) | R0.01–R0.07 | Created ROADMAP.md with all remaining work; added the roadmap rule to every instruction and design doc |

@@ -1,0 +1,10 @@
+# Secret scanning config. Editing this file needs the user's OK (Constraints.md §1.3).
+title = "penny"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "stellar-secret-key"
+description = "Stellar secret seed (S...)"
+regex = '''\bS[A-Z2-7]{55}\b'''

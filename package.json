@@ -1,0 +1,29 @@
+{
+  "name": "penny",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A wallet for paying HTTP 402 requests (x402 + MPP) on Stellar testnet. See README.md.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "tsx scripts/setup.ts",
+    "demo": "tsx scripts/demo.ts",
+    "test": "pnpm -r test",
+    "test:integration": "tsx scripts/integration.ts",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check:roadmap": "tsx scripts/check-roadmap.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
