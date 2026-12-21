@@ -267,9 +267,11 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ tsconfig.json                  # Node types; excludes spike/ (its own package)
 ├─ setup.ts                       # [P0] `pnpm run setup`: keys, friendbot, trustlines, faucet USDC (testnet DEX), contract checks, writes .env (600)
 ├─ lib/
+│  ├─ health-report.ts            # /health body → demo lines (zod-validated)
+│  ├─ health-report.test.ts
 │  ├─ env-file.ts                 # parse, render (in .env.example's layout) and merge env files for setup
 │  └─ env-file.test.ts
-├─ demo.ts                        # [P0] health check, then starts merchants + web, builds the extension
+├─ demo.ts                        # [P0] `pnpm demo [--env f] [--no-extension]`: starts merchants, prints /health, builds the extension, starts the PWA, prints URLs
 ├─ integration.ts                 # [P0] scripted testnet run; prints tx hashes (incl. on-chain failures)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)

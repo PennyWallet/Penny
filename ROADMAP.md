@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 49% (43 of 88 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 50% (44 of 88 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -58,13 +58,13 @@ The repo is **100% ready** when all of these are true:
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 10 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 16 / 17 | 0 / 1 | 🟡 Built and unit-tested; R3.18 (testnet run) waits on R4.12 |
-| 4. Setup + demo merchants | Dec 24 | 7 / 11 | 0 / 2 | 🟡 Setup, facilitator, article, files, faucet, health done; index in progress; R4.13 waits on the user |
+| 4. Setup + demo merchants | Dec 24 | 8 / 11 | 0 / 2 | 🟡 All but R4.07 (relay), R4.09 (QR, phone) and R4.13 (user OK) done |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **43 / 88** | **0 / 13** | |
+| **Total** | | **44 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -169,7 +169,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R4.07** `P0` `POST /relay`: proxy to OZ Relayer; API key never leaves the server · Done when: `grep` of the web build shows no key; deploy through it works
 - [x] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason · Evidence: `apps/merchants/src/routes/health.ts` + `health.test.ts` (10 tests: each of rpc, facilitator missing / low XLM, faucet empty / no trustline, merchant trustline fails alone with its reason while the rest stay ok; hung → `timeout`, throwing → `unreachable`; no secrets in the body); testnet run with the trustline check failing on purpose (spike notes, R4.08). The relayer check reports `skipped` until R4.07
 - [~] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network · Progress: index page with every route, price and a Pay with Penny link (built from the request origin, so LAN addresses work), and our own 402 page for browsers without Penny (Penny-merchants PR #8; checked in the in-app browser). Left: QR codes (`qrcode` is not on the merchants allowlist: needs the user's OK) and the phone check, which needs the PWA served where a phone can use passkeys (HTTPS, not a LAN `http://` address)
-- [ ] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs
+- [x] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs · Evidence: `scripts/demo.ts` + `scripts/lib/health-report.test.ts`; run against a fresh `setup --out` env on testnet: merchants up, health printed (rpc, facilitator, faucet, trustlines ok; relayer skipped), PWA up on :5173, URLs printed, Ctrl+C stopped both. The extension build step runs and reports its failure: the extension entrypoints are still Phase 6 stubs
 - [x] **R4.12** `P0` **In-process x402 facilitator** (`apps/merchants/src/facilitator.ts`, D23): official `x402Facilitator` + `@x402/stellar` scheme, `FACILITATOR_SECRET` fee key (setup funds it), `FACILITATOR_MAX_FEE_STROOPS` (default 5,000,000), and a filter that drops only `spending_limit_enforced` events from `SPENDING_LIMIT_POLICY` before the stock check · Req: M1, M3 · Needs: R4.02, R4.01 · Done when: unit test with a recorded simulation shows the policy event passes and any other extra event still fails; a test fails if the library's private method disappears; a smart-account payment settles on testnet (tx hash) · Evidence: `apps/merchants/src/facilitator.ts` + `facilitator.test.ts` (8 tests on the recorded simulation: our policy event passes; the stock check alone refuses it; the same event from another contract, a second transfer, a wrong amount or recipient still fail; building throws if the wrapped method disappears); testnet settle `c9f3df5d…e868` (spike notes, R4.12)
 - [ ] **R4.13** `P0` Correct `Constraints.md` §1.1: "Only `pnpm setup` writes it" → `pnpm run setup` (plain `pnpm setup` is pnpm's built-in) · Needs: the user's OK (protected file) · Done when: the line is fixed
 - [ ] **R4.11** `P1` `GET /drain`: repeating 0.09 USDC demo · Req: M4 · Done when: budget and rate limit visibly stop it
@@ -268,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R4.10 (done) | `pnpm demo`: merchants, health report, extension build (reports the stub's failure), PWA, URLs, clean Ctrl+C; run against a fresh setup env; `zod` added to `@penny/scripts` (allowlisted everywhere) |
 | 2026-12-21 | Claude (as Teescom) | R4.09 (in progress) | Demo index page (links, Pay with Penny links from the request origin) and our own 402 page in place of the library's developer notice; QR codes wait on the user (dependency); Penny-merchants PR #8 |
 | 2026-12-21 | Claude (as Teescom) | R4.08 (done) | `GET /health`: rpc, facilitator, faucet, merchant trustlines, relayer (skipped until R4.07); each fails alone with a named reason; testnet run; Penny-merchants PR #7 |
 | 2026-12-21 | Claude (as Teescom) | R4.06 (done) | `POST /faucet`: 2 USDC to a C-address, 1 claim / 10 min / wallet, clear empty error, PWA-only CORS; testnet claim `1344c6a1…639a` then 429; Penny-merchants PR #6 |
