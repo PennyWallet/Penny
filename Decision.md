@@ -429,6 +429,17 @@ Accepted · 2026-12-21
 
 Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
 
+## X4. Ignore seven more gitleaks false positives by fingerprint (2026-12-21)
+- **Rule:** Constraints.md §1.3 (secret-scanning config needs the user's OK); §3.3 (never weaken checks).
+- **Approval:** the user, 2026-12-21, chose "Allowlist by fingerprint" over a regex allowlist for Stellar addresses or merging with CI red.
+- **Found:** CI's secret scan had failed on `main` and every hub PR since commit `38aaeb4` (it stops at the first repo with a finding, so it never showed them all). gitleaks 8.30.1 (official release, checksum-verified) run locally exactly as CI runs it found 7 `generic-api-key` matches, each checked by hand and all public:
+  - the testnet WebAuthn verifier **contract ID** `CC7EKIHQ…OM3F`, five times: hub `.env.example:14`, Penny-core `rpc-chain.test.ts:14` and `schema.test.ts:17`, Penny-merchants `test/test-env.ts:15` and `src/env.test.ts:18`;
+  - a testnet **transaction hash** (hub `docs/spike-notes.md:133`);
+  - the extension's RSA **public** key in `wxt.config.ts:34`, which is public by design (T24).
+- **Change:** seven more lines in `.gitleaksignore`, one per finding (commit:file:rule:line). No rule, path or regex is ignored, and any other match still fails CI.
+- **Evidence:** with the file in place, gitleaks reports "no leaks found" for the hub and all four submodules.
+- **Revisit if:** the verifier ID keeps tripping the generic rule in new files; then ask the user about a narrow regex allowlist for `C…` contract IDs.
+
 ## X3. Ignore three gitleaks false positives by fingerprint (2026-12-21)
 - **Rule:** Constraints.md §1.3 (secret-scanning config needs the user's OK); §3.3 (never weaken checks).
 - **Change:** a new `.gitleaksignore` lists exactly three findings from commit `b651f5b`, all `generic-api-key`: the WebAuthn verifier **contract ID** `CC7EKIHQ…OM3F` (`docs/spike-notes.md:14`, `scripts/spike/lib/common.ts:34`) and a testnet **transaction hash** (`docs/spike-notes.md:60`). They are public on-chain values flagged because "auth"/"passkey" appear on the same line.

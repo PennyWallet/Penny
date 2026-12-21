@@ -4,3 +4,12 @@
 b651f5b3cd2a100934d13c2a6d6785db6755ca28:docs/spike-notes.md:generic-api-key:14
 b651f5b3cd2a100934d13c2a6d6785db6755ca28:scripts/spike/lib/common.ts:generic-api-key:34
 b651f5b3cd2a100934d13c2a6d6785db6755ca28:docs/spike-notes.md:generic-api-key:60
+# Seven more, approved by the user on 2026-12-21 (Decision.md X4): the same verifier contract ID in setup's
+# .env.example and in test configs, a testnet tx hash in the spike notes, and the extension's RSA PUBLIC key.
+84ab8c0de7b1ed0f82cc1e2f1b25a98c3f699162:docs/spike-notes.md:generic-api-key:133
+fa159abd0c8f289f1f7b68673eddd5ff17239756:.env.example:generic-api-key:14
+1f624c732a21b806eda6ffd8d0d19e7902e259aa:core/src/wallet/rpc-chain.test.ts:generic-api-key:14
+f5a274c3a503fe5ba91d76a1bfee017ecbc52e3d:core/src/config/schema.test.ts:generic-api-key:17
+d078674ac4cc769d8b5b9c63ce7f57ee7c24b6c0:wxt.config.ts:generic-api-key:34
+fa2ec1cf84ccbd926e33403b4ceb8be267839f09:test/test-env.ts:generic-api-key:15
+053db9fbdc4a87604f04936da1c3b8fac1604a8f:src/env.test.ts:generic-api-key:18
