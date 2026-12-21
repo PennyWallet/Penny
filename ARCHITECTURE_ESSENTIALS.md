@@ -83,7 +83,8 @@
 - **Pairing**: device shows a 6-char code → PWA `/approve` shows the same code → passkey adds the rule → callback (extension: `externally_connectable`; CLI: loopback; `--print`: paste) → device **verifies on-chain**.
 - **Extension**: background worker owns core and keys; page-load **GET** 402 → re-fetch, parse, decide, sign once → **single-use DNR header rule → reload**. One approval window per origin; mute after 3 rejections; badge for unpayable items; off in incognito; reconcile in-flight receipts on startup.
 - **CLI (P1)**: `login [--print]`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`.
-- **Merchants** (:8787): `/article` x402 0.05 · `/ai/answer` MPP 0.02 (P1, D22) · `/files` x402 0.25 · `/drain` (P1) · `POST /faucet` 2 USDC · `POST /relay` · `GET /health`.
+- **Merchants** (:8787) also runs **our own x402 facilitator** in-process (D23: official scheme, fee ceiling 5M stroops, allows only our policy's `spending_limit_enforced` event).
+- **Merchants routes**: `/article` x402 0.05 · `/ai/answer` MPP 0.02 (P1, D22) · `/files` x402 0.25 · `/drain` (P1) · `POST /faucet` 2 USDC · `POST /relay` · `GET /health`.
 
 ## Known traps
 - `bigint` breaks `JSON.stringify` and `chrome.runtime` messages: always `AmountStr` at boundaries.

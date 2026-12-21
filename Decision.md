@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D22 |
+| Architecture and security patterns | D1–D23 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -231,6 +231,15 @@ Accepted · 2026-12-21 · *Decided by the user at gate G1 ("MPP to P1, x402 only
 - **Rejected:** a delegated-G or pocket-float fallback for MPP (weakens the on-chain-limit story, more setup); waiting for upstream (no release date).
 - **Consequences:** `@stellar/mpp` and `mppx` stay installed under X2 for now, but no P0 code imports them. The README must say MPP is not supported in the MVP.
 - **Revisit when:** `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (#90); then do R8.07.
+
+## D23. Run our own x402 facilitator inside `apps/merchants`
+Accepted · 2026-12-21 · *Decided by the user ("Our own in merchants", R2.13)*
+- **Context:** the spike (spike notes V1) showed the stock `@x402/stellar` 2.34 facilitator rejects smart-account payments for two reasons: a 50,000-stroop fee ceiling (a policy-guarded payment simulates at 3.79M stroops the first time, 349k later) and a check that refuses any contract event besides `transfer` (the spending-limit policy emits `spending_limit_enforced`). The hosted OZ facilitator was not testable (needs a key) and an upstream change has no date.
+- **Choice:** the merchants server runs the **official** `x402Facilitator` + `@x402/stellar` `ExactStellarScheme` in-process, with its own friendbot-funded fee key (`FACILITATOR_SECRET`), `maxTransactionFeeStroops` from config (default 5,000,000), and one narrow tolerance: before the stock event check, drop only `spending_limit_enforced` events emitted by the configured `SPENDING_LIMIT_POLICY` contract. Every other check (one transfer, amount, asset, payer, recipient, facilitator not involved) stays as shipped.
+- **Why:** keeps the main path (smart account + on-chain cap) working end to end today, with no dependency on a shared service that was down during the spike. Encoding and verification remain the library's; we only configure it.
+- **Risks and guard rails:** the event filter reaches into a method the typings mark private, so it lives in one file (`apps/merchants/src/facilitator.ts`) with a unit test that fails if the library renames it, and is pinned to `@x402/stellar` 2.34.x. The fee key holds only testnet XLM. The ceiling is per payment, so a bad merchant could burn at most 0.5 XLM per settle of our own key.
+- **Rejected:** a hosted facilitator (fails on both checks today); patching `node_modules` (lost on install).
+- **Revisit when:** `@x402/stellar` accepts policy events and a configurable fee ceiling upstream, or a hosted facilitator does; then file the change and drop the filter.
 
 ---
 
