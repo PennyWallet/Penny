@@ -107,3 +107,9 @@ Not part of the day 1 spike (P1).
 - 0.01 USDC from the smart account `CD6V3XRO…6DOP`, signed only by the device key under rule `dev:web`. Smart account 9.83 → 9.82 USDC; the policy counted it (`cached_total_spent` 0.16 → 0.17 USDC).
 - The settle-time simulation emitted 10 events (one `spending_limit_enforced` from our policy). Recorded in `apps/merchants/test/fixtures/x402-settle-simulation.json`; the unit tests show the stock check refuses it (`event_not_transfer`), the tolerance lets it pass, and the same event from another contract still fails.
 - Run: `pnpm --filter @penny/spike exec tsx 05-facilitator.ts`.
+
+### Paid article route on testnet, 2026-12-21 (appended; R4.03)
+- `GET /article/hello-paid-web` on the real merchants app (`createApp`: route, in-process facilitator) answered 402 asking for `500000` base units of `CBIELTK6…DAMA` (our USDC SAC), `payTo` the article merchant, `maxTimeoutSeconds` 300 (core caps signatures at 120 s anyway).
+- Paid from the smart account `CD6V3XRO…6DOP`, signed only by the device key (`dev:web`): **`2f7afe5442492f142e5501382825fb4defc0a59046358f000e8a2de52efd176b`**. 200 `text/html`, title "Hello, paid web". Smart account 9.82 → 9.77 USDC; policy total 0.17 → 0.22 USDC.
+- The payer side was the kit + the official x402 client (as in the spike), not yet `pennyFetch`: that is R3.18.
+- Run: `pnpm --filter @penny/spike exec tsx 06-article.ts`.
