@@ -300,6 +300,8 @@ store DeviceKey + WalletRecord
 
 The matching code stops a malicious link from registering an attacker's key: the user only approves if the code on the device matches the code in the PWA.
 
+`verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
+
 ### 6.8 Platform abstraction
 
 ```ts
