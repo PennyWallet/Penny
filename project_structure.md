@@ -201,10 +201,23 @@ apps/web/
 apps/extension/
 ├─ package.json                   # name: @penny/extension
 ├─ wxt.config.ts                  # manifest approved by the user (T24): permissions, host access, externally_connectable (PWA), incognito: not_allowed, key
+├─ public/penny-mark.svg          # the Penny mark (popup header)
 ├─ src/
 │  ├─ mount.tsx                   # mounts a page with the shared design system (StrictMode)
 │  ├─ style.css                   # tailwindcss + @penny/ui/styles.css (tokens live in packages/ui)
-│  └─ css.d.ts                    # lets TypeScript accept stylesheet imports (bundled by WXT's Vite)
+│  ├─ css.d.ts                    # lets TypeScript accept stylesheet imports (bundled by WXT's Vite)
+│  ├─ public-env.ts               # build-time allowlist of public config keys (same as the PWA, T21); tested against the schema
+│  ├─ config.ts                   # parses the injected public config with core's schema
+│  ├─ platform.ts                 # Platform: Dexie store + WebCrypto keys in the extension's IndexedDB, tabs for openUrl
+│  ├─ messages.ts                 # zod schemas for every page ↔ worker ↔ PWA message; pairing state
+│  ├─ reader.ts                   # read-only core for pages (balance, cap usage, receipts)
+│  ├─ use-load.ts                 # page data hook that reloads on "penny/changed" and storage changes
+│  ├─ lib/time.ts, lib/explorer.ts # small copies of the PWA helpers (apps can't import each other)
+│  └─ worker/
+│     ├─ pairing.ts               # R6.03: key, /approve link, PWA callback (origin-checked, verified on-chain)
+│     ├─ approvals.ts             # R6.05: Approver via approve.html window + port; one per site
+│     ├─ tab-transport.ts         # R6.06: paid retry = single-use DNR header rule + tab reload (T25)
+│     └─ paywall.ts               # R6.04: main-frame GET 402 → penny.fetch; POST gets a notice; per-tab cooldown
 └─ entrypoints/
    ├─ background.ts               # owns core, device key and store; 402 detection (GET main_frame); DNR rule + reload; reconcile on startup
    ├─ popup/
@@ -215,6 +228,10 @@ apps/extension/
    │  ├─ index.html
    │  ├─ main.tsx
    │  └─ App.tsx                  # approval window (<ApprovalSheet>); one per origin
+   ├─ pair/
+   │  ├─ index.html
+   │  ├─ main.tsx
+   │  └─ App.tsx                  # pairing window: this extension's 6-character code while the PWA asks for the passkey
    └─ viewer/
       ├─ index.html
       ├─ main.tsx
