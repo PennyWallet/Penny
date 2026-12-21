@@ -184,16 +184,25 @@ async function main(): Promise<void> {
     return penny.wallet.balance(contractId);
   };
 
-  // 4. A normal payment.
+  // 4. A normal payment, timed (R7.04): until the approval sheet would show, and the whole round trip.
+  const started = performance.now();
+  let askedAfter = Number.NaN;
+  const timedApprover: Approver = {
+    ask: (...args) => {
+      askedAfter = performance.now() - started;
+      return approveAll.ask(...args);
+    },
+  };
   const res = await penny.fetch(new URL(ARTICLE, config.merchantsOrigin).toString(), undefined, {
-    approver: approveAll,
+    approver: timedApprover,
     surface: 'web',
   });
+  const roundTrip = performance.now() - started;
   const [paid] = await penny.receipts.list({ limit: 1 });
   record(
     'pay x402 article',
     res.status === 200 && paid?.status === 'settled',
-    `0.05 USDC · tx ${paid?.txHash ?? '?'}`,
+    `0.05 USDC · tx ${paid?.txHash ?? '?'} · approval asked after ${Math.round(askedAfter)} ms, paid page back after ${(roundTrip / 1000).toFixed(1)} s`,
   );
 
   // 5. Over the cap, with the client's cap check fooled: the chain must refuse.

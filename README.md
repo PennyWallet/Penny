@@ -1,19 +1,25 @@
 # Penny: one wallet for the paid web
 
-> **Status: scaffold.** Nothing runs yet. Progress is tracked in [`ROADMAP.md`](ROADMAP.md).
-> **Testnet only. The smart-account kits are unaudited.**
+> **Testnet only.** Penny never talks to Stellar mainnet, and nothing in it holds real money.
+> **Unaudited.** The smart-account contracts and kits Penny builds on are new and haven't been audited.
+> Built for Stellar Hacks: Full Orbit. Progress, with evidence for every finished task: [`ROADMAP.md`](ROADMAP.md).
 
-Penny pays **HTTP 402** requests (**x402** and **MPP**) on **Stellar** in **USDC**, from a web app and a browser extension, with a passkey instead of a seed phrase and daily spending limits enforced on-chain.
+A website asks for a few cents with an HTTP **402 Payment Required** response ([x402](https://www.x402.org)). Penny pays it in **USDC on Stellar** from a web app or a browser extension, and the page opens.
+
+- **No seed phrase.** Your wallet is a Stellar smart account, and you control it with a passkey (Face ID, Touch ID, Windows Hello or a security key).
+- **Each device has its own key and daily limit.** The web app and the extension each get a key that can only send USDC, up to 5 USDC a day. The **limit is enforced by the smart account on-chain**, so even a stolen device key can't spend more.
+- **Small payments don't interrupt you.** On a site you trust, payments up to 0.10 USDC go through on their own. Anything else asks you first, in a sheet that shows the site, the amount, who gets paid and what's left today.
+- **You can cut a device off.** Revoke it from the web app with your passkey, and the chain refuses its next payment.
+- **No fees to think about.** Penny's demo server pays the network fees, so you only ever see the price.
 
 ## Who it's for
-<!-- R9.01: readers, occasional AI users, agent operators. See PRD.md §4. -->
-
-## Demo
-<!-- R9.01: screenshots / GIF in docs/screenshots, optional video (R8.06). -->
+- **Readers** who want one article, not a sixth subscription.
+- **People who use AI tools now and then**, and would rather pay per use in dollars than hold a card or a seed phrase.
+- **Merchants and developers** who want buyers that can actually pay a 402. `apps/merchants` is small Hono code you can copy.
 
 ## How to run
-<!-- R9.01: must work on an empty testnet. Target: -->
-The code is split across five repos (below), joined here as git submodules, so **clone recursively**:
+You need **Node 22.13+**, **pnpm 11** (`corepack enable` gives you the pinned version), **git**, and **Chrome** (or another Chromium browser) with a passkey available. Everything runs on your machine against Stellar testnet. No accounts or API keys are needed.
+
 ```bash
 git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
 cd Penny
@@ -22,29 +28,110 @@ pnpm run setup
 pnpm demo
 ```
 
-Already cloned without submodules? Run `git submodule update --init --recursive`.
+- **`pnpm run setup`** builds everything from an empty testnet:
+  - creates the demo's own keys (facilitator, faucet, merchants);
+  - funds them with friendbot;
+  - adds USDC trustlines and buys testnet USDC for the faucet on the testnet DEX;
+  - checks the shared contracts exist;
+  - writes `.env`.
+
+  It prints only public addresses and transaction hashes, takes a minute or two, and is safe to run again.
+- **`pnpm demo`** checks every outside service (RPC, friendbot, the facilitator) and says which one is down. It then starts the demo shops at <http://localhost:8787>, the Penny web app at <http://localhost:5173>, and builds the extension.
+
+Already cloned without `--recurse-submodules`? Run `git submodule update --init --recursive`.
+
+### Try it in the web app
+1. Open <http://localhost:5173>, choose **Create wallet**, and confirm with your passkey. The fees are paid for you.
+2. Choose **Get test funds**. The demo faucet sends 2 testnet USDC.
+3. Open <http://localhost:8787> and pick an article or file. Its **Pay with Penny** link opens the web app's payment sheet; approve, and the content opens.
+4. In **Devices**, you can see the web app's own limit and revoke a device.
+
+### Try it in the extension
+1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/.output/chrome-mv3`. Its ID is fixed (`efghkpaamaajflddokelkoifbnekblel`), so the web app knows it.
+2. Click the Penny icon, then **Connect to your Penny wallet**. Check that the 6-character code in the small window matches the one the web app shows, then approve with your passkey. The extension checks on-chain that its key was really added.
+3. Open an article on <http://localhost:8787>. The page answers 402, Penny asks, you approve, and the tab reloads with the article.
+4. To let Penny pay on other sites, open the popup there and choose **Let Penny pay on this site**. The extension only sees the demo shops until you do.
+
+### Checks
+| Command | What it does |
+|---|---|
+| `pnpm test` | Unit tests for every package (no network) |
+| `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
+| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.10 USDC/day limit, pays the article, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, and shows that the chain refuses that key too |
+
+## What's real and what isn't
+| | Status |
+|---|---|
+| Passkey wallet (smart account), device keys, revoke | **Real**, on Stellar testnet |
+| Daily limit per device (5 USDC; 1 USDC planned for a CLI) | **On-chain**: OpenZeppelin spending-limit policy on the smart account |
+| Auto-pay limit (0.10), trusted sites (30 days), ask again within 10 s, mute after 3 rejections, 1 USDC per site per day | **In Penny's client** (same checks in every surface), not on-chain |
+| x402 payments | **Real**: the official `@x402/stellar` scheme, settled by the demo's own facilitator running in the merchants server |
+| Fees | Paid by the demo server (`/relay` sponsors wallet transactions; the facilitator pays settlement). You never need XLM |
+| USDC | **Testnet USDC** from Circle's testnet issuer, bought on the testnet DEX by `setup` and handed out by the demo faucet. It has no value |
+| Merchants | **Demo shops** run locally (articles and a file). No real publisher |
+| MPP (Machine Payments Protocol) and the AI-answer shop | **Not built.** Moved to P1 after the day 1 spike (the MPP library didn't work with our SDK version or smart-account payers; [Decision D22](Decision.md)) |
+| CLI, on-chain per-site budget, mobile app | **Not built** (planned, see `ROADMAP.md`) |
+| Opening your wallet from a second browser | **Not yet**: the wallet lives in the browser that created it ([R5.14](ROADMAP.md)) |
+
+The extension only pays **page loads (GET)**, and only for the top-level page. A paid form submission or in-page request gets a notice instead, because replaying those can submit something twice.
+
+The Stellar SDK and the smart-account kit ship with mainnet defaults (Horizon and an indexer). Penny turns those off and never calls them. The repo's CI checks for mainnet strings and endpoints.
+
+## On-chain evidence (Stellar testnet)
+Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
+
+| What | Transaction |
+|---|---|
+| A device key pays an article through our facilitator | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
+| Penny's own pipeline pays the article | `899d8dd6b227745443eda02219d9a25b85f080f179ae7290c366517956dcb80e` |
+| A payment over the daily limit, forced past simulation, **fails on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
+| The same key, under the limit, succeeds (control) | `9f06e6481fcf9be858936961825554a7dac9480b1289f43277a418d4d55019ea` |
+| Wallet deployed with fees paid by `/relay` | `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a` |
+| Integration run: wallet, then 0.10/day rule, faucet, article, revoke | `3020b00dd594ebc9a1859346c281f6979f69a71de01f735d4d6d46738b6fa378`, `15f6bc44f3e5b052197b80fef21168094bad2189ca1233aed1d1d89a8a7ce36e`, `f95dee0b74f1584de0fba8f0935f69da5138ad314ab58f6a8365dec5c0c5e544`, `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, `0b7408402df2f41f29c68779d671ca49dee6826b50285802d5a24d6ee47a7dd9` |
+| A device revoked, then its payment refused as "disconnected" | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |
+| The extension pays an article in Chrome, after pairing with a passkey | `8c4fc7fd01b551b80f3deb518c53914748654594db5b007f9868eb0e8bebc540` |
+
+More, with what each one showed: [`docs/spike-notes.md`](docs/spike-notes.md).
+
+**Shared testnet contracts** Penny uses (not deployed by us; `setup` checks they exist):
+
+| | Contract |
+|---|---|
+| USDC (Stellar Asset Contract) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
+| Smart account WASM (OpenZeppelin stellar-accounts v0.8.0) | hash `c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1` |
+| Passkey (WebAuthn) verifier | `CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F` |
+| Ed25519 verifier (device keys) | `CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4` |
+| Spending-limit policy | `CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5` |
+
+## How it works
+```
+page ──402──▶ Penny core: parse → check asset by contract ID → decide (auto / ask / deny)
+                           → approve? → sign ONE auth entry for USDC.transfer(wallet → merchant)
+                           → retry with the payment header ──▶ facilitator settles on Stellar
+```
+- Every surface uses the same `@penny/core`: protocol parsing, the payment decision, signing and receipts. The apps only draw screens.
+- Each payment is signed **once**, after approval, and the signed payload is saved before it's sent. A retry resends it rather than signing again, so a flaky network can't charge you twice.
+- Device keys are non-extractable WebCrypto keys in the browser's own storage. The passkey is used only in the web app, to create the wallet and to add or revoke devices.
+
+Details: [`ARCHITECTURE.md`](ARCHITECTURE.md) (design), [`FLOW.md`](FLOW.md) (how keys, approvals and payments move), [`Decision.md`](Decision.md) (why each choice), [`docs/security-pass.md`](docs/security-pass.md) (checks against our own rules).
+
+## Privacy
+Payments on Stellar are public. Anyone can see the amount, the payee and the time of every payment from a wallet. Penny itself keeps your history only in your browser: no analytics, no server-side database.
 
 ## Repositories
+The code is split across five repos, joined here as git submodules into one pnpm workspace.
+
 | Repo | Mounted at | Holds |
 |---|---|---|
-| [PennyWallet/Penny](https://github.com/PennyWallet/Penny) (hub) | `/` | Docs, `ROADMAP.md`, workspace config and lockfile, `scripts/`, `contracts/`, `apps/cli` (P1), CI |
-| [PennyWallet/Penny-core](https://github.com/PennyWallet/Penny-core) | `packages/` | `@penny/core` and `@penny/ui` |
-| [PennyWallet/Penny-web](https://github.com/PennyWallet/Penny-web) | `apps/web/` | The PWA |
-| [PennyWallet/Penny-extension](https://github.com/PennyWallet/Penny-extension) | `apps/extension/` | The MV3 extension |
-| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo merchants, faucet, fee sponsor (`/relay`), health |
+| [PennyWallet/Penny](https://github.com/PennyWallet/Penny) (hub) | `/` | Docs, `ROADMAP.md`, workspace config and lockfile, `scripts/` (setup, demo, integration), CI |
+| [PennyWallet/Penny-core](https://github.com/PennyWallet/Penny-core) | `packages/` | `@penny/core` (protocols, decisions, signing, wallet) and `@penny/ui` |
+| [PennyWallet/Penny-web](https://github.com/PennyWallet/Penny-web) | `apps/web/` | The web app (PWA) |
+| [PennyWallet/Penny-extension](https://github.com/PennyWallet/Penny-extension) | `apps/extension/` | The Chrome extension (MV3) |
+| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo shops, faucet, fee sponsor (`/relay`), x402 facilitator, health check |
 
-## What's real and what's mocked
-<!-- R9.01: AI answers (canned?), which limits are on-chain vs client-side, fallbacks chosen at gate G1. -->
-
-## On-chain evidence
-<!-- R9.01: contract IDs and tx hashes (x402, MPP, over-cap failure, revoked failure, site budget if L8). -->
-
-## Privacy note
-Payments on Stellar are public: anyone can see the amount, payee and time of every payment from a wallet.
-
-## Contributing (humans and AI agents)
+## Contributing (people and AI agents)
 - Read [`AGENTS.md`](AGENTS.md) first, then [`Constraints.md`](Constraints.md).
-- **Every contribution must update [`ROADMAP.md`](ROADMAP.md) in the same change** (task status, evidence, new tasks, progress counts, one update-log line). CI rejects changes that don't.
+- **Every contribution updates [`ROADMAP.md`](ROADMAP.md) in the same change** (task status, evidence, new tasks, progress counts, one update-log line). CI rejects changes that don't.
 
 ## Docs
 [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`ARCHITECTURE_ESSENTIALS.md`](ARCHITECTURE_ESSENTIALS.md) · [`ROADMAP.md`](ROADMAP.md) · [`project_structure.md`](project_structure.md) · [`Constraints.md`](Constraints.md) · [`Decision.md`](Decision.md) · [`FLOW.md`](FLOW.md)
