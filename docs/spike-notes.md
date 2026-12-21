@@ -152,3 +152,11 @@ Not part of the day 1 spike (P1).
 ### Web device rule at onboarding, 2026-12-21 (appended; R5.04)
 - `scripts/spike/11-onboard.ts` (extended) against the running demo: wallet `CBEF2WCLLTE36XC3VWFS37HYUEIPGQ46D747DZRUHHL55SICAZ2KVYES` deployed through `/relay` (`fc402cca851f65e5464d3dfc8c31747e0102bfebcccf446fdbe5eb2a01f94406`), reconnected, then core `addDevice` added rule `dev:web-31bff1` (ruleId 1) with a key from core's key store, signed by the passkey and submitted through `/relay`: `dd521ad054a5f7afa7791713f1e29b422a285ac775a6dd365c8248aa5b8309e1`.
 - `addDevice` re-read the rule on-chain with the pairing check (USDC only, one Ed25519 signer = this key, spending-limit policy) before saving the device. The policy reads back `spending_limit` 5 USDC, `period_ledgers` 17280.
+
+## 2026-12-21 · R5.06: paying a `/pay?url=` link in the browser
+- A device key was generated in the PWA's own IndexedDB through core's key store (`web-r506`, public key `GA4EERJC…YJE6`); `scripts/spike/12-add-device.ts` added its rule on the spike wallet `CD6V3XRO…6DOP` with the spike soft passkey: rule `dev:r506`, id 4, 1 USDC/day, tx `e2f709701e3f9cb8da13b715c42b77ec0a77b92303c0445b0a8cd25270db69ff`.
+- In the in-app browser, `/pay?url=` paid the demo article: tx `93c150c465560bd6fe87eec7441dbaa17344e7e7827fb186410054c83b895e72` (0.05 USDC), shown in a sandboxed iframe; then the demo file: tx `90069eb3124a763c717efbe1602a81419646f5a4ab40c4c4fcd2e9b0b60fb5b9` (0.25 USDC), offered as a download.
+- Two more 0.05 payments settled while debugging: `e00825e38c0087eaceb4a8bed4a50f169585af393ba4cbe1e716f2b7f1078564` (from the page) and `7b5580c900d877de5cac72d3fdac04e8cf34355cb5d8c62b50f5f5e3d6eec744` (the same pipeline run by hand in the page, timed: approve → ledger closes 1.4 s → sign → resend → 200 after ~7 s).
+- Found: React StrictMode runs effects twice in development, so `/pay` started two `penny.fetch` calls; the approved one could be the cancelled one, leaving the page stuck while the payment settled anyway. Fixed by keeping one attempt per visit in a ref. No double payment happened: only one of the two was ever approved.
+- After the payments, home read 0.40 of 1.00 USDC from the policy and the balance fell 11.47 → 11.07.
+- Three rejections in a row muted `localhost:8787` for an hour, as designed (E15).
