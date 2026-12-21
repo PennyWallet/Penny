@@ -143,3 +143,5 @@ The code is split across five repos, joined here as git submodules into one pnpm
 
 ## Docs
 [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`ARCHITECTURE_ESSENTIALS.md`](ARCHITECTURE_ESSENTIALS.md) · [`ROADMAP.md`](ROADMAP.md) · [`project_structure.md`](project_structure.md) · [`Constraints.md`](Constraints.md) · [`Decision.md`](Decision.md) · [`FLOW.md`](FLOW.md)
+
+<!-- CI probe: a change without a ROADMAP.md update must fail (R1.08). Never merge. -->
