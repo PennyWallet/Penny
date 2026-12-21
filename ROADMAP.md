@@ -271,6 +271,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R1.13 (repo hygiene) | Merged every open PR, in order with merge commits: Penny-core #10–#19, Penny-merchants #2–#11, Penny-web #1–#7, Penny-extension #1, hub #5–#33. `main` CI green; a fresh recursive clone resolves all submodules. Hub now points at each component's `main` (same content as before) |
 | 2026-12-21 | Claude (as Teescom) | R1.08 (CI fix) | CI's secret scan was red on `main` and every hub PR: 7 gitleaks false positives (verifier contract ID, a tx hash, the extension's public key). The user approved fingerprints (Decision X4); `.gitleaksignore` updated; gitleaks clean on all five repos |
 | 2026-12-21 | Claude (as Teescom) | R6.01 (in progress) | The user approved the extension permissions (trimmed list, demo merchants plus per-site opt-in; Decision T24). Manifest written and built with exactly that list and a fixed key; loading unpacked needs a person at `chrome://extensions` |
 | 2026-12-21 | Claude (as Teescom) | R5.07 (done), R5.02 (done) | `/approve` pairing: matching code, confirm step, passkey adds the rule for the device's key (`approvePairing`, cap ≤ surface default), answer only to an extension ID or loopback (T23); devices verify over RPC (`get_context_rule`). Integration step 7 green on testnet (`932e9dcd…ba95`) |
