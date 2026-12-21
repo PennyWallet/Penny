@@ -50,21 +50,21 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 24% (21 of 86 P0 tasks done, 6 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 28% (24 of 86 P0 tasks done, 6 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
 | 1. Repo bootstrap | Dec 21–22 | 9 / 14 (5 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut, 1 in progress) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
-| 3. `packages/core` | Dec 23 | 3 / 16 | 0 / 1 | 🟡 Started (data models, test plans) |
+| 3. `packages/core` | Dec 23 | 6 / 16 | 0 / 1 | 🟡 Started (data models, test plans) |
 | 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 2 | ⚪ Stubs only |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **21 / 86** | **0 / 13** | |
+| **Total** | | **24 / 86** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -140,10 +140,10 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R3.01** `P0` `types.ts`, `errors.ts` (`PennyError`, codes, `toUserMessage` → 5 messages) · Req: §10 of ARCHITECTURE · Needs: R1.05 · Done when: types compile; message mapping tested · Progress: `types.ts` (all §7.1 models + `DecisionContext` + `DEFAULTS`) and `errors.ts` (`PennyError`, `toUserMessage`, scaffold-only `notImplemented`) written in R1.10; not compiled with tsc yet, no tests · Evidence: Penny-core `58023ea` (PennyWallet/Penny-core#1): `errors.test.ts` maps all 22 codes to the 5 messages; `pnpm typecheck` passes
 - [x] **R3.02** `P0` `money/amount.ts`: `parseAmount`, `serializeAmount`, `formatUsdc` · Req: D8 · Done when: tests for zero, negative, > 7 decimals, huge, non-numeric · Progress: implemented in R1.10 (`parseAmount`, `serializeAmount`, `parseUsdc`, `formatUsdc`); ad-hoc sanity run passed; Vitest file `amount.test.ts` still empty · Evidence: Penny-core `58023ea` (PennyWallet/Penny-core#1): `amount.test.ts` covers zero, negatives, signs, > 7 decimals, ceiling ==/+1, 40-digit and 2^64 values, non-numeric, round-trips
 - [ ] **R3.03** `P0` `config/schema.ts` (zod) and `config/networks.ts` (testnet constants) · Needs: R2.01 · Done when: schema keys match `.env.example`; invalid env fails with a clear message
-- [ ] **R3.04** `P0` Fixtures from R2.08 in `packages/core/test/fixtures/` (plus bad-input cases) · Needs: R2.08 · Done when: at least x402 v2, MPP, wrong network, bad amount, multiple options
-- [ ] **R3.05** `P0` x402 adapter (wrapping `@x402/stellar`) · Req: PAY1 · Needs: R3.04 · Done when: detect/parse/buildRetry/parseReceipt tests pass on fixtures
+- [x] **R3.04** `P0` Fixtures from R2.08 in `packages/core/test/fixtures/` (plus bad-input cases) · Needs: R2.08 · Done when: at least x402 v2, MPP, wrong network, bad amount, multiple options · Evidence: Penny-core `002cb46` (PennyWallet/Penny-core#2): 4 recordings in `core/test/fixtures/` + README; wrong network, bad amount, several options and lookalike asset built in `x402.test.ts` from the recording with `encodePaymentRequiredHeader`
+- [x] **R3.05** `P0` x402 adapter (wrapping `@x402/stellar`) · Req: PAY1 · Needs: R3.04 · Done when: detect/parse/buildRetry/parseReceipt tests pass on fixtures · Evidence: Penny-core `002cb46` (PennyWallet/Penny-core#2): `x402.test.ts` (detect, parse, v1 fallback, option selection, NO_COMPATIBLE_OPTION, buildRetry, parseReceipt settled/failed/unknown, detectProtocol). Adds `SignedPayment.retryHeaders` (ARCHITECTURE.md §7.1)
 - [ ] **R3.06** `P1` MPP adapter (wrapping `@stellar/mpp` + `mppx`) · Req: PAY1 · Needs: R3.04, R8.07 · Done when: same as R3.05 for MPP · Moved P0→P1 at G1 (D22, user)
-- [ ] **R3.07** `P0` `validate.ts`: amount, payee, self-payment, asset by SAC ID, final URL origin, `displayDomain` with punycode, no-compatible-option message · Req: PAY2 · Done when: tests for E5, E6, E7, E9, E13
+- [x] **R3.07** `P0` `validate.ts`: amount, payee, self-payment, asset by SAC ID, final URL origin, `displayDomain` with punycode, no-compatible-option message · Req: PAY2 · Done when: tests for E5, E6, E7, E9, E13 · Evidence: Penny-core `002cb46` (PennyWallet/Penny-core#2): `validate.test.ts` covers E5 (incl. ceiling ==/+1), E6, payee format, network, D9, E9, E13 punycode, E18. E7 (no compatible option) lives in the adapter
 - [x] **R3.08** `P0` `decide.ts` (pure) with all 12 rules in order · Req: PAY3, PAY5, PAY11, L6, L7 · Needs: R3.01, R3.02 · Done when: one test per row plus `==`/`+1` boundaries · Evidence: Penny-core `58023ea` (PennyWallet/Penny-core#1): `decide.test.ts`, one test per rule, ==/+1 boundaries for balance, cap, site budget, auto-pay, rate limit, expiry, mute, trust; precedence and purity; order and conditions exactly as ARCHITECTURE.md §6.3
 - [ ] **R3.09** `P0` `decide/context.ts`: balance and cap reads (15 s cache), reservations, site spent today, trust/mute state · Needs: R3.08, R3.15 · Done when: tested with a fake chain reader
 - [ ] **R3.10** `P0` `payment-queue.ts`: one in flight per device, reservations · Req: PAY7 · Done when: concurrency test (3 simultaneous requests) passes
@@ -266,6 +266,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R3.04, R3.05, R3.07 (done) | x402 adapter on `@x402/core`, request validation, recorded testnet fixtures in core; `SignedPayment.retryHeaders` added (ARCHITECTURE §7.1); core: 77 tests; Penny-core PR #2 |
 | 2026-12-21 | Claude (as Teescom) | R3.01, R3.02, R3.08 (done) | `decide()` implemented per §6.3 with rule, boundary, precedence and purity tests; money and error-mapping tests (core: 53 tests); Penny-core PR #1 |
 | 2026-12-21 | Claude (as Teescom) | R2.13 (in progress); R4.12 (new); R4.03 (needs) | User chose our own x402 facilitator inside `apps/merchants` (D23); ARCHITECTURE, ESSENTIALS, FLOW, `.env.example` and project_structure updated; build is R4.12 |
 | 2026-12-21 | Claude (as Teescom) | R1.14 (new, done) | PR #1 CI failed at gitleaks on three false positives (public contract ID and tx hash); user approved ignoring exactly those fingerprints in `.gitleaksignore` (X3); local scan of all 5 repos clean |

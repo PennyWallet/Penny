@@ -74,6 +74,7 @@ packages/core/
 │  │  ├─ types.ts                 # ProtocolAdapter interface
 │  │  ├─ registry.ts              # detect() across adapters
 │  │  ├─ validate.ts              # amount/payTo/asset/self-payment checks → PaymentRequest or PennyError
+│  │  ├─ url.ts                   # final-URL parts: origin, resource URL without query (E18), punycode display domain (E13)
 │  │  ├─ x402.ts                  # wraps @x402/stellar; no hand-rolled encoding
 │  │  ├─ mpp.ts                   # wraps @stellar/mpp + mppx (charge, pull)
 │  │  └─ *.test.ts
@@ -107,7 +108,8 @@ packages/core/
 │  ├─ errors.ts                   # PennyError, PennyErrorCode, toUserMessage() (5 messages)
 │  └─ types.ts                    # PaymentRequest, Decision, Receipt, DeviceKey, SiteRule, …
 └─ test/
-   └─ fixtures/                   # recorded 402 responses: x402 v1, x402 v2, MPP; bad inputs
+   ├─ load-fixture.ts             # imports recorded fixtures as Responses (no Node APIs); never writes them
+   └─ fixtures/                   # recorded 402 responses from the spike: x402 v2 (402, paid, rejected), MPP; bad inputs are derived in tests
 ```
 
 ---
