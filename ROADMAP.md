@@ -271,6 +271,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R1.08 (CI) | One more gitleaks false positive (the public verifier contract ID in the extension's pairing test) ignored by fingerprint, approved by the user (X4 addendum) |
 | 2026-12-21 | Claude (as Teescom) | R6.02–R6.07 (in progress), R7.01 (progress) | Extension worker and popup: pairing via PWA /approve with on-chain check, page-load GET 402 paid through core with the paid retry sent by the tab (single-use header rule + reload, T25), approval window one per site, popup with balance, cap, payments, trust and "disconnected". 19 unit tests; the Chrome run is next |
 | 2026-12-21 | Claude (as Teescom) | R7.01 (in progress), R6.01 (done) | A revoked device now learns it was disconnected: auth refusal + its rule gone on-chain → marked revoked, DEVICE_REVOKED (over-cap refusals unaffected); `/pay` explains it. Integration 10/10 on testnet (revoke `031686d1…b447`). R6.01 done: the user loaded the extension and confirmed ID and permissions |
 | 2026-12-21 | Claude (as Teescom) | R1.13 (repo hygiene) | Merged every open PR, in order with merge commits: Penny-core #10–#19, Penny-merchants #2–#11, Penny-web #1–#7, Penny-extension #1, hub #5–#33. `main` CI green; a fresh recursive clone resolves all submodules. Hub now points at each component's `main` (same content as before) |

@@ -451,6 +451,7 @@ Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval
   - the extension's RSA **public** key in `wxt.config.ts:34`, which is public by design (T24).
 - **Change:** seven more lines in `.gitleaksignore`, one per finding (commit:file:rule:line). No rule, path or regex is ignored, and any other match still fails CI.
 - **Evidence:** with the file in place, gitleaks reports "no leaks found" for the hub and all four submodules.
+- **Addendum (2026-12-21, approved by the user):** an eighth line for the same verifier ID in Penny-extension `src/worker/pairing.test.ts:12` (commit `bf8cdb38`). New test configs should use made-up contract IDs, not the real verifier, so this stops recurring.
 - **Revisit if:** the verifier ID keeps tripping the generic rule in new files; then ask the user about a narrow regex allowlist for `C…` contract IDs.
 
 ## X3. Ignore three gitleaks false positives by fingerprint (2026-12-21)
