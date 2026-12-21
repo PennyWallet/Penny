@@ -91,7 +91,9 @@ packages/core/
 │  │  └─ fetch.test.ts
 │  ├─ signing/
 │  │  ├─ signer.ts                # device-key signing through smart-account-kit; sign once
-│  │  └─ expiry.ts                # seconds → ledger from recent close times
+│  │  ├─ signer.test.ts
+│  │  ├─ expiry.ts                # seconds → ledger from recent close times
+│  │  └─ expiry.test.ts
 │  ├─ wallet/
 │  │  ├─ wallet-service.ts        # wraps smart-account-kit (read methods everywhere; admin in PWA only)
 │  │  └─ cap-usage.ts             # reads spending-limit usage; local estimate fallback
@@ -103,7 +105,8 @@ packages/core/
 │  │  └─ receipts.test.ts
 │  ├─ storage/
 │  │  ├─ types.ts                 # Store, KeyStore interfaces
-│  │  └─ dexie-store.ts           # browser implementation (receipts, devices, kv, keys)
+│  │  ├─ dexie-store.ts           # browser implementation (receipts, devices, kv, keys)
+│  │  └─ dexie-store.test.ts      # round trips on fake-indexeddb
 │  ├─ platform.ts                 # Platform interface
 │  ├─ errors.ts                   # PennyError, PennyErrorCode, toUserMessage() (5 messages)
 │  └─ types.ts                    # PaymentRequest, Decision, Receipt, DeviceKey, SiteRule, …
