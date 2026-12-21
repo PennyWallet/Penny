@@ -299,6 +299,7 @@ stateDiagram-v2
 | PWA, extension, CLI | Any 402 site | `GET <url>` + x402 payment header or `Authorization: Payment` | Signed auth entry (wallet address, amount, payee) | Content + settlement / receipt header | A7 |
 | PWA, extension, CLI | Stellar RPC | JSON-RPC: `getLedgerEntries`, `simulateTransaction`, `getLatestLedger`, `getTransaction` | Contract address, rule IDs, tx hashes | Balance, rules, cap usage, ledger times | None |
 | PWA | merchants `/relay` | `POST {func, auth}` (`{xdr}` refused) | Signed admin operations (deploy, add/remove rule) | Tx hash | A1 inside the payload |
+| PWA | merchants paid routes (`/article/*`, `/files/*`), from `/pay?url=` | `GET`, then `GET` + `PAYMENT-SIGNATURE` (CORS: the PWA origin only; exposes `PAYMENT-REQUIRED`, `PAYMENT-RESPONSE`, `Content-Disposition`) | One signed auth entry | 402 + price; then the content + settlement receipt | x402 (facilitator verifies and settles) |
 | PWA | merchants `/faucet` | `POST {wallet}` (CORS: the PWA origin only) | Wallet address (C-address) | Tx hash; or 429 `rate_limited` + `Retry-After`, 503 `faucet_empty` + the faucet's public address, 400, 502 | Rate limit only (1 claim / 10 min / wallet, in memory) |
 | PWA → extension | Extension | `chrome.runtime.sendMessage(extId, …)` | `{contractId, ruleId}` | Ack | A4 |
 | PWA → CLI | Loopback | `POST http://127.0.0.1:<port>/callback` | `{contractId, ruleId}` | Ack | A5 |
