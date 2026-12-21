@@ -302,7 +302,7 @@ stateDiagram-v2
 | PWA | merchants `/faucet` | `POST {wallet}` (CORS: the PWA origin only) | Wallet address (C-address) | Tx hash; or 429 `rate_limited` + `Retry-After`, 503 `faucet_empty` + the faucet's public address, 400, 502 | Rate limit only (1 claim / 10 min / wallet, in memory) |
 | PWA → extension | Extension | `chrome.runtime.sendMessage(extId, …)` | `{contractId, ruleId}` | Ack | A4 |
 | PWA → CLI | Loopback | `POST http://127.0.0.1:<port>/callback` | `{contractId, ruleId}` | Ack | A5 |
-| `demo` script | merchants `/health` | `GET` | Nothing | Status of RPC, facilitator, relayer, faucet, trustlines | None |
+| `demo` script | merchants `/health` | `GET` | Nothing | `{ok, checks: {rpc, facilitator, faucet, trustlines, relayer}}`, each `ok`/`fail`/`skipped` with a named reason and public addresses only; 200 or 503 | None |
 
 ### 5.2 Calls our merchant server makes
 
