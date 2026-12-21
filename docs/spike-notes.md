@@ -160,3 +160,7 @@ Not part of the day 1 spike (P1).
 - Found: React StrictMode runs effects twice in development, so `/pay` started two `penny.fetch` calls; the approved one could be the cancelled one, leaving the page stuck while the payment settled anyway. Fixed by keeping one attempt per visit in a ref. No double payment happened: only one of the two was ever approved.
 - After the payments, home read 0.40 of 1.00 USDC from the policy and the balance fell 11.47 → 11.07.
 - Three rejections in a row muted `localhost:8787` for an hour, as designed (E15).
+
+## 2026-12-21 · R5.08: revoking a device
+- Core `createPasskeyWallet().revokeDevice('web-r506')`, signed by the spike wallet's soft passkey (`scripts/spike/13-revoke.ts`), removed rule `dev:r506` (id 4) from `CD6V3XRO…6DOP`: tx `f28a735881c90667cb80da0fe2ca07eca9aa5fd19c59130f074ff15fef657dea`. Core then read the rule back and confirmed it was gone.
+- The PWA, still holding that key, tried to pay the article: the x402 client's simulation failed with `HostError: Error(Auth, InvalidAction)`, so no transaction could be built or sent; balance stayed 11.07 USDC. A revoked key fails before submission, so there is no "failed transaction" hash to record; the refusal is the evidence.

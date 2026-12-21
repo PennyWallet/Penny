@@ -169,6 +169,7 @@ apps/web/
    │  ├─ faucet.ts                # POST /faucet with a zod-checked answer (W4)
    │  ├─ time.ts                  # "2 min ago" labels
    │  ├─ paid-content.ts          # what /pay shows: HTML in a sandboxed iframe, text, or a download (safe filename)
+   │  ├─ settings-form.ts         # Settings form checks: decimals → base units, 0 < budget ≤ cap, 0 ≤ auto-pay ≤ cap
    │  ├─ explorer.ts              # stellar.expert testnet links (links only)
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
    ├─ components/
@@ -299,6 +300,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
    ├─ 10-relay.ts                 # R4.07: kit with only relayerUrl deploys a passkey wallet and adds a rule through /relay (D24)
    ├─ 11-onboard.ts               # R5.03/R5.04: core createPasskeyWallet deploys through the demo's /relay, reconnects, adds the web device rule
    ├─ 12-add-device.ts            # R5.06: adds a 1 USDC/day rule for a key generated elsewhere (the PWA's IndexedDB), with the spike soft passkey
+   ├─ 13-revoke.ts                # R5.08: core revokeDevice removes a device rule on testnet with the spike passkey
    ├─ 08-health.ts                # R4.08: GET /health on the real app against testnet (one check made to fail on purpose)
    ├─ 07-faucet.ts                # R4.06: claims 2 USDC from the real faucet route on testnet, then shows the 429
    ├─ 06-article.ts               # R4.03, R4.05: pays a route (default /article/hello-paid-web) on the real merchants app on testnet
