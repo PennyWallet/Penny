@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 51% (45 of 88 P0 tasks done, 5 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 52% (46 of 88 P0 tasks done, 5 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -59,12 +59,12 @@ The repo is **100% ready** when all of these are true:
 | 2. Testnet spike + gate G1 | Dec 21–22 | 10 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
 | 4. Setup + demo merchants | Dec 24 | 8 / 11 | 0 / 2 | 🟡 All but R4.07 (blocked: relayer key), R4.09 (QR, phone) and R4.13 (user OK) done |
-| 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
+| 5. PWA | Dec 24–25 | 1 / 13 | 0 / 0 | 🟡 App shell, routing and public config done (R5.01); screens next |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **45 / 88** | **0 / 13** | |
+| **Total** | | **46 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -178,7 +178,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 ## 9. Phase 5: PWA (Dec 24–25)
 
-- [ ] **R5.01** `P0` App shell: routing, `TestnetBanner`, browser `platform.ts`, TanStack Query · Needs: R3.17 · Done when: all routes render
+- [x] **R5.01** `P0` App shell: routing, `TestnetBanner`, browser `platform.ts`, TanStack Query · Needs: R3.17 · Done when: all routes render · Evidence: Penny-web `web/shell` + Penny-core `ui/testnet-banner`; in-app browser: all 7 routes and the 404 render, nav works without reload; `public-env.test.ts` + a production build with fake secrets in the env contains none (T21). `penny.ts` moves to R5.03 (needs the passkey)
 - [ ] **R5.02** `P0` `packages/ui`: `ApprovalSheet`, `CapMeter`, `ReceiptRow`, `PairingCode`, `Money` · Done when: used by the PWA; no imports of core runtime code
 - [ ] **R5.03** `P0` `/onboard`: create and connect with a passkey; backup-passkey warning · Req: W1, W2, W5 · Done when: new wallet on testnet (tx hash); reconnect works in another browser profile
 - [ ] **R5.04** `P0` Web device key at onboarding with a 5 USDC/day cap · Req: L1 · Needs: R5.03 · Done when: rule visible on-chain
@@ -268,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R5.01 (done) | PWA shell: path router (no dependency), TestnetBanner, browser Platform, TanStack Query, public-config allowlist injected by Vite (T21); every route renders; a build with fake secrets in the env bundles none |
 | 2026-12-21 | Claude (as Teescom) | R3.18 (done), R4.07 (blocked) | Penny's own pipeline paid the real article route on testnet (`899d8dd6…b80e`; core key store, decide, sign once, settled receipt); Phase 3 complete. `/relay` blocked: no key, and the hosted Channels endpoint is undocumented (spike notes) |
 | 2026-12-21 | Claude (as Teescom) | R4.10 (done) | `pnpm demo`: merchants, health report, extension build (reports the stub's failure), PWA, URLs, clean Ctrl+C; run against a fresh setup env; `zod` added to `@penny/scripts` (allowlisted everywhere) |
 | 2026-12-21 | Claude (as Teescom) | R4.09 (in progress) | Demo index page (links, Pay with Penny links from the request origin) and our own 402 page in place of the library's developer notice; QR codes wait on the user (dependency); Penny-merchants PR #8 |
