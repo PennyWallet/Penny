@@ -57,7 +57,7 @@ The full blacklist is **`Constraints.md`**; the design rules are in `ARCHITECTUR
 7. README, transaction hashes, a fresh-clone test.
 
 ## Commands
-Use **pnpm** only (no npm or yarn). Node 22.12+.
+Use **pnpm** only (no npm or yarn). Node 22.13+ (pnpm 11 needs it).
 
 | Task | Command |
 |---|---|

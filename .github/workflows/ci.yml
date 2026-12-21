@@ -30,7 +30,8 @@ jobs:
           ! grep -rn "Public Global Stellar\|CCW67TSZ\|horizon.stellar.org" apps packages scripts
           ! grep -rn "navigator.credentials" apps/extension apps/cli packages/core
       - name: Single stellar-sdk copy
-        run: test "$(pnpm why @stellar/stellar-sdk --json | grep -o '"version": "[^"]*"' | sort -u | wc -l)" -le 1
+        run: |
+          test "$(ls node_modules/.pnpm | grep -c '^@stellar+stellar-sdk@')" -eq 1
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

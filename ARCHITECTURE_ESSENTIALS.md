@@ -24,7 +24,7 @@
 12. **Every contribution updates `ROADMAP.md`** in the same change (status, evidence, counts, log line).
 
 ## Stack (pinned)
-- Node **22.12+**, TypeScript **~6.0**, **pnpm 11 workspaces** (no Turborepo; SDK pinned via `overrides` in `pnpm-workspace.yaml`)
+- Node **22.13+**, TypeScript **~6.0**, **pnpm 11 workspaces** (no Turborepo; SDK pinned via `overrides` in `pnpm-workspace.yaml`)
 - `@stellar/stellar-sdk` **17.4.x** (one copy), `smart-account-kit` **0.11.x**, account WASM **stellar-accounts v0.8.0** (`c514d35e…`)
 - PWA: Vite + React 19 + Tailwind + vite-plugin-pwa · Extension: **WXT** (MV3) + React · CLI: commander
 - Merchants: **Hono 4** · Storage: **Dexie** (browser), JSON file (CLI) · Tests: **Vitest** + scripted testnet run

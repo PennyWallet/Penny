@@ -64,7 +64,7 @@
 | Layer | Choice | Notes |
 |---|---|---|
 | Language | **TypeScript ~6.0** (see Decision.md T18); Rust only for the P1 per-site budget policy | |
-| Runtime | **Node 22.12+** | Required by the Stellar JS SDK 17.4 and smart-account-kit |
+| Runtime | **Node 22.13+** | Required by the Stellar JS SDK 17.4 and smart-account-kit; pnpm 11.17 needs 22.13 |
 | Monorepo | **pnpm workspaces** (no Turborepo, CH9) | `pnpm -r` / `--filter` is enough |
 | Stellar SDK | `@stellar/stellar-sdk` **17.4.x** | Install a single copy, shared with smart-account-kit |
 | Smart accounts | `smart-account-kit` **0.11.x**; account WASM `stellar-accounts v0.8.0` (`c514d35e…`); v0.8.0 spending-limit policy | Testnet IDs are in the kit's `docs/deployments-stellar-accounts-0.8-*.md` |

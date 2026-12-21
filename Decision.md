@@ -224,7 +224,7 @@ Accepted · 2026-12-21
 - **Rejected:** *JavaScript* (no type safety on payment data); *Rust/WASM clients* (no maintained kit equivalents).
 - **Revisit if:** never.
 
-## T2. Node 22.12+
+## T2. Node 22.12+ (raised to 22.13+, see T18)
 Accepted · 2026-12-21
 - **Why:** the minimum for `@stellar/stellar-sdk` 17.4 and `smart-account-kit`.
 - **Revisit if:** the libraries raise their minimum.
@@ -330,6 +330,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
   - **`allowBuilds: esbuild: false`:** pnpm 11 blocks install scripts by default; esbuild works from its optional platform package, so its script isn't needed (Constraints.md §2.2: no unread install scripts).
   - **`minimumReleaseAgeExclude: vite@8.4.5`:** added by pnpm because that Vite release is newer than pnpm's minimum-age policy. Revisit when a newer Vite has aged in.
   - **`packages/core` uses `lib: [ES2023, WebWorker]` and `types: []`:** gives `fetch`/`Response`/`crypto.subtle` types without `window`, `document` or Node globals, enforcing "core runs everywhere."
+  - **Node 22.13+ and `packageManager: pnpm@11.17.0`:** pnpm 11.17 declares `engines.node >=22.13`, so `.nvmrc` moved from 22.12 to 22.13; `packageManager` tells CI (`pnpm/action-setup`) and Corepack which pnpm to use.
   - **Lint allows unused `_`-prefixed parameters:** needed for stubs and interface implementations; doesn't weaken any safety rule.
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
@@ -342,5 +343,5 @@ Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval
 
 ## X1. CI checks out submodules (2026-12-21)
 - **Rule:** `.github/workflows/**` changes need the user's explicit OK (Constraints.md §1.3).
-- **Change:** added `submodules: recursive` to the checkout step, and nothing else.
+- **Change:** added `submodules: recursive` to the checkout step, and fixed a YAML syntax error in the scaffold's "Single stellar-sdk copy" step (an unquoted `": "` made GitHub reject the whole file; the step now counts SDK folders in `node_modules/.pnpm`, same check). Nothing removed or loosened.
 - **Approval and reason:** follows directly from the user's request to split the code into separate repos (D20); without it CI sees empty `packages/` and `apps/*` folders and fails. It adds coverage and weakens no check. Reported to the user in the same turn; revert on request.
