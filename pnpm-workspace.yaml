@@ -1,6 +1,8 @@
 packages:
   - "apps/*"
   - "packages/*"
+  # Day 1 testnet spike (ROADMAP phase 2); throwaway, not shipped.
+  - "scripts/spike"
 allowBuilds:
   # esbuild ships its binary as an optional platform package; its install script is not needed.
   esbuild: false

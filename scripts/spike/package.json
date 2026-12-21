@@ -1,0 +1,22 @@
+{
+  "name": "@penny/spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Day 1 testnet spike (ROADMAP phase 2). Throwaway code; results go to docs/spike-notes.md.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo 'spike: no unit tests (testnet only)'"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "@stellar/mpp": "~0.7.1",
+    "@stellar/stellar-sdk": "~17.4.0",
+    "@x402/core": "~2.34.0",
+    "@x402/hono": "~2.34.0",
+    "@x402/stellar": "~2.34.0",
+    "hono": "^4.13.27",
+    "mppx": "~0.6.31",
+    "smart-account-kit": "~0.11.1"
+  }
+}

@@ -25,9 +25,9 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D21 |
-| Tech stack and libraries | T1–T18 |
-| Exceptions to `Constraints.md` | X1… (none yet) |
+| Architecture and security patterns | D1–D22 |
+| Tech stack and libraries | T1–T19 |
+| Exceptions to `Constraints.md` | X1–X3 |
 
 ---
 
@@ -223,6 +223,15 @@ Accepted · 2026-12-21 · *Decided by the user*
 - **Consequences:** `.gitmodules` and docs use the new URLs; GitHub redirects the old `Teescom/...` URLs, but clones should update their remotes (`git remote set-url`, `git submodule sync`).
 - **Revisit if:** never, unless the name needs to change before submission.
 
+## D22. Ship x402 only; MPP charge moves to P1 (gate G1)
+Accepted · 2026-12-21 · *Decided by the user at gate G1 ("MPP to P1, x402 only")*
+- **Context:** the day 1 spike (R2.06, `docs/spike-notes.md` V1) found that `@stellar/mpp` 0.7.1 crashes on SDK 17.4 on both the client and the server (`envelope.v1`, `txEnvelope.switch`), and that its server rejects contract-account (C-address) payers by design (stellar/stellar-mpp-sdk#90). x402 settles from the smart account with the device key.
+- **Choice:** the MVP pays **x402 only**. MPP charge (PAY1's MPP half, M2, R3.06, R4.04, R6.09) moves to **P1**. This is option (b) of R1.11 and option (1) of the G1 verdict.
+- **Why:** keeps the main path (smart account + on-chain cap) intact instead of adding a delegated or pocket-float fallback just for one protocol. x402 alone still proves every limit on-chain.
+- **Rejected:** a delegated-G or pocket-float fallback for MPP (weakens the on-chain-limit story, more setup); waiting for upstream (no release date).
+- **Consequences:** `@stellar/mpp` and `mppx` stay installed under X2 for now, but no P0 code imports them. The README must say MPP is not supported in the MVP.
+- **Revisit when:** `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (#90); then do R8.07.
+
 ---
 
 # Tech stack and libraries
@@ -344,11 +353,28 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## T19. The day 1 spike is its own private workspace package (2026-12-21)
+Accepted · 2026-12-21
+- **Context:** the spike (R2.01–R2.10) needs the kit, both x402 sides, the MPP server and client, and a Hono server on testnet, with types checked, but must never leak into shipped code.
+- **Choice and why:** `scripts/spike` is a private package `@penny/spike` in `pnpm-workspace.yaml`. Its dependencies are all on the allowlist (`@stellar/stellar-sdk` under the single-copy override, `smart-account-kit`, `@x402/*`, `hono`, `@hono/node-server`, `@stellar/mpp`/`mppx` under X2). This keeps the spike type-checked in CI and lets it use the exact versions the product will use. Throwaway testnet keys live in `scripts/spike/.state/` (git-ignored, mode 0600). Recorded 402s live in `scripts/spike/fixtures/` until R3.04 copies them into core.
+- **Spike-only code that must never reach product code:** the software passkey (`lib/soft-passkey.ts`), and the x402 facilitator event filter in `03-x402.ts` (`X402_ALLOW_POLICY_EVENT`). The product facilitator choice is R2.13, at G1.
+- **Rejected:** loose `.ts` files run from the root (no type check, so drift would go unnoticed); putting the spike in `packages/core` (that would mix throwaway code into the money path).
+- **Revisit when:** G1 is passed. The spike stays as evidence; nothing imports it.
+
 ---
 
 # Exceptions to `Constraints.md`
 
 Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
+
+## X3. Ignore three gitleaks false positives by fingerprint (2026-12-21)
+- **Rule:** Constraints.md §1.3 (secret-scanning config needs the user's OK); §3.3 (never weaken checks).
+- **Change:** a new `.gitleaksignore` lists exactly three findings from commit `b651f5b`, all `generic-api-key`: the WebAuthn verifier **contract ID** `CC7EKIHQ…OM3F` (`docs/spike-notes.md:14`, `scripts/spike/lib/common.ts:34`) and a testnet **transaction hash** (`docs/spike-notes.md:60`). They are public on-chain values flagged because "auth"/"passkey" appear on the same line.
+- **Approval:** the user, 2026-12-21 ("Yes, add it"), choosing per-finding fingerprints over a broader `.gitleaks.toml` allowlist.
+- **Why this shape:** gitleaks scans all history, so editing the files cannot clear the findings and rewriting history is forbidden. Fingerprints skip only these three lines in that one commit; every other match, rule and path is still scanned.
+- **Evidence:** gitleaks 8.30.1 (checksum-verified) reports "no leaks found" for the hub and all four submodules with the ignore file in place.
+- **Revisit if:** false positives keep recurring on Stellar IDs; then ask the user about a narrow regex allowlist for contract IDs and tx hashes.
 
 ## X2. Install `@stellar/mpp` + `mppx` despite the SDK peer range and the `viem` ban (2026-12-21)
 - **Rules:** Constraints.md §2.1 lists `@stellar/mpp`/`mppx` as pending R1.11; §2.2 blacklists other blockchain SDKs (`viem`) and second SDK versions.

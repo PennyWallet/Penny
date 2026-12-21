@@ -6,7 +6,7 @@
 > Also: `ROADMAP.md` (tasks and status) · `Constraints.md` (never touch) · `project_structure.md` (where files go) · `Decision.md` (why) · `FLOW.md` (data, auth and state flows).
 
 ## What it is
-- A wallet that pays **HTTP 402** requests (**x402** and **MPP charge**) on **Stellar testnet** in **USDC**.
+- A wallet that pays **HTTP 402** requests on **Stellar testnet** in **USDC**: **x402** in the MVP; **MPP charge is P1** (D22, gate G1).
 - Surfaces: **PWA** (P0, primary, holds the passkey) · **MV3 extension** (P0) · **CLI** `stellar-pay` (P1) · SDK/provider (P2, don't build).
 
 ## Non-negotiable rules
@@ -83,7 +83,7 @@
 - **Pairing**: device shows a 6-char code → PWA `/approve` shows the same code → passkey adds the rule → callback (extension: `externally_connectable`; CLI: loopback; `--print`: paste) → device **verifies on-chain**.
 - **Extension**: background worker owns core and keys; page-load **GET** 402 → re-fetch, parse, decide, sign once → **single-use DNR header rule → reload**. One approval window per origin; mute after 3 rejections; badge for unpayable items; off in incognito; reconcile in-flight receipts on startup.
 - **CLI (P1)**: `login [--print]`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`.
-- **Merchants** (:8787): `/article` x402 0.05 · `/ai/answer` MPP 0.02 · `/files` x402 0.25 · `/drain` (P1) · `POST /faucet` 2 USDC · `POST /relay` · `GET /health`.
+- **Merchants** (:8787): `/article` x402 0.05 · `/ai/answer` MPP 0.02 (P1, D22) · `/files` x402 0.25 · `/drain` (P1) · `POST /faucet` 2 USDC · `POST /relay` · `GET /health`.
 
 ## Known traps
 - `bigint` breaks `JSON.stringify` and `chrome.runtime` messages: always `AmountStr` at boundaries.
@@ -94,11 +94,11 @@
 - Shared testnet services (facilitator, relayer, RPC) can be down: check `/health` before debugging our code.
 
 ## Open [VERIFY] items (day 1 spike)
-- **MPP on SDK 17.4 (exception X2):** `@stellar/mpp` 0.7.1 declares SDK 15 and `mppx` pulls in `viem`. Installed under the 17.4 pin; it loads and type-checks offline. **R2.06 must prove a charge settles on testnet.** Never import `viem` ourselves.
-- Facilitator and MPP server accept a **C-address** payer with smart-account signatures, with correct fee estimates.
-- Spending-limit policy: period unit, readable usage, counts a SAC transfer in third-party-submitted auth.
-- The kit can sign with a non-extractable WebCrypto Ed25519 key through a callback.
-- Exact x402 v2 and MPP header names (take them from the libraries).
+- ~~MPP on SDK 17.4~~ **Answered: no.** 0.7.1 crashes on SDK 17.4 and rejects C-address payers; MPP is P1 (D22). Never import `viem` ourselves.
+- ~~C-address payer~~ **Answered: x402 yes**, if the facilitator allows fees above 50,000 stroops (measured 3.79M first payment, 349k after) and the policy's `spending_limit_enforced` event (R2.13).
+- ~~Spending-limit policy~~ **Answered:** period in ledgers (17280, rolling), usage readable, counts third-party-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
+- ~~WebCrypto key~~ **Answered: yes**, via the kit's `AuthDigestSigner` callback. The kit's storage must be persisted (IndexedDB) or `connectWallet` throws `WalletProvenanceError`.
+- ~~Header names~~ **Answered:** x402 v2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`.
 - DNR header injection on reload works with the merchants.
 - Stellar CLI `stellar-<name>` plugin resolution (P1).
 

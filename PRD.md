@@ -55,7 +55,7 @@ Penny becomes the **micropayment layer of the web**, for both people and agents.
 
 ### Goals (hackathon)
 - G1. A new user can create a wallet with a passkey and make a first 402 payment in **under 60 seconds**, with no seed phrase and no fees to pay.
-- G2. Pay **both x402 and MPP (charge)** requests from the same wallet.
+- G2. Pay **both x402 and MPP (charge)** requests from the same wallet. *(MVP ships x402; MPP charge moved to P1 at gate G1 on 2026-12-21, D22: the released `@stellar/mpp` can't pay from a smart account yet.)*
 - G3. **Spending limits enforced on-chain**: even a compromised client can't spend past the daily cap. Shown with failing transactions in the README.
 - G4. **Two surfaces done well**: web app and extension, from one shared core.
 - G5. Judges can clone it, run `pnpm setup && pnpm demo` on an empty testnet, and see real testnet transactions.
@@ -111,7 +111,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 ### 7.3 Paying 402s
 | ID | Requirement | Pri |
 |---|---|---|
-| PAY1 | Detect a 402 and parse it as **x402** or **MPP charge** into one normalized payment request, using the final URL after redirects | P0 |
+| PAY1 | Detect a 402 and parse it as **x402** into a normalized payment request, using the final URL after redirects (**MPP charge parsing: P1**, D22) | P0 |
 | PAY2 | Reject invalid requests: bad or absurd amounts, wrong network, unknown asset (matched by contract ID), payment to your own wallet, expired. If no option fits, say which networks and assets the site wanted. | P0 |
 | PAY3 | Check the **balance**, the **daily cap**, the **site budget** and whether the site is muted before signing; deny with a clear message if any fails | P0 |
 | PAY4 | Approval sheet: site domain shown prominently (punycode for internationalized names), payee, amount, what you get, remaining cap and site budget, and a "Trust this site for 30 days" checkbox | P0 |
@@ -148,7 +148,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 | ID | Requirement | Pri |
 |---|---|---|
 | M1 | Paid article: x402, 0.05 USDC | P0 |
-| M2 | Paid AI endpoint (a canned or small-model answer, labeled in the README): MPP charge, 0.02 USDC | P0 |
+| M2 | Paid AI endpoint (a canned or small-model answer, labeled in the README): MPP charge, 0.02 USDC (moved to P1 at G1, D22) | P1 |
 | M3 | Paid file download: x402, 0.25 USDC (above the auto-pay limit, so it always asks) | P0 |
 | M4 | "Drain" demo page that tries to pay 0.09 USDC in a loop, to show the site budget and rate limit stopping it | P1 |
 | M5 | Testnet faucet endpoint: 2 USDC per claim, one claim per 10 minutes per wallet | P0 |
@@ -195,7 +195,7 @@ Web app → Devices → "Chrome extension" → Revoke → passkey → the extens
 
 **Hackathon (judging: working product 30 / innovation 25 / market fit 25 / code quality 20)**
 - A judge runs `pnpm setup && pnpm demo` and completes F1–F5 without help.
-- The README links real testnet transactions: an x402 payment, an MPP payment, an over-cap failure, a revoked-device failure, and (if L8 ships) a site-budget failure. The failures prove the limits are on-chain.
+- The README links real testnet transactions: an x402 payment, an MPP payment (only if P1 MPP ships), an over-cap failure, a revoked-device failure, and (if L8 ships) a site-budget failure. The failures prove the limits are on-chain.
 - Unit tests cover parsing both protocols, every rule in the approval logic, amount handling and the payment queue.
 
 **Long term**
@@ -288,5 +288,5 @@ A small **Rust policy contract: a per-site budget per day**, enforced on-chain. 
 |---|---|---|---|
 | Surfaces | PWA, extension (page-load 402s) | CLI | SDK, `window.stellarPay` |
 | Limits | On-chain daily cap per device, auto-pay limit, per-site budget (client) | Per-site budget on-chain (Rust) | none |
-| Protocols | x402, MPP charge | | MPP session |
+| Protocols | x402 | MPP charge (D22) | MPP session |
 | Safety | Balance check, one payment at a time, sign once, trust expiry | Second passkey | |
