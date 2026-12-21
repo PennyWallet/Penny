@@ -212,14 +212,15 @@ apps/merchants/
    ├─ facilitator.test.ts         # the tolerance on the recorded simulation: policy event passes, any other extra event fails
    ├─ routes/
    │  ├─ index.tsx                # GET / : links, payment links, QR codes
-   │  ├─ article.ts               # GET /article/:slug : x402, 0.05 USDC (M1)
+   │  ├─ article.ts               # GET /article/:slug : x402, 0.05 USDC (M1); 404 before the paywall; escaped HTML
+   │  ├─ article.test.ts
    │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2, P1 per D22); canned answers, labeled
    │  ├─ files.ts                 # GET /files/:id : x402, 0.25 USDC (M3)
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
    │  ├─ faucet.ts                # POST /faucet : 2 USDC, rate-limited (M5)
    │  ├─ relay.ts                 # POST /relay : relayer proxy; holds the OZ API key (server-side only)
    │  └─ health.ts                # GET /health : RPC, facilitator, relayer, faucet balance, trustlines (M7)
-   └─ content/                    # demo articles and files
+   └─ content/                    # demo articles (articles/*.md: `# Title` + paragraphs) and files
 ```
 
 ---
@@ -267,6 +268,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ integration.ts                 # [P0] scripted testnet run; prints tx hashes (incl. on-chain failures)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
+   ├─ 06-article.ts               # R4.03: pays GET /article/hello-paid-web on the real merchants app (createApp) on testnet
    └─ 05-facilitator.ts           # R4.12: settles a smart-account x402 payment through apps/merchants/src/facilitator.ts; records the fixture above
    ├─ package.json, tsconfig.json # private package; typecheck only; never imported by apps or packages
    ├─ lib/common.ts               # testnet constants, state file, evidence log, RPC helpers, policy reads
