@@ -50,21 +50,21 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 21% (18 of 85 P0 tasks done, 7 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 21% (18 of 86 P0 tasks done, 8 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
 | 1. Repo bootstrap | Dec 21–22 | 9 / 14 (5 in progress) | 0 / 0 | 🟡 In progress |
-| 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
+| 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut, 1 in progress) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
 | 3. `packages/core` | Dec 23 | 0 / 16 (2 in progress) | 0 / 1 | 🟡 Started (data models, test plans) |
-| 4. Setup + demo merchants | Dec 24 | 0 / 9 | 0 / 2 | ⚪ Stubs only |
+| 4. Setup + demo merchants | Dec 24 | 0 / 10 | 0 / 2 | ⚪ Stubs only |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **18 / 85** | **0 / 13** | |
+| **Total** | | **18 / 86** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -131,7 +131,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R2.10** `P0` Find the next testnet reset date and a testnet USDC source for the faucet account · Done when: both in spike notes (PRD open questions 4–5) · Evidence: Stellar docs (checked 2026-12-21): no more testnet resets scheduled in 2026; USDC bought on the testnet DEX with friendbot XLM, `c07ad82e…9377` (spike notes §R2.10)
 - [x] **R2.11** `P0` **Gate G1:** write the verdict in spike notes, update `[VERIFY]` items and `Pending spike` entries in `ARCHITECTURE.md`, `ARCHITECTURE_ESSENTIALS.md` and `Decision.md`; **get the user's confirmation** of the path (main or fallback) · Needs: R2.01–R2.10 · Done when: user confirmed; G1 row in §3 updated · Evidence: user confirmed 2026-12-21: main path (smart account + device key + on-chain cap) for x402; MPP to P1 (D22); spike notes §G1 decision; `[VERIFY]` items answered in `ARCHITECTURE.md` §5 and `ARCHITECTURE_ESSENTIALS.md`. Facilitator choice stays open as R2.13
 - [ ] **R2.12** `P0` Re-check the SDF relayer proxy deploy path (and Horizon) when the services are up; record a relayer-deployed wallet or switch `pnpm setup`/PWA onboarding to a dedicated deployer · Needs: R2.02 · Done when: relayer deploy tx hash, or a recorded decision
-- [ ] **R2.13** `P0` **x402 facilitator for policy-guarded smart accounts:** settle needs a fee ceiling above the stock 50,000 stroops and must accept the spending-limit policy's `spending_limit_enforced` event. Pick (user, at G1): run the official facilitator scheme in `apps/merchants` with both settings, and/or file both changes upstream and test the OZ hosted facilitator · Needs: R2.05, G1 · Done when: an x402 payment settles through the chosen facilitator with no spike-only patch, tx hash recorded
+- [~] **R2.13** `P0` **x402 facilitator for policy-guarded smart accounts:** settle needs a fee ceiling above the stock 50,000 stroops and must accept the spending-limit policy's `spending_limit_enforced` event. Pick (user, at G1): run the official facilitator scheme in `apps/merchants` with both settings, and/or file both changes upstream and test the OZ hosted facilitator · Needs: R2.05, G1, R4.12 · Done when: an x402 payment settles through the chosen facilitator with no spike-only patch, tx hash recorded · Progress: **user chose our own facilitator in `apps/merchants`** 2026-12-21 (Decision D23); built in R4.12
 
 ---
 
@@ -161,7 +161,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 - [ ] **R4.01** `P0` `scripts/setup.ts` from an empty testnet: keys, friendbot, USDC trustlines, faucet funding, shared-contract checks, TTL extension, writes `.env` · Req: M6 · Needs: R2.10, R3.03 · Done when: works twice in a row with fresh keys
 - [ ] **R4.02** `P0` Merchants server skeleton (Hono, `env.ts` zod) on :8787 · Needs: R1.05 · Done when: boots with `.env`; refuses to boot with a bad one
-- [ ] **R4.03** `P0` `GET /article/:slug`: x402, 0.05 USDC · Req: M1 · Needs: R4.02 · Done when: Penny pays it on testnet (tx hash)
+- [ ] **R4.03** `P0` `GET /article/:slug`: x402, 0.05 USDC · Req: M1 · Needs: R4.02, R4.12 · Done when: Penny pays it on testnet (tx hash)
 - [ ] **R4.04** `P1` `GET /ai/answer`: MPP charge, 0.02 USDC, canned answers labeled · Req: M2 · Needs: R4.02, R3.06 · Done when: Penny pays it on testnet (tx hash) · Moved P0→P1 at G1 (D22, user)
 - [ ] **R4.05** `P0` `GET /files/:id`: x402, 0.25 USDC · Req: M3 · Done when: always triggers the approval sheet
 - [ ] **R4.06** `P0` `POST /faucet`: 2 USDC, 1 claim / 10 min / wallet, clear "empty" error · Req: M5, W4 · Done when: rate limit tested
@@ -169,6 +169,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R4.08** `P0` `GET /health`: RPC, facilitator, relayer, faucet balance, merchant trustlines · Req: M7 · Done when: each check can fail independently with a named reason
 - [ ] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network
 - [ ] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs
+- [ ] **R4.12** `P0` **In-process x402 facilitator** (`apps/merchants/src/facilitator.ts`, D23): official `x402Facilitator` + `@x402/stellar` scheme, `FACILITATOR_SECRET` fee key (setup funds it), `FACILITATOR_MAX_FEE_STROOPS` (default 5,000,000), and a filter that drops only `spending_limit_enforced` events from `SPENDING_LIMIT_POLICY` before the stock check · Req: M1, M3 · Needs: R4.02, R4.01 · Done when: unit test with a recorded simulation shows the policy event passes and any other extra event still fails; a test fails if the library's private method disappears; a smart-account payment settles on testnet (tx hash)
 - [ ] **R4.11** `P1` `GET /drain`: repeating 0.09 USDC demo · Req: M4 · Done when: budget and rate limit visibly stop it
 
 ---
@@ -265,6 +266,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R2.13 (in progress); R4.12 (new); R4.03 (needs) | User chose our own x402 facilitator inside `apps/merchants` (D23); ARCHITECTURE, ESSENTIALS, FLOW, `.env.example` and project_structure updated; build is R4.12 |
 | 2026-12-21 | Claude (as Teescom) | R1.14 (new, done) | PR #1 CI failed at gitleaks on three false positives (public contract ID and tx hash); user approved ignoring exactly those fingerprints in `.gitleaksignore` (X3); local scan of all 5 repos clean |
 | 2026-12-21 | Claude (as Teescom) | R2.11 (done, G1 passed); R2.06 (cut); R3.06, R4.04, R6.09 (P0→P1); R8.07 (new); R7.02 (scope) | User chose "MPP to P1, x402 only" at G1 (D22): main path confirmed for x402; PRD, ARCHITECTURE, ESSENTIALS and spike notes updated; facilitator choice still open (R2.13) |
 | 2026-12-21 | Claude (as Teescom) | R2.01–R2.05, R2.07, R2.08, R2.10 (done); R2.06 (blocked); R2.11 (in progress); R2.12, R2.13 (new) | Day 1 testnet spike: smart account + device rule; x402 settles from the C-address with the device key (needs a higher facilitator fee ceiling and the policy event allowed); over-cap fails on-chain; WebCrypto non-extractable key signs; MPP 0.7.1 crashes on SDK 17.4; fixtures and spike notes recorded; G1 waits on the user |

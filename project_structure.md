@@ -189,10 +189,11 @@ apps/merchants/
 └─ src/
    ├─ server.ts                   # Hono app on :8787; mounts the routes below
    ├─ env.ts                      # zod-validated env (secrets live only in this app)
+   ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance; + facilitator.test.ts
    ├─ routes/
    │  ├─ index.tsx                # GET / : links, payment links, QR codes
    │  ├─ article.ts               # GET /article/:slug : x402, 0.05 USDC (M1)
-   │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2); canned answers, labeled
+   │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2, P1 per D22); canned answers, labeled
    │  ├─ files.ts                 # GET /files/:id : x402, 0.25 USDC (M3)
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
    │  ├─ faucet.ts                # POST /faucet : 2 USDC, rate-limited (M5)

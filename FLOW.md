@@ -29,7 +29,7 @@ flowchart LR
 
   subgraph THIRD["Third parties (untrusted)"]
     SITE["Any 402 website"]
-    FAC["x402 facilitator<br/>(OZ Channels testnet)"]
+    FAC["x402 facilitator<br/>(in apps/merchants, D23)"]
     REL["OZ Relayer / Channels"]
     RPC["Stellar RPC"]
   end
@@ -309,7 +309,7 @@ stateDiagram-v2
 | From | To | Sends | Secret used |
 |---|---|---|---|
 | `/relay` | OZ Relayer / Channels | `{func, auth}` / `{xdr}` from the PWA | `RELAYER_API_KEY` |
-| x402 routes | x402 facilitator `/verify`, `/settle` | The payer's signed payload | None or facilitator key |
+| x402 routes | in-process x402 facilitator (`verify`, `settle`, D23) | The payer's signed payload | Facilitator fee key (`FACILITATOR_SECRET`) |
 | MPP route | Stellar RPC | Rebuilt transaction (server pays fee) | Merchant key |
 | `/faucet` | Stellar RPC | USDC transfer to the wallet | `FAUCET_SECRET` |
 

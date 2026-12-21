@@ -69,7 +69,7 @@
 | Stellar SDK | `@stellar/stellar-sdk` **17.4.x** | Install a single copy, shared with smart-account-kit |
 | Smart accounts | `smart-account-kit` **0.11.x**; account WASM `stellar-accounts v0.8.0` (`c514d35e…`); v0.8.0 spending-limit policy | Testnet IDs are in the kit's `docs/deployments-stellar-accounts-0.8-*.md` |
 | Fee sponsoring | **OpenZeppelin Relayer / Channels** (testnet), through a relayer proxy route in `apps/merchants` | API key stays server-side |
-| x402 | `@x402/stellar` plus the x402 v2 client and server packages; facilitator `https://channels.openzeppelin.com/x402/testnet` | |
+| x402 | `@x402/stellar` plus the x402 v2 client and server packages; facilitator: **our own, in `apps/merchants`** (official scheme, raised fee ceiling, policy event allowed; D23) | |
 | MPP | `@stellar/mpp`, `mppx` | Charge intent, **pull** mode, sponsored path |
 | Network | Stellar **testnet**, Protocol 30, RPC `https://soroban-testnet.stellar.org` | |
 | Asset | Testnet **USDC** SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` | Issuer `GBBD47IF…FLA5` |
@@ -499,7 +499,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 ### 8.5 Demo merchants (`apps/merchants`, Hono)
 | Route | Protocol | Price | Content |
 |---|---|---|---|
-| `GET /article/:slug` | x402 (OZ testnet facilitator) | 0.05 USDC | HTML article (auto-pays once the site is trusted) |
+| `GET /article/:slug` | x402 (Penny's facilitator in merchants, D23) | 0.05 USDC | HTML article (auto-pays once the site is trusted) |
 | `GET /ai/answer?q=` | MPP charge (pull, sponsored) | 0.02 USDC | JSON answer (canned or a small model; labeled in the README) |
 | `GET /files/:id` | x402 | 0.25 USDC | File download (over the auto-pay limit, so it always asks) |
 | `GET /drain` | x402 | 0.09 USDC, repeating | Demo page that tries to pay in a loop, to show the site budget and rate limit stopping it |
@@ -604,7 +604,8 @@ SPENDING_LIMIT_POLICY=…
 SITE_BUDGET_POLICY=…         # P1, written by setup if built
 RELAYER_URL=http://localhost:8787/relay
 RELAYER_API_KEY=…            # secret, merchants server only
-X402_FACILITATOR_URL=https://channels.openzeppelin.com/x402/testnet
+FACILITATOR_SECRET=…         # secret, merchants server only; pays x402 settle fees (D23)
+FACILITATOR_MAX_FEE_STROOPS=5000000
 PWA_ORIGIN=http://localhost:5173
 MERCHANTS_ORIGIN=http://localhost:8787
 EXTENSION_ID=…               # fixed via the manifest "key" so externally_connectable works
@@ -664,6 +665,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D20 | Five repos: hub `PennyWallet/Penny` + four component submodules |
 | D21 | Repos live in the PennyWallet GitHub organization |
 | D22 | Ship x402 only; MPP charge moves to P1 (gate G1) |
+| D23 | Our own x402 facilitator runs inside `apps/merchants` |
 
 ---
 
