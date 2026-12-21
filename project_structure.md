@@ -241,13 +241,14 @@ apps/merchants/
    │  ├─ files.ts                 # GET /files/:id : x402, 0.25 USDC (M3); allowlisted types, attachment, 404 before the paywall
    │  ├─ files.test.ts
    │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page; formatUsdc, payLink; paidCors (PWA origin only, GET, x402 headers)
+   │  ├─ theme.ts                 # shared CSS for the demo shops: tokens, type, buttons, keyframes, reduced motion (R5.15)
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
    │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory), CORS: PWA only (M5)
    │  ├─ faucet.test.ts
    │  ├─ relay.ts                 # POST /relay : our own fee sponsor for the kit (D24); sponsor key server-side only
    │  ├─ health.ts                # GET /health : RPC, facilitator, faucet balance, merchant trustlines, relayer; each check alone, named reasons (M7)
    │  └─ health.test.ts
-   └─ content/                    # demo articles (articles/*.md: `# Title` + paragraphs) and files
+   └─ content/                    # demo articles (articles/*.md: `# Title` + paragraphs), files, and catalogue.ts (shop names and blurbs)
 ```
 
 ---
