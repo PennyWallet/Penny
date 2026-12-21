@@ -100,7 +100,7 @@ packages/core/
 │  │  └─ expiry.test.ts
 │  ├─ wallet/
 │  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
-│  │  ├─ passkey-wallet.ts        # create/connect with the passkey via the kit (/relay, no indexer/Horizon); called by apps/web only (D11)
+│  │  ├─ passkey-wallet.ts        # create/connect/addDevice with the passkey via the kit (/relay, no indexer/Horizon); called by apps/web only (D11)
 │  │  ├─ wallet-service.test.ts
 │  │  ├─ cap-usage.ts             # usage from the policy's rolling history; local estimate fallback
 │  │  └─ cap-usage.test.ts
@@ -292,7 +292,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
    ├─ 09-pennyfetch.ts            # R3.18: createPenny().fetch pays the real article route on testnet (core key store, decide, sign once)
    ├─ 10-relay.ts                 # R4.07: kit with only relayerUrl deploys a passkey wallet and adds a rule through /relay (D24)
-   ├─ 11-onboard.ts               # R5.03: core createPasskeyWallet deploys through the demo's /relay and reconnects
+   ├─ 11-onboard.ts               # R5.03/R5.04: core createPasskeyWallet deploys through the demo's /relay, reconnects, adds the web device rule
    ├─ 08-health.ts                # R4.08: GET /health on the real app against testnet (one check made to fail on purpose)
    ├─ 07-faucet.ts                # R4.06: claims 2 USDC from the real faucet route on testnet, then shows the 429
    ├─ 06-article.ts               # R4.03, R4.05: pays a route (default /article/hello-paid-web) on the real merchants app on testnet
