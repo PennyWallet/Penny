@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 60% (55 of 91 P0 tasks done, 9 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 62% (56 of 91 P0 tasks done, 8 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -59,12 +59,12 @@ The repo is **100% ready** when all of these are true:
 | 2. Testnet spike + gate G1 | Dec 21–22 | 11 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12 left |
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
-| 5. PWA | Dec 24–25 | 6 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); design pass running (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
+| 5. PWA | Dec 24–25 | 7 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 2 / 6 | 0 / 0 | 🟡 Integration green twice (R7.02); security pass done (R7.05), Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **55 / 91** | **0 / 13** | |
+| **Total** | | **56 / 91** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -192,7 +192,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R5.12** `P0` Accessibility pass on the approval sheet (keyboard, labels, focus) · Done when: full approve/cancel by keyboard only
 - [ ] **R5.13** `P0` Manual run of F1, F3 (via `/pay`), F5 in the PWA · Done when: tx hashes recorded for the README
 - [ ] **R5.14** `P0` Reconnect a wallet from another browser profile: find the contract for a passkey without the kit's default indexer (not a configured endpoint): add `INDEXER_URL` to config, or recover it on-chain · Req: W2 · Needs: R5.03 · Done when: a wallet made in one profile connects in a fresh profile
-- [~] **R5.15** `P0` Premium visual design and motion pass (user request, 2026-12-21): design system and app shell (`docs/design.md`, tokens, `packages/ui`), PWA screens, demo merchant pages; no new dependencies, no remote fonts or assets, reduced-motion respected · Done when: every PWA screen and merchant page follows `docs/design.md`; checked at desktop and 375 px; typecheck, lint, tests pass · Progress: demo merchants redesigned as a printed broadsheet with two shop identities ("Small Change" articles, "Countinghouse" files), CSS-only motion, no scripts, no remote assets; checked at desktop and 375 px. PWA design system and shell done (`docs/design.md`, "ledger paper"); screens being restyled
+- [x] **R5.15** `P0` Premium visual design and motion pass (user request, 2026-12-21): design system and app shell (`docs/design.md`, tokens, `packages/ui`), PWA screens, demo merchant pages; no new dependencies, no remote fonts or assets, reduced-motion respected · Done when: every PWA screen and merchant page follows `docs/design.md`; checked at desktop and 375 px; typecheck, lint, tests pass · Progress: demo merchants redesigned as a printed broadsheet with two shop identities ("Small Change" articles, "Countinghouse" files), CSS-only motion, no scripts, no remote assets; checked at desktop and 375 px. PWA design system and shell done (`docs/design.md`, "ledger paper"); screens being restyled · Evidence: PWA restyled screen by screen on the "ledger paper" system (`docs/design.md`; tokens and recipes in `packages/ui/src/styles.css` so the extension can reuse them); merchants redesigned (Penny-merchants #11). Checked in the in-app browser at desktop and 375 px (bottom tab bar, approval bottom sheet); motion CSS-only and off under reduced motion; no new dependencies, no remote assets; typecheck, lint, tests pass (core 199, ui 1, web 18, merchants 68, scripts 7)
 
 ---
 
@@ -271,6 +271,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R5.15 (done), R5.02 (in progress) | Every PWA screen restyled on the "ledger paper" design system with CSS motion (page enter, list stagger, state swaps, success tick, skeletons; off under reduced motion); tokens moved to `packages/ui/src/styles.css`; `docs/design.md` |
 | 2026-12-21 | Claude (as Teescom) | R7.05 (done), R7.06 (new) | Security pass in `docs/security-pass.md`: all checks clean, no secrets in any history or in the PWA bundle; findings logged (Constraints.md wording R7.06, revoked-device message R7.01, README note R9.01) |
 | 2026-12-21 | Claude (as Teescom) | R5.15 (in progress) | Demo merchant pages redesigned (index, 402 page, article; `theme.ts`, `content/catalogue.ts`); merchants tests unchanged and passing |
 | 2026-12-21 | Claude (as Teescom) | R7.02 (done) | `pnpm test:integration`: wallet, device, faucet, x402 payment, over-cap and revoked payments refused by the chain (client checks bypassed on purpose); green twice on testnet. Core `createPasskeyKit` takes a test authenticator for Node; `scripts/lib/soft-passkey.ts` |
