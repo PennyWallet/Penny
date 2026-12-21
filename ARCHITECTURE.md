@@ -489,7 +489,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes settled a
 | **Badge** | Count of paid subresources the page asked for but the MVP can't pay (E12) |
 | **Pairing** | First run: generate key → open PWA `/approve` → receive the callback through `externally_connectable` → verify on-chain (§6.7) |
 
-Manifest: `"incognito": "not_allowed"` (E19).
+Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `declarativeNetRequestWithHostAccess`, `alarms`; host access to the demo merchants, other sites granted per site (`optional_host_permissions`); `externally_connectable` for the PWA only; fixed `key` (ID `efghkpaamaajflddokelkoifbnekblel`); `"incognito": "not_allowed"` (E19).
 
 **Top-level 402 retry:**
 1. Detect a 402 on a `main_frame` **GET** (observe only).
@@ -656,7 +656,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T23**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T24**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|

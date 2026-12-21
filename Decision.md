@@ -376,6 +376,20 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## T24. Extension permissions, approved by the user (2026-12-21, R6.01; Constraints.md §1.3)
+- **Approved by the user in chat on 2026-12-21:** the trimmed permission list, and site access of "demo merchants + per-site opt-in".
+- **Choice:**
+  - `permissions: storage, webRequest (observe only), declarativeNetRequestWithHostAccess, alarms`
+  - `host_permissions: http://localhost:8787/*` (the demo merchants)
+  - `optional_host_permissions: https://*/*, http://*/*` (granted per site from the popup)
+  - `externally_connectable: http://localhost:5173/*` (only the PWA), `incognito: not_allowed`
+  - A fixed public `key`, so the ID is always `efghkpaamaajflddokelkoifbnekblel`.
+- **Why:** each permission maps to one step of §8.2; nothing else. `declarativeNetRequestWithHostAccess` instead of `declarativeNetRequest` avoids a "block content" install warning and still allows the single-use header rule where Penny has host access. `alarms` cleans up a leftover header rule if the MV3 worker dies before its 30 s timer. The planned `tabs` was dropped: reloading a tab doesn't need it, and it shows "Read your browsing history". `windows` was dropped because it isn't a real permission (`chrome.windows.create` works without it). Per-site host access avoids the "read and change all your data on all websites" warning for a wallet.
+- **Trade-off:** on a paid site other than the demo, the user must first grant access from the popup ("Let Penny pay on this site"); until then Chrome doesn't show Penny that site's 402.
+- **Key:** generated with `openssl genrsa 2048`. Only the public key is kept, and it's public by design. The private half was deleted at once because it's only needed to pack for a store, which is out of scope.
+- **Rejected:** *`<all_urls>` host access* (broadest reach and the scariest warning); *demo merchants only* (the extension couldn't pay any other site).
+- **Revisit if:** a store listing is planned (it would need the private key, kept outside git), or the merchants' origin moves from `localhost:8787`.
+
 ## T23. The PWA only answers pairing links to an extension ID or this machine's loopback; a link can't raise a cap (2026-12-21, R5.07)
 - **Choice:** `/approve` accepts the `cb` field only as a Chrome extension ID (32 letters a–p, answered with `chrome.runtime.sendMessage`) or `http://127.0.0.1|localhost|[::1]:<port>/…` with no credentials, query or fragment (the CLI's loopback server). Anything else refuses the whole link before the passkey is asked. No `cb` is print mode: the page shows the wallet and rule to copy. `approvePairing` in core refuses a cap above that surface's default (5 USDC extension, 1 USDC CLI) or below 1 base unit, and a key that is already paired. The page re-reads the link on every hash change and starts fresh for a new link.
 - **Why:** the pairing link comes from outside. Without these limits a crafted link could make the PWA post the wallet address anywhere, or ask the user to approve a 1,000 USDC/day key behind a correct-looking code. The device still verifies the rule on-chain; these checks stop the PWA being used against its own user.
@@ -414,6 +428,17 @@ Accepted · 2026-12-21
 # Exceptions to `Constraints.md`
 
 Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
+
+## X4. Ignore seven more gitleaks false positives by fingerprint (2026-12-21)
+- **Rule:** Constraints.md §1.3 (secret-scanning config needs the user's OK); §3.3 (never weaken checks).
+- **Approval:** the user, 2026-12-21, chose "Allowlist by fingerprint" over a regex allowlist for Stellar addresses or merging with CI red.
+- **Found:** CI's secret scan had failed on `main` and every hub PR since commit `38aaeb4` (it stops at the first repo with a finding, so it never showed them all). gitleaks 8.30.1 (official release, checksum-verified) run locally exactly as CI runs it found 7 `generic-api-key` matches, each checked by hand and all public:
+  - the testnet WebAuthn verifier **contract ID** `CC7EKIHQ…OM3F`, five times: hub `.env.example:14`, Penny-core `rpc-chain.test.ts:14` and `schema.test.ts:17`, Penny-merchants `test/test-env.ts:15` and `src/env.test.ts:18`;
+  - a testnet **transaction hash** (hub `docs/spike-notes.md:133`);
+  - the extension's RSA **public** key in `wxt.config.ts:34`, which is public by design (T24).
+- **Change:** seven more lines in `.gitleaksignore`, one per finding (commit:file:rule:line). No rule, path or regex is ignored, and any other match still fails CI.
+- **Evidence:** with the file in place, gitleaks reports "no leaks found" for the hub and all four submodules.
+- **Revisit if:** the verifier ID keeps tripping the generic rule in new files; then ask the user about a narrow regex allowlist for `C…` contract IDs.
 
 ## X3. Ignore three gitleaks false positives by fingerprint (2026-12-21)
 - **Rule:** Constraints.md §1.3 (secret-scanning config needs the user's OK); §3.3 (never weaken checks).
