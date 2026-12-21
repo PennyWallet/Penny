@@ -180,7 +180,7 @@ Accepted · 2026-12-21
 ## D17. Setup rebuilds everything from an empty testnet
 Accepted · 2026-12-21
 - **Context:** testnet resets periodically, and contract state expires; judging may happen weeks after submission.
-- **Choice:** `pnpm setup` creates and funds every account, trustline and contract from scratch, checks shared contract IDs, and extends TTLs.
+- **Choice:** `pnpm run setup` creates and funds every account, trustline and contract from scratch, checks shared contract IDs, and extends TTLs.
 - **Why:** the demo must work whenever a judge runs it.
 - **Rejected:** *hard-coding our deployment IDs*.
 - **Trade-off:** a slower first setup.
@@ -362,6 +362,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## T20. Hub scripts are a private workspace package `@penny/scripts` (2026-12-21)
+Accepted · 2026-12-21 · approved by the user (allowlist exception for `scripts/`)
+- **Context:** `pnpm run setup` (R4.01) needs `@stellar/stellar-sdk`, but the hub root cannot resolve it: only workspace packages can. The same holds for `demo.ts` and `integration.ts`.
+- **Choice and why:** `scripts/` becomes the private package `@penny/scripts` in `pnpm-workspace.yaml`, depending on `@stellar/stellar-sdk` (same pinned 17.4.x, single copy under the override) and `@penny/core`. The scripts get type-checked by `pnpm -r typecheck`, following T19. Constraints.md §2.1 lists the exception.
+- **Rejected:** *loose `.ts` files run from the root* (cannot import the SDK, and no type check, as in T19); *setup inside `apps/merchants`* (setup builds the whole hub's `.env`, so it belongs to the hub).
+- **Note:** the command is `pnpm run setup`. Plain `pnpm setup` is pnpm's built-in (it sets up pnpm itself) and wins over a package script of the same name. `Constraints.md` §1.1 still says `pnpm setup`; correcting it needs the user (R4.13).
+- **Revisit when:** a script needs a dependency outside this list.
 
 ## T19. The day 1 spike is its own private workspace package (2026-12-21)
 Accepted · 2026-12-21

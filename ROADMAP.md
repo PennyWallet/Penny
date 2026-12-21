@@ -28,7 +28,7 @@ CI enforces the first part: `scripts/check-roadmap.ts` (task R1.08) fails any ch
 The repo is **100% ready** when all of these are true:
 - Every **P0** task in phases 1–7 and 9 is `[x]` with evidence, or `[-]` with the user's written approval.
 - Gates **G1**, **G3** and **G4** are passed (G2 only matters if L8 is attempted).
-- A fresh clone on a clean machine runs `pnpm install && pnpm setup && pnpm demo` on an empty testnet and completes flows F1–F7 using only the README.
+- A fresh clone on a clean machine runs `pnpm install && pnpm run setup && pnpm demo` on an empty testnet and completes flows F1–F7 using only the README.
 - Every `[VERIFY]` item in the docs is answered in `docs/spike-notes.md`.
 - The submission is filed on DoraHacks before the deadline.
 
@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 41% (36 of 87 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 42% (37 of 88 P0 tasks done, 5 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -58,13 +58,13 @@ The repo is **100% ready** when all of these are true:
 | 1. Repo bootstrap | Dec 21–22 | 10 / 14 (4 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut, 1 in progress) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
 | 3. `packages/core` | Dec 23 | 16 / 17 | 0 / 1 | 🟡 Built and unit-tested; R3.18 (testnet run) waits on R4.12 |
-| 4. Setup + demo merchants | Dec 24 | 1 / 10 | 0 / 2 | ⚪ Stubs only |
+| 4. Setup + demo merchants | Dec 24 | 2 / 11 | 0 / 2 | ⚪ Stubs only |
 | 5. PWA | Dec 24–25 | 0 / 13 | 0 / 0 | ⚪ Stubs only |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **36 / 87** | **0 / 13** | |
+| **Total** | | **37 / 88** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -130,7 +130,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R2.09** `P0` Throwaway MV3 extension: single-use DNR header rule + reload pays a 402 page · Done when: **V5 answered** (works, or viewer fallback chosen) · Note: needs the user to load an unpacked extension in Chrome; not run in the 2026-12-21 spike session
 - [x] **R2.10** `P0` Find the next testnet reset date and a testnet USDC source for the faucet account · Done when: both in spike notes (PRD open questions 4–5) · Evidence: Stellar docs (checked 2026-12-21): no more testnet resets scheduled in 2026; USDC bought on the testnet DEX with friendbot XLM, `c07ad82e…9377` (spike notes §R2.10)
 - [x] **R2.11** `P0` **Gate G1:** write the verdict in spike notes, update `[VERIFY]` items and `Pending spike` entries in `ARCHITECTURE.md`, `ARCHITECTURE_ESSENTIALS.md` and `Decision.md`; **get the user's confirmation** of the path (main or fallback) · Needs: R2.01–R2.10 · Done when: user confirmed; G1 row in §3 updated · Evidence: user confirmed 2026-12-21: main path (smart account + device key + on-chain cap) for x402; MPP to P1 (D22); spike notes §G1 decision; `[VERIFY]` items answered in `ARCHITECTURE.md` §5 and `ARCHITECTURE_ESSENTIALS.md`. Facilitator choice stays open as R2.13
-- [ ] **R2.12** `P0` Re-check the SDF relayer proxy deploy path (and Horizon) when the services are up; record a relayer-deployed wallet or switch `pnpm setup`/PWA onboarding to a dedicated deployer · Needs: R2.02 · Done when: relayer deploy tx hash, or a recorded decision
+- [ ] **R2.12** `P0` Re-check the SDF relayer proxy deploy path (and Horizon) when the services are up; record a relayer-deployed wallet or switch `pnpm run setup`/PWA onboarding to a dedicated deployer · Needs: R2.02 · Done when: relayer deploy tx hash, or a recorded decision
 - [~] **R2.13** `P0` **x402 facilitator for policy-guarded smart accounts:** settle needs a fee ceiling above the stock 50,000 stroops and must accept the spending-limit policy's `spending_limit_enforced` event. Pick (user, at G1): run the official facilitator scheme in `apps/merchants` with both settings, and/or file both changes upstream and test the OZ hosted facilitator · Needs: R2.05, G1, R4.12 · Done when: an x402 payment settles through the chosen facilitator with no spike-only patch, tx hash recorded · Progress: **user chose our own facilitator in `apps/merchants`** 2026-12-21 (Decision D23); built in R4.12
 
 ---
@@ -160,7 +160,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 ## 8. Phase 4: Setup and demo merchants (Dec 24)
 
-- [ ] **R4.01** `P0` `scripts/setup.ts` from an empty testnet: keys, friendbot, USDC trustlines, faucet funding, shared-contract checks, TTL extension, writes `.env` · Req: M6 · Needs: R2.10, R3.03 · Done when: works twice in a row with fresh keys
+- [x] **R4.01** `P0` `scripts/setup.ts` from an empty testnet: keys, friendbot, USDC trustlines, faucet funding, shared-contract checks, TTL extension, writes `.env` · Req: M6 · Needs: R2.10, R3.03 · Done when: works twice in a row with fresh keys · Evidence: two `--fresh` runs on testnet, each friendbot-funding 5 new accounts, adding 4 USDC trustlines and buying 20 USDC for the faucet on the DEX (run 1 trustline `a7c18f67…ff73`, USDC `d3706f0f…cfc5`; run 2 trustline `ad53d462…387e`, USDC `dac86b56…5033`); a rerun on the same file changed nothing; the written file parses with the merchants schema; `scripts/lib/env-file.test.ts` (5 tests)
 - [x] **R4.02** `P0` Merchants server skeleton (Hono, `env.ts` zod) on :8787 · Needs: R1.05 · Done when: boots with `.env`; refuses to boot with a bad one · Evidence: Penny-merchants `053db9f` (PennyWallet/Penny-merchants#1): `env.test.ts`; booted with throwaway test keys → `GET /ping` 200; booted without `.env` → exit 1 listing 17 keys. Core portability fix found here: Penny-core `fa237ec` (PennyWallet/Penny-core#9)
 - [ ] **R4.03** `P0` `GET /article/:slug`: x402, 0.05 USDC · Req: M1 · Needs: R4.02, R4.12 · Done when: Penny pays it on testnet (tx hash)
 - [ ] **R4.04** `P1` `GET /ai/answer`: MPP charge, 0.02 USDC, canned answers labeled · Req: M2 · Needs: R4.02, R3.06 · Done when: Penny pays it on testnet (tx hash) · Moved P0→P1 at G1 (D22, user)
@@ -171,6 +171,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R4.09** `P0` `GET /`: index with links, payment links and QR codes · Done when: all links work from a phone on the same network
 - [ ] **R4.10** `P0` `scripts/demo.ts` + `pnpm demo`: health check, then merchants + web, extension build · Needs: R4.08 · Done when: one command starts everything and prints the URLs
 - [ ] **R4.12** `P0` **In-process x402 facilitator** (`apps/merchants/src/facilitator.ts`, D23): official `x402Facilitator` + `@x402/stellar` scheme, `FACILITATOR_SECRET` fee key (setup funds it), `FACILITATOR_MAX_FEE_STROOPS` (default 5,000,000), and a filter that drops only `spending_limit_enforced` events from `SPENDING_LIMIT_POLICY` before the stock check · Req: M1, M3 · Needs: R4.02, R4.01 · Done when: unit test with a recorded simulation shows the policy event passes and any other extra event still fails; a test fails if the library's private method disappears; a smart-account payment settles on testnet (tx hash)
+- [ ] **R4.13** `P0` Correct `Constraints.md` §1.1: "Only `pnpm setup` writes it" → `pnpm run setup` (plain `pnpm setup` is pnpm's built-in) · Needs: the user's OK (protected file) · Done when: the line is fixed
 - [ ] **R4.11** `P1` `GET /drain`: repeating 0.09 USDC demo · Req: M4 · Done when: budget and rate limit visibly stop it
 
 ---
@@ -212,7 +213,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 - [ ] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx
 - [ ] **R7.02** `P0` `scripts/integration.ts` + `pnpm test:integration`: create, add device, x402, over-cap fails, revoked fails; prints hashes · Done when: runs green twice on testnet
-- [ ] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any)
+- [ ] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm run setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any)
 - [ ] **R7.04** `P0` Performance check: auto-pay round trip < 5 s, approval sheet < 500 ms · Done when: measured numbers recorded
 - [ ] **R7.05** `P0` Security pass: every `Constraints.md` check, `ARCHITECTURE.md` §11 table, secrets scan, dependency list vs allowlist · Done when: findings fixed or logged as tasks
 
@@ -267,6 +268,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R4.01 (done), R4.13 (new) | `pnpm run setup` builds `.env` from an empty testnet (keys, friendbot, trustlines, DEX USDC for the faucet, shared-contract checks); ran twice with fresh keys. `scripts/` is now the package `@penny/scripts` (T20, allowlist row approved by the user). Docs now say `pnpm run setup`, since `pnpm setup` is pnpm's built-in. Merchants: `RELAYER_API_KEY` optional (Penny-merchants PR #2) |
 | 2026-12-21 | Claude (as Teescom) | R4.02 (done) | Merchants zod env (core public schema + server secrets) and Hono skeleton that refuses a bad env; core key store made to compile under Node; Penny-merchants PR #1, Penny-core PR #9 |
 | 2026-12-21 | Claude (as Teescom) | R3.17 (done) | `createPenny(platform, config, chainIo)` and the public API (internals private); Phase 3 is built and unit-tested, with only the R3.18 testnet run left; core: 174 tests; Penny-core PR #8 |
 | 2026-12-21 | Claude (as Teescom) | R3.13 (done), R3.18 (new) | Payment pipeline: sign once with payload persisted before send, retry resends the stored payload, price change re-asked with `price_changed`, unknown on lost response; x402 builder on the official client; new R3.18 for its testnet run; core: 168 tests; Penny-core PR #7 |

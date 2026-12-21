@@ -151,9 +151,10 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - Replaces the earlier merchant-allowlist idea.
 
 ### 5.5 Rebuild from an empty testnet (CH10)
-`pnpm setup` must succeed on a freshly reset testnet:
-- Generates and friendbot-funds the faucet, merchant and relayer-source accounts.
-- Creates **USDC trustlines** for every G-address that receives USDC (merchants, faucet), then funds the faucet with testnet USDC (one documented manual step if the USDC faucet needs a browser).
+`pnpm run setup` must succeed on a freshly reset testnet. (`pnpm setup` without `run` is pnpm's own built-in command and never reaches our script.)
+- Generates and friendbot-funds the facilitator, faucet and three merchant accounts. Keys are written to `.env` (mode 600) right after they are generated, so a failure later never loses funded keys; reruns keep them, and `--fresh` replaces them. Hand-entered values (`RELAYER_API_KEY`) always survive a rerun.
+- Creates **USDC trustlines** for every G-address that receives USDC (merchants, faucet), then funds the faucet with testnet USDC bought on the **testnet DEX** with friendbot XLM (spike R2.10). If the DEX has no liquidity, setup stops and names the one manual step: send USDC to the faucet address, then rerun.
+- `RELAYER_API_KEY` is not generated: it is pasted in by hand, and while it is empty `/relay` stays off (R2.12).
 - Reads shared contract IDs (verifiers, spending-limit policy, account WASM hash) from config, checks they exist on-chain, and fails with a clear message if SDF has redeployed them.
 - Deploys our own contracts (site-budget, if built) and **extends their TTL**.
 - Never relies on IDs or hashes from a previous run. The README's transaction hashes are evidence, not dependencies.
@@ -521,7 +522,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `GET /health` | none | none | Checks RPC, facilitator, relayer, faucet balance and merchant trustlines (B12) |
 | `GET /` | none | none | Index page with links, "Pay with Penny" payment links and QR codes |
 
-Each merchant has its own testnet `payTo` G-address with a USDC trustline, created by `pnpm setup`.
+Each merchant has its own testnet `payTo` G-address with a USDC trustline, created by `pnpm run setup`.
 
 ---
 
@@ -634,7 +635,7 @@ MERCHANT_*_SECRET=…          # secrets
 
 ```
 pnpm install
-pnpm setup      # works on an empty testnet: keys, friendbot, trustlines, faucet USDC, contract checks, TTLs, .env
+pnpm run setup      # works on an empty testnet: keys, friendbot, trustlines, faucet USDC, contract checks, TTLs, .env
 pnpm demo       # health check, then merchants (:8787) + PWA (:5173) + extension build in apps/extension/.output/chrome-mv3
 ```
 Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", then use the merchant index page at `:8787`. Loading the extension unpacked is the second act. If `pnpm demo` reports an external service down, the README lists what still works.
@@ -709,7 +710,7 @@ Ordered by how likely and how damaging, worst first.
 **B4. Testnet resets or state expires before judging.**
 - *Why:* Stellar testnet is reset periodically, which wipes every contract, account and transaction hash. Separately, contract instance and policy storage have TTLs; data left alone long enough gets archived and needs restoring before use. Judging happens after Dec 29, possibly weeks later.
 - *Find out:* check the published testnet reset schedule now.
-- *Mitigation:* `pnpm setup` must work from a **completely empty testnet**: create and fund everything and read the shared contract IDs (verifiers, policy) from config, with a clear error if they've moved. README transaction hashes are evidence, but the demo can't depend on them still existing. Extend TTLs for demo contracts in setup.
+- *Mitigation:* `pnpm run setup` must work from a **completely empty testnet**: create and fund everything and read the shared contract IDs (verifiers, policy) from config, with a clear error if they've moved. README transaction hashes are evidence, but the demo can't depend on them still existing. Extend TTLs for demo contracts in setup.
 
 **B5. `bigint` breaks at serialization boundaries.**
 - *Why:* `chrome.runtime.sendMessage` and `JSON.stringify` throw on `bigint`. The CLI's JSON store can't hold it. IndexedDB can store `bigint` values but not use them as index keys.

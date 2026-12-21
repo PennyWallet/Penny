@@ -104,7 +104,7 @@
 - Stellar CLI `stellar-<name>` plugin resolution (P1).
 
 ## Commands
-- `pnpm setup` → works on an empty testnet: keys, friendbot, trustlines, faucet USDC, contract checks, TTLs, `.env`
+- `pnpm run setup` → works on an empty testnet: keys, friendbot, trustlines, faucet USDC, contract checks, TTLs, `.env`
 - `pnpm demo` → health check, merchants + PWA + extension build
 - `pnpm test` (unit) · `pnpm test:integration` (testnet, needs `.env`)
 

@@ -58,7 +58,7 @@ Penny becomes the **micropayment layer of the web**, for both people and agents.
 - G2. Pay **both x402 and MPP (charge)** requests from the same wallet. *(MVP ships x402; MPP charge moved to P1 at gate G1 on 2026-12-21, D22: the released `@stellar/mpp` can't pay from a smart account yet.)*
 - G3. **Spending limits enforced on-chain**: even a compromised client can't spend past the daily cap. Shown with failing transactions in the README.
 - G4. **Two surfaces done well**: web app and extension, from one shared core.
-- G5. Judges can clone it, run `pnpm setup && pnpm demo` on an empty testnet, and see real testnet transactions.
+- G5. Judges can clone it, run `pnpm run setup && pnpm demo` on an empty testnet, and see real testnet transactions.
 
 ### Non-goals (hackathon)
 - Mainnet and real money (testnet only; the smart-account kits are unaudited)
@@ -152,7 +152,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 | M3 | Paid file download: x402, 0.25 USDC (above the auto-pay limit, so it always asks) | P0 |
 | M4 | "Drain" demo page that tries to pay 0.09 USDC in a loop, to show the site budget and rate limit stopping it | P1 |
 | M5 | Testnet faucet endpoint: 2 USDC per claim, one claim per 10 minutes per wallet | P0 |
-| M6 | `pnpm setup` works on a **freshly reset testnet**: keys, funding, USDC trustlines for merchants, contract checks, TTL extension | P0 |
+| M6 | `pnpm run setup` works on a **freshly reset testnet**: keys, funding, USDC trustlines for merchants, contract checks, TTL extension | P0 |
 | M7 | Health check at start-up naming any external service that's down (RPC, facilitator, relayer, faucet balance) | P0 |
 
 ## 8. Key user flows
@@ -194,7 +194,7 @@ Web app → Devices → "Chrome extension" → Revoke → passkey → the extens
 ## 10. Success metrics
 
 **Hackathon (judging: working product 30 / innovation 25 / market fit 25 / code quality 20)**
-- A judge runs `pnpm setup && pnpm demo` and completes F1–F5 without help.
+- A judge runs `pnpm run setup && pnpm demo` and completes F1–F5 without help.
 - The README links real testnet transactions: an x402 payment, an MPP payment (only if P1 MPP ships), an over-cap failure, a revoked-device failure, and (if L8 ships) a site-budget failure. The failures prove the limits are on-chain.
 - Unit tests cover parsing both protocols, every rule in the approval logic, amount handling and the payment queue.
 
@@ -209,7 +209,7 @@ Web app → Devices → "Chrome extension" → Revoke → passkey → the extens
 |---|---|
 | Facilitator or MPP server rejects smart-account payers, or fees are mis-estimated | Day 1 go/no-go. Fallbacks: delegated G-address signers, then a small "pocket money" float per device. The README says which shipped. |
 | Passkeys can't be used outside the web app's domain | By design: the passkey lives only in the web app; other surfaces pair |
-| Testnet resets or state expires before judging | `pnpm setup` rebuilds from an empty testnet; README hashes are evidence, not dependencies |
+| Testnet resets or state expires before judging | `pnpm run setup` rebuilds from an empty testnet; README hashes are evidence, not dependencies |
 | Shared testnet services are down during judging | Start-up health check; README lists external dependencies and what still works |
 | An extension can't attach headers to every request | GET page loads only; viewer-page fallback |
 | Judges won't install an extension | Lead with the web app and payment links |
@@ -224,7 +224,7 @@ Summary only. The detailed task list, dependencies, gates and live status are in
 |---|---|
 | Dec 21–22 | **Spike (go/no-go):** passkey wallet, device key under the spending-limit policy, one x402 and one MPP payment from the smart account; check that cap usage is readable and how keys plug into the kit. Decide on the fallback and on L8. |
 | Dec 23 | `core`: adapters, validation, approval logic, queue, sign-once receipts, amount handling, plus unit tests |
-| Dec 24 | `pnpm setup` from an empty testnet, demo merchants, faucet, relayer proxy, health check; web app onboarding |
+| Dec 24 | `pnpm run setup` from an empty testnet, demo merchants, faucet, relayer proxy, health check; web app onboarding |
 | Dec 25 | Web app: approval sheet, payment links, devices, history; pairing approval page; F1, F3–F5 end to end in the web app |
 | Dec 26 | Extension: pairing, GET 402 detection, approval window, retry, popup; F2–F6 |
 | Dec 27 | Revoke (F7) and the scripted integration run; then L8 (Rust site budget) if the spike passed, otherwise the CLI (P1) |
@@ -247,7 +247,7 @@ Summary only. The detailed task list, dependencies, gates and live status are in
 |---|---|---|---|
 | 1 | "Payment failed" on every merchant, even though the wallet has money | Facilitator or MPP server rejects smart-account payers (B1, B2) | Day 1 go/no-go. Fallback is a "pocket money" key with a small float, stated in the README |
 | 2 | The extension asks for a passkey and nothing happens | Passkeys are tied to the PWA's domain (B3) | Extension pairs through the PWA; all passkey moments happen in the PWA |
-| 3 | A judge opens the project in January and nothing works | Testnet reset or archived state (B4) | `pnpm setup` rebuilds everything from scratch |
+| 3 | A judge opens the project in January and nothing works | Testnet reset or archived state (B4) | `pnpm run setup` rebuilds everything from scratch |
 | 4 | Charged twice for one article | Unsafe retry (B11) | Sign once per request; never re-sign automatically |
 | 5 | "Expired" after leaving the approval open | Signature lifetime (B7) | Sign only after approval; clear "request expired, try again" |
 | 6 | Payment stuck at "pending" forever | Extension worker killed (B8) | Reconcile pending payments when the extension wakes up |
