@@ -189,6 +189,8 @@ adapter.buildRetry(req, signed) → fetch(url, retryInit)
 
 The public entry point is `penny.fetch(url, init, { approver, surface })`. Everything else is internal.
 
+`createPenny(platform, config, chain)` builds it. `chain: ChainIo` (`reader`, `rules`, `clock`, `lookup`) is injected because spending-limit and rule reads go through the kit, which each app configures; `rpcChainReader` and `rpcLedgerClock` help build it. One device signer lives per device for the instance, so the sign-once guard spans calls.
+
 ### 6.2 Protocol adapters
 
 ```ts
