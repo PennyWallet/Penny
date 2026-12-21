@@ -376,6 +376,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## T26. Horizon testnet is a configured endpoint, passed to `@x402/stellar` (2026-12-22, R7.08, chosen by the user)
+- **Context:** profiling a payment (R7.07) showed `@x402/stellar` 2.34's exact client calling Horizon testnet (`GET /ledgers`, ~0.8 s) on every payment to estimate ledger close time. With no `horizonUrl` it uses its own default, a host outside Penny's config (Constraints §3.2).
+- **Choice:** `HORIZON_URL` (testnet Horizon) is a required public key in core's config schema and `.env.example`, in both build-time allowlists, and passed to `ExactStellarScheme` as `horizonUrl`. `setup` merges it into an existing `.env`.
+- **Why:** every network call Penny makes is now a configured endpoint, checked with a fetch-timing run. The library's estimate only proposes an expiry; core's signing session still clamps it to its own RPC-based limit (≤ 120 s), so nothing safety-relevant depends on Horizon. If Horizon is down, the library falls back to 5 s ledgers.
+- **Rejected:** *pointing `horizonUrl` at our RPC so the call fails fast* (a deliberate dud request on every payment); *leaving the default and documenting it* (an endpoint outside config).
+- **Not in `/health`:** Horizon being down doesn't break payments, and the health check has no "warning" level, so it isn't listed there.
+- **Revisit if:** `@x402/stellar` lets the caller pass the expiry or skip the estimate; then drop the key.
+
 ## T25. The extension pays through the tab: core's pipeline unchanged, a "tab transport" sends the retry (2026-12-21, R6.02–R6.07)
 - **Choice:** the worker runs the same `penny.fetch` as the PWA, with a platform `fetch` that, for the one paid retry of a URL a tab is waiting on, doesn't send the request itself. Instead it adds a single-use `declarativeNetRequest` session rule that sets the payment header(s) on that tab's next main-frame request for that exact URL, reloads the tab, and gives the pipeline the status and headers the **tab** received (`src/worker/tab-transport.ts`). All other requests are plain fetches.
 - **Why:** the pipeline's safety (sign once, persist the signed payload before sending, never re-sign) stays in one tested place, and the page the user is looking at is the one that gets the paid content. The receipt is decided from the same `PAYMENT-RESPONSE` header as on the PWA.

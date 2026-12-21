@@ -77,7 +77,7 @@ The extension only pays **page loads (GET)**, and only for the top-level page. A
 
 The Stellar SDK and the smart-account kit ship with mainnet defaults (Horizon and an indexer). Penny turns those off and never calls them. The repo's CI checks for mainnet strings and endpoints.
 
-**Known issue:** while building a payment, the official `@x402/stellar` client calls **Horizon testnet** once to estimate ledger time. Penny doesn't rely on the answer, because it limits the signature's expiry itself. That call is being removed ([R7.08](ROADMAP.md)).
+**Endpoints:** Penny calls only the endpoints in its config: Soroban RPC, Horizon testnet, the demo's relayer and the merchants. Horizon is used by the official `@x402/stellar` client to estimate ledger time while building a payment. Penny doesn't rely on that answer, because it limits the signature's expiry itself ([Decision T26](Decision.md)).
 
 **Speed:** a payment takes about 10–15 s on testnet. Most of that is the merchant's facilitator waiting for the transaction to land in a ledger, since Penny shows the content only after it's settled. The details are in [`docs/spike-notes.md`](docs/spike-notes.md).
 

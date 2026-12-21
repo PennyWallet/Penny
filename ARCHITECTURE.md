@@ -612,6 +612,7 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 ```
 NETWORK=stellar:testnet
 RPC_URL=https://soroban-testnet.stellar.org
+HORIZON_URL=https://horizon-testnet.stellar.org   # only for @x402/stellar's ledger-time estimate (T26)
 USDC_SAC=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
 ACCOUNT_WASM_HASH=c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1
 WEBAUTHN_VERIFIER=…          # from the kit's deployment docs; checked on-chain by setup
@@ -656,7 +657,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T25**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T26**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
