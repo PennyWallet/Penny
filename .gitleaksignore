@@ -1,0 +1,6 @@
+# False positives approved by the user on 2026-12-21 (Decision.md X3). Public on-chain IDs, not secrets:
+# the WebAuthn verifier contract ID (spike notes line 14, spike lib/common.ts line 34) and a testnet
+# transaction hash (spike notes line 60). Add a line only with the user's OK; never ignore a whole rule or path.
+b651f5b3cd2a100934d13c2a6d6785db6755ca28:docs/spike-notes.md:generic-api-key:14
+b651f5b3cd2a100934d13c2a6d6785db6755ca28:scripts/spike/lib/common.ts:generic-api-key:34
+b651f5b3cd2a100934d13c2a6d6785db6755ca28:docs/spike-notes.md:generic-api-key:60

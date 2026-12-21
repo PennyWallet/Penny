@@ -27,7 +27,7 @@ Revisit if: the condition that should reopen it
 |---|---|
 | Architecture and security patterns | D1–D22 |
 | Tech stack and libraries | T1–T19 |
-| Exceptions to `Constraints.md` | X1… (none yet) |
+| Exceptions to `Constraints.md` | X1–X3 |
 
 ---
 
@@ -367,6 +367,14 @@ Accepted · 2026-12-21
 # Exceptions to `Constraints.md`
 
 Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
+
+## X3. Ignore three gitleaks false positives by fingerprint (2026-12-21)
+- **Rule:** Constraints.md §1.3 (secret-scanning config needs the user's OK); §3.3 (never weaken checks).
+- **Change:** a new `.gitleaksignore` lists exactly three findings from commit `b651f5b`, all `generic-api-key`: the WebAuthn verifier **contract ID** `CC7EKIHQ…OM3F` (`docs/spike-notes.md:14`, `scripts/spike/lib/common.ts:34`) and a testnet **transaction hash** (`docs/spike-notes.md:60`). They are public on-chain values flagged because "auth"/"passkey" appear on the same line.
+- **Approval:** the user, 2026-12-21 ("Yes, add it"), choosing per-finding fingerprints over a broader `.gitleaks.toml` allowlist.
+- **Why this shape:** gitleaks scans all history, so editing the files cannot clear the findings and rewriting history is forbidden. Fingerprints skip only these three lines in that one commit; every other match, rule and path is still scanned.
+- **Evidence:** gitleaks 8.30.1 (checksum-verified) reports "no leaks found" for the hub and all four submodules with the ignore file in place.
+- **Revisit if:** false positives keep recurring on Stellar IDs; then ask the user about a narrow regex allowlist for contract IDs and tx hashes.
 
 ## X2. Install `@stellar/mpp` + `mppx` despite the SDK peer range and the `viem` ban (2026-12-21)
 - **Rules:** Constraints.md §2.1 lists `@stellar/mpp`/`mppx` as pending R1.11; §2.2 blacklists other blockchain SDKs (`viem`) and second SDK versions.

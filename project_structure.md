@@ -29,6 +29,7 @@ penny/
 ├─ .gitignore
 ├─ .gitmodules                    # the four component repos (D20): packages/, apps/web, apps/extension, apps/merchants
 ├─ .gitleaks.toml                 # secret-scanning config
+├─ .gitleaksignore                # fingerprints of user-approved gitleaks false positives only (X3)
 ├─ .nvmrc                         # 22.13 (pnpm 11.17 needs >= 22.13)
 ├─ .npmrc                         # strict engines, single SDK copy
 ├─ package.json                   # root scripts: setup, demo, test, test:integration, typecheck, lint, format

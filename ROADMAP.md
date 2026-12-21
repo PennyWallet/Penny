@@ -50,12 +50,12 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 20% (17 of 84 P0 tasks done, 7 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 21% (18 of 85 P0 tasks done, 7 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
 | 0. Planning docs | Dec 21 | n/a (8 of 10 tasks done) | n/a | 🟡 Almost done |
-| 1. Repo bootstrap | Dec 21–22 | 8 / 13 (5 in progress) | 0 / 0 | 🟡 In progress |
+| 1. Repo bootstrap | Dec 21–22 | 9 / 14 (5 in progress) | 0 / 0 | 🟡 In progress |
 | 2. Testnet spike + gate G1 | Dec 21–22 | 9 / 12 (1 cut) | 0 / 0 | 🟡 G1 passed; R2.09, R2.12, R2.13 left |
 | 3. `packages/core` | Dec 23 | 0 / 16 (2 in progress) | 0 / 1 | 🟡 Started (data models, test plans) |
 | 4. Setup + demo merchants | Dec 24 | 0 / 9 | 0 / 2 | ⚪ Stubs only |
@@ -64,7 +64,7 @@ The repo is **100% ready** when all of these are true:
 | 7. Proof + hardening | Dec 27 | 0 / 5 | 0 / 0 | ⚪ Not started |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **17 / 84** | **0 / 13** | |
+| **Total** | | **18 / 85** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -111,6 +111,7 @@ The repo is **100% ready** when all of these are true:
 - [x] **R1.11** `P0` **Resolve the MPP SDK conflict (user decision).** `@stellar/mpp` 0.7.1 (latest) declares peers `@stellar/stellar-sdk ^15.1.0` (we pin 17.4 for the kit and x402) and `mppx ^0.6.29`; `mppx` requires `viem` (blacklisted in `Constraints.md` §2.2). Options: (a) install with an exception: accept the SDK peer mismatch under our 17.4 override + allow `viem` only where `mppx` needs it, and prove it works in the spike (R2.06); (b) drop MPP to P1 and ship x402 only; (c) wait for an `@stellar/mpp` release on SDK 17. · Req: PAY1, M2 · Blocks: R2.06, R3.06, R4.04 · Done when: the user picks an option and it is recorded in `Decision.md` · Evidence: user chose (a) "Test MPP in spike" 2026-12-21; Decision.md **X2**; installed `@stellar/mpp` 0.7.1 + `mppx` 0.6.31 in core and merchants (single SDK 17.4.0 kept); all MPP entry points load and the client types compile offline. Testnet proof moves to R2.06
 - [x] **R1.12** `P0` **Split into five repos (user request, D20):** hub `Teescom/Penny` + submodules `penny-core` (`packages/`), `penny-web`, `penny-extension`, `penny-merchants` (`apps/*`), history kept via `git subtree split`; each component has README, AGENTS/CLAUDE pointer, `.gitignore`, `commit-msg` hook requiring a task ID, repo-local Teescom identity and credential helper; hub CI checks out submodules (X1); `prepare` enables hooks everywhere · Done when: a fresh `git clone --recurse-submodules` installs and passes typecheck, lint and test · Evidence: repos created public on Teescom 2026-12-21; component commits `dcc831c` (core), `5b26395` (web), `fac5abd` (extension), `f18f28b` (merchants); fresh-clone check recorded in the update log
 - [x] **R1.13** `P0` **Move the repos into the PennyWallet org (user request, D21):** transfer and rename to `PennyWallet/Penny`, `Penny-core`, `Penny-web`, `Penny-extension`, `Penny-merchants`; add `PennyWallet/.github` org profile; update `.gitmodules`, READMEs and docs; repoint clones · Done when: a fresh `git clone --recurse-submodules https://github.com/PennyWallet/Penny.git` installs and passes checks, and CI is green · Evidence: transfers done 2026-12-21 (all public); org profile commit `233328c`; fresh `git clone --recurse-submodules` of PennyWallet/Penny (`2475b21`) installs and passes typecheck, lint, test. **CI red (run 50799305725):** only the gitleaks step fails, because `gitleaks-action` needs a license key for organization repos; every other step passes. User chose the gitleaks CLI; workflow now runs gitleaks v8.30.1 (checksum-verified) over the hub and all four submodules (X1 change 2). **CI green: run 50799974050** on `4994ed2`; gitleaks checksum OK, 23 commits across 5 repos scanned, no leaks
+- [x] **R1.14** `P0` **Clear the gitleaks false positives on PR #1 (user-approved, X3):** CI failed with "leaks found: 3"; all three are public on-chain IDs (WebAuthn verifier contract ID, a testnet tx hash) in commit `b651f5b`. Ignore them by exact fingerprint in `.gitleaksignore` · Done when: gitleaks passes on the hub and all submodules · Evidence: local gitleaks 8.30.1 (checksum OK): no leaks in all 5 repos; Decision.md X3
 
 ---
 
@@ -264,6 +265,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R1.14 (new, done) | PR #1 CI failed at gitleaks on three false positives (public contract ID and tx hash); user approved ignoring exactly those fingerprints in `.gitleaksignore` (X3); local scan of all 5 repos clean |
 | 2026-12-21 | Claude (as Teescom) | R2.11 (done, G1 passed); R2.06 (cut); R3.06, R4.04, R6.09 (P0→P1); R8.07 (new); R7.02 (scope) | User chose "MPP to P1, x402 only" at G1 (D22): main path confirmed for x402; PRD, ARCHITECTURE, ESSENTIALS and spike notes updated; facilitator choice still open (R2.13) |
 | 2026-12-21 | Claude (as Teescom) | R2.01–R2.05, R2.07, R2.08, R2.10 (done); R2.06 (blocked); R2.11 (in progress); R2.12, R2.13 (new) | Day 1 testnet spike: smart account + device rule; x402 settles from the C-address with the device key (needs a higher facilitator fee ceiling and the policy event allowed); over-cap fails on-chain; WebCrypto non-extractable key signs; MPP 0.7.1 crashes on SDK 17.4; fixtures and spike notes recorded; G1 waits on the user |
 | 2026-12-21 | Claude (as Teescom) | R1.13 (done) | CI green in the PennyWallet org (run 50799974050); gitleaks CLI scanned all 5 repos, no leaks |
