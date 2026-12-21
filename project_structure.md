@@ -275,6 +275,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ integration.ts                 # [P0] scripted testnet run; prints tx hashes (incl. on-chain failures)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
+   ├─ 09-pennyfetch.ts            # R3.18: createPenny().fetch pays the real article route on testnet (core key store, decide, sign once)
    ├─ 08-health.ts                # R4.08: GET /health on the real app against testnet (one check made to fail on purpose)
    ├─ 07-faucet.ts                # R4.06: claims 2 USDC from the real faucet route on testnet, then shows the 429
    ├─ 06-article.ts               # R4.03, R4.05: pays a route (default /article/hello-paid-web) on the real merchants app on testnet
