@@ -497,7 +497,7 @@ Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `d
 3. Decide → approve if needed → enqueue → sign once.
 4. Install a **`declarativeNetRequest` session rule** that adds the payment header(s) to requests for that exact URL, single-use (removed after the first match or after 30 s).
 5. `chrome.tabs.reload(tabId)`. If the reloaded response is a 402 with a different price, re-ask (E10).
-**[VERIFY]** If header injection is unreliable for a merchant, fall back to showing the paid response from the background fetch in an extension page (`viewer.html`).
+How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab transport" as its `fetch`; the pipeline's one paid retry becomes the header rule + reload, and the tab's response decides the receipt. **[VERIFY]** If header injection is unreliable for a merchant, fall back to showing the paid response from the background fetch in an extension page (`viewer.html`).
 
 Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, which aren't supported yet."
 
@@ -656,7 +656,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T24**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T25**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|

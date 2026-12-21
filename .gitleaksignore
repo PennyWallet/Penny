@@ -13,3 +13,5 @@ f5a274c3a503fe5ba91d76a1bfee017ecbc52e3d:core/src/config/schema.test.ts:generic-
 d078674ac4cc769d8b5b9c63ce7f57ee7c24b6c0:wxt.config.ts:generic-api-key:34
 fa2ec1cf84ccbd926e33403b4ceb8be267839f09:test/test-env.ts:generic-api-key:15
 053db9fbdc4a87604f04936da1c3b8fac1604a8f:src/env.test.ts:generic-api-key:18
+# One more, approved by the user on 2026-12-21 (Decision.md X4, addendum): the same verifier contract ID in the extension's pairing test config.
+bf8cdb381d52cd57603da05c1e59d339d73f8413:src/worker/pairing.test.ts:generic-api-key:12

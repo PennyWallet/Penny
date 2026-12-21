@@ -376,6 +376,19 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## T25. The extension pays through the tab: core's pipeline unchanged, a "tab transport" sends the retry (2026-12-21, R6.02–R6.07)
+- **Choice:** the worker runs the same `penny.fetch` as the PWA, with a platform `fetch` that, for the one paid retry of a URL a tab is waiting on, doesn't send the request itself. Instead it adds a single-use `declarativeNetRequest` session rule that sets the payment header(s) on that tab's next main-frame request for that exact URL, reloads the tab, and gives the pipeline the status and headers the **tab** received (`src/worker/tab-transport.ts`). All other requests are plain fetches.
+- **Why:** the pipeline's safety (sign once, persist the signed payload before sending, never re-sign) stays in one tested place, and the page the user is looking at is the one that gets the paid content. The receipt is decided from the same `PAYMENT-RESPONSE` header as on the PWA.
+- **Also:**
+  - approvals open `approve.html` in a small window and answer over a runtime port, which keeps the MV3 worker alive while the user decides; one window per site; closing it is a "no".
+  - pairing opens a small window with the device's code next to the PWA tab.
+  - the PWA's answer is accepted only from the PWA origin and checked on-chain before anything is saved.
+  - a tab + URL is handled once per minute, so a page that keeps answering 402 can't loop.
+  - header rules are removed after use, swept on startup and every minute (`alarms`).
+  - zod added to the extension (allowlisted everywhere) for message checks.
+- **Rejected:** *paying in the background and showing the content in `viewer.html`* (kept as the fallback ARCHITECTURE §8.2 allows; not needed unless header injection fails); *a second payment path in the extension* (would duplicate the sign-once logic).
+- **Revisit if:** the manual run (R6.08) shows header injection failing for a merchant.
+
 ## T24. Extension permissions, approved by the user (2026-12-21, R6.01; Constraints.md §1.3)
 - **Approved by the user in chat on 2026-12-21:** the trimmed permission list, and site access of "demo merchants + per-site opt-in".
 - **Choice:**
@@ -438,6 +451,7 @@ Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval
   - the extension's RSA **public** key in `wxt.config.ts:34`, which is public by design (T24).
 - **Change:** seven more lines in `.gitleaksignore`, one per finding (commit:file:rule:line). No rule, path or regex is ignored, and any other match still fails CI.
 - **Evidence:** with the file in place, gitleaks reports "no leaks found" for the hub and all four submodules.
+- **Addendum (2026-12-21, approved by the user):** an eighth line for the same verifier ID in Penny-extension `src/worker/pairing.test.ts:12` (commit `bf8cdb38`). New test configs should use made-up contract IDs, not the real verifier, so this stops recurring.
 - **Revisit if:** the verifier ID keeps tripping the generic rule in new files; then ask the user about a narrow regex allowlist for `C…` contract IDs.
 
 ## X3. Ignore three gitleaks false positives by fingerprint (2026-12-21)
