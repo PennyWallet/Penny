@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 64% (58 of 91 P0 tasks done, 8 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 65% (59 of 91 P0 tasks done, 8 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -60,11 +60,11 @@ The repo is **100% ready** when all of these are true:
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 9 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
-| 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | 🟡 Permissions approved (T24); manifest builds; load-unpacked check left (R6.01) |
+| 6. Extension | Dec 26 | 1 / 8 | 0 / 2 | 🟡 Manifest approved and loaded unpacked by the user (R6.01); worker and popup next |
 | 7. Proof + hardening | Dec 27 | 2 / 6 | 0 / 0 | 🟡 Integration green twice (R7.02); security pass done (R7.05), Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **58 / 91** | **0 / 13** | |
+| **Total** | | **59 / 91** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -198,7 +198,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 ## 10. Phase 6: Extension (Dec 26)
 
-- [~] **R6.01** `P0` WXT scaffold; manifest with minimal permissions, `externally_connectable` (PWA origin), fixed `key`, `incognito: not_allowed` · Req: S5 · Done when: loads unpacked; permissions reviewed against `Constraints.md` §1.3 · Progress: permissions approved by the user 2026-12-21 (Decision T24) and written to `wxt.config.ts`; `wxt build` gives a manifest with exactly that list; fixed key → ID `efghkpaamaajflddokelkoifbnekblel`; pages mount with the shared design system; extension typecheck and lint pass. Left: load unpacked in Chrome (branded Chrome ignores `--load-extension`, so it can't be checked headlessly: it needs a person at `chrome://extensions`)
+- [x] **R6.01** `P0` WXT scaffold; manifest with minimal permissions, `externally_connectable` (PWA origin), fixed `key`, `incognito: not_allowed` · Req: S5 · Done when: loads unpacked; permissions reviewed against `Constraints.md` §1.3 · Progress: permissions approved by the user 2026-12-21 (Decision T24) and written to `wxt.config.ts`; `wxt build` gives a manifest with exactly that list; fixed key → ID `efghkpaamaajflddokelkoifbnekblel`; pages mount with the shared design system; extension typecheck and lint pass. Left: load unpacked in Chrome (branded Chrome ignores `--load-extension`, so it can't be checked headlessly: it needs a person at `chrome://extensions`) · Evidence: Penny-extension #1 (merged); the user loaded it unpacked in Chrome on 2026-12-21 and confirmed the ID (`efghkpaamaajflddokelkoifbnekblel`) and the permissions match T24
 - [ ] **R6.02** `P0` Background worker: core init, store, reconcile in-flight receipts on startup · Req: B8 · Needs: R3.12 · Done when: killing the worker mid-payment leaves no stuck `pending`
 - [ ] **R6.03** `P0` Pairing from the extension (code → PWA `/approve` → callback → on-chain verify) · Req: L2 · Needs: R5.07 · Done when: F2 works
 - [ ] **R6.04** `P0` 402 detection on `main_frame` **GET** + background re-fetch; clear message for non-GET 402s · Req: S2, PAY1 · Done when: GET 402s handled; a POST 402 shows the message
@@ -213,7 +213,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 ## 11. Phase 7: Proof and hardening (Dec 27)
 
-- [ ] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx · Note (R7.05): today a revoked key's payment shows "Could not sign the payment"; recognise the chain's `Error(Auth, InvalidAction)` and show the device as disconnected
+- [~] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx · Note (R7.05): today a revoked key's payment shows "Could not sign the payment"; recognise the chain's `Error(Auth, InvalidAction)` and show the device as disconnected · Progress: core and PWA done. `wallet/revocation.ts`: on `Error(Auth, InvalidAction)` the device reads its own rule; only if it's gone is the device marked revoked and the error DEVICE_REVOKED (an over-cap refusal looks the same but keeps its rule). `/pay` shows "This browser can't pay right now" with "Set it up again". Testnet: `pnpm test:integration` (2026-12-21, wallet `CDK4XMRMYMT5PVE3DKSBOIWWJWTZX4DR6RKZOM6QEDNFJNEQROFIPTRO`): revoke `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447`, then the key's payment → DEVICE_REVOKED and local device revoked; the over-cap refusal in the same run stayed a plain refusal; balance moved 0.00 both times. Tests: `revocation.test.ts` (4). Left: the extension shows "disconnected" (needs R6.02–R6.07)
 - [x] **R7.02** `P0` `scripts/integration.ts` + `pnpm test:integration`: create, add device, x402, over-cap fails, revoked fails; prints hashes · Done when: runs green twice on testnet · Evidence: green twice on testnet against `pnpm demo` (2026-12-21). Run 1: wallet `CBLXCZTA…ZOUM` deploy `4e12e318e801913755f84b79905b42f686a3f7063c54c386c9eaece266e322a1`, rule `be7dbd13…195b`, faucet `81bc18f9…09bc`, article `d62304fe09b7c351f44aebb50e8284118332768ec5ccda655439962eb0a071c0`, over-cap refused by the chain (`Error(Auth, InvalidAction)`, client fooled on purpose), revoke `6c9ce087…49bd8`, revoked key refused by the chain. Run 2: wallet `CCTIIGLK…UXY7` deploy `3020b00d…a378`, rule `15f6bc44…e36e`, faucet `f95dee0b…e544`, article `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, over-cap and revoked refused by the chain, revoke `0b740840…d7dd9`. Balance moved 0.00 on both refusals. MPP not included (P1, D22)
 - [ ] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm run setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any)
 - [ ] **R7.04** `P0` Performance check: auto-pay round trip < 5 s, approval sheet < 500 ms · Done when: measured numbers recorded
@@ -271,6 +271,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R7.01 (in progress), R6.01 (done) | A revoked device now learns it was disconnected: auth refusal + its rule gone on-chain → marked revoked, DEVICE_REVOKED (over-cap refusals unaffected); `/pay` explains it. Integration 10/10 on testnet (revoke `031686d1…b447`). R6.01 done: the user loaded the extension and confirmed ID and permissions |
 | 2026-12-21 | Claude (as Teescom) | R1.13 (repo hygiene) | Merged every open PR, in order with merge commits: Penny-core #10–#19, Penny-merchants #2–#11, Penny-web #1–#7, Penny-extension #1, hub #5–#33. `main` CI green; a fresh recursive clone resolves all submodules. Hub now points at each component's `main` (same content as before) |
 | 2026-12-21 | Claude (as Teescom) | R1.08 (CI fix) | CI's secret scan was red on `main` and every hub PR: 7 gitleaks false positives (verifier contract ID, a tx hash, the extension's public key). The user approved fingerprints (Decision X4); `.gitleaksignore` updated; gitleaks clean on all five repos |
 | 2026-12-21 | Claude (as Teescom) | R6.01 (in progress) | The user approved the extension permissions (trimmed list, demo merchants plus per-site opt-in; Decision T24). Manifest written and built with exactly that list and a fixed key; loading unpacked needs a person at `chrome://extensions` |

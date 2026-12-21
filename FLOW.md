@@ -221,6 +221,8 @@ sequenceDiagram
   E-->>U: "This device was disconnected"
 ```
 
+How the device knows (R7.01, `wallet/revocation.ts`): the next payment fails in simulation with `Error(Auth, InvalidAction)`. An **over-cap** payment fails with exactly the same error, so the device then reads its own rule (`get_context_rule`). Only if the rule is gone does it mark itself revoked and report `DEVICE_REVOKED`. If the rule is still there, or the chain can't be read, the original error stands. No transaction is ever submitted, so nothing is paid either way.
+
 ---
 
 ## 4. State

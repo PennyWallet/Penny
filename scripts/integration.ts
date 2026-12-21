@@ -9,7 +9,8 @@
  * 5. Over the cap: the file (0.25) is refused ON-CHAIN. The client is given a lying chain reader that says the
  *    whole cap is free, so `decide()` lets it through; only the wallet's spending-limit policy stops it.
  * 6. Revoke the device (passkey), then pay with its key, as a stale device that hasn't heard would:
- *    refused ON-CHAIN (the rule is gone).
+ *    refused ON-CHAIN (the rule is gone). The device reads the chain, sees its rule is gone, marks itself
+ *    revoked and reports DEVICE_REVOKED (R7.01), where an over-cap refusal (step 5) stays a plain refusal.
  * 7. Pair another device (outside key, extension cap) as PWA /approve does, then verify it the way the device
  *    does, through RPC only; a different key and the revoked rule from step 6 must both fail the check.
  *
@@ -21,7 +22,7 @@
  *
  * Usage: pnpm test:integration [--env <file>]   (default: the hub .env from `pnpm run setup`; never printed)
  *
- * Roadmap: R7.02, R5.07 · Design: ARCHITECTURE.md §9.4
+ * Roadmap: R7.02, R5.07, R7.01 · Design: ARCHITECTURE.md §9.4
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -104,17 +105,23 @@ async function nodePlatform(name: string): Promise<Platform> {
 const approveAll: Approver = { ask: () => Promise.resolve({ approved: true, trustSite: false }) };
 
 /** True only when the chain refused (auth failed in simulation), not one of Penny's own client checks. */
+function causes(e: unknown): string {
+  let text = '';
+  for (let c: unknown = e, i = 0; c instanceof Error && i < 5; c = c.cause, i++) {
+    if (i > 0) text += ` ${c.message}`;
+  }
+  return text.trim();
+}
+
 function refusedByChain(e: unknown): boolean {
   return (
     e instanceof PennyError &&
-    e.cause instanceof Error &&
-    /Error\(Auth, InvalidAction\)|Error\(Contract, #\d+\)/.test(e.cause.message)
+    /Error\(Auth, InvalidAction\)|Error\(Contract, #\d+\)/.test(causes(e))
   );
 }
 
 function chainError(e: unknown): string {
-  const cause = e instanceof PennyError && e.cause instanceof Error ? e.cause.message : String(e);
-  return cause.slice(0, 160);
+  return (e instanceof PennyError ? causes(e) : String(e)).slice(-160);
 }
 
 async function main(): Promise<void> {
@@ -214,7 +221,10 @@ async function main(): Promise<void> {
     const moved = beforeOver - (await balance());
     record(
       'over-cap refused on-chain',
-      moved === 0n && refusedByChain(e),
+      // Same chain error as a revoked key, but the rule is still there: must NOT be read as a revoke.
+      moved === 0n &&
+        refusedByChain(e) &&
+        !(e instanceof PennyError && e.code === 'DEVICE_REVOKED'),
       `${chainError(e)} · balance moved ${formatUsdc(moved)}`,
     );
   }
@@ -259,6 +269,13 @@ async function main(): Promise<void> {
       'revoked key refused on-chain',
       moved === 0n && refusedByChain(e),
       `${chainError(e)} · balance moved ${formatUsdc(moved)}`,
+    );
+    // R7.01: the device learns it was disconnected (rule gone on-chain), not just "something went wrong".
+    const local = (await platform.store.devices.list()).find((d) => d.id === device.id);
+    record(
+      'device sees it was disconnected',
+      e instanceof PennyError && e.code === 'DEVICE_REVOKED' && local?.revoked === true,
+      `${e instanceof PennyError ? e.code : String(e)} · local device revoked: ${String(local?.revoked)}`,
     );
   }
 

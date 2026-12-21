@@ -101,7 +101,8 @@ packages/core/
 │  ├─ wallet/
 │  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
 │  │  ├─ passkey-wallet.ts        # create/connect/addDevice with the passkey via the kit (/relay, no indexer/Horizon); called by apps/web only (D11)
-│  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, receipt lookup by hash
+│  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, context-rule reads, receipt lookup by hash
+│  │  ├─ revocation.ts            # R7.01: an auth refusal + the device's rule gone on-chain → mark revoked, DEVICE_REVOKED
 │  │  ├─ wallet-service.test.ts
 │  │  ├─ cap-usage.ts             # usage from the policy's rolling history; local estimate fallback
 │  │  └─ cap-usage.test.ts
