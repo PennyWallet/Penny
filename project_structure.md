@@ -176,7 +176,7 @@ apps/web/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav
    │  ├─ Link.tsx                 # in-app <a> without reload
    │  ├─ Page.tsx                 # page heading + NotBuiltYet placeholder
-   │  └─ Feedback.tsx             # presentation only: Skeleton, Notice, Tick, Steps
+   │  └─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
    ├─ penny.ts                    # passkeyWallet(): the only passkey use (D11); createPenny wiring follows (R5.05)
    ├─ routes/
    │  ├─ Onboard.tsx              # create/connect wallet, backup-passkey warning (W1, W2, W5)
@@ -317,6 +317,8 @@ scripts/                         # private workspace package @penny/scripts (Dec
    └─ .state/                     # git-ignored: throwaway testnet keys (0600) and evidence.jsonl
 docs/
 ├─ spike-notes.md                 # answers to every [VERIFY] item, with tx hashes or code links
+├─ security-pass.md               # R7.05: Constraints checks, secrets scan, bundle check, threat-table evidence, findings
+├─ design.md                      # R5.15: art direction, tokens, type, components, motion rules for the PWA
 └─ screenshots/                   # for the README
 ```
 

@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 60% (54 of 90 P0 tasks done, 9 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 60% (55 of 91 P0 tasks done, 9 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -61,10 +61,10 @@ The repo is **100% ready** when all of these are true:
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
 | 5. PWA | Dec 24–25 | 6 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); design pass running (R5.15); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 0 / 8 | 0 / 2 | ⚪ Stubs only |
-| 7. Proof + hardening | Dec 27 | 1 / 5 | 0 / 0 | 🟡 Integration script green twice on testnet (R7.02) |
+| 7. Proof + hardening | Dec 27 | 2 / 6 | 0 / 0 | 🟡 Integration green twice (R7.02); security pass done (R7.05), Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 0 / 8 | 0 / 1 | ⚪ Not started |
-| **Total** | | **54 / 90** | **0 / 13** | |
+| **Total** | | **55 / 91** | **0 / 13** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -213,11 +213,12 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 ## 11. Phase 7: Proof and hardening (Dec 27)
 
-- [ ] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx
+- [ ] **R7.01** `P0` Revoke end to end (F7) across PWA and extension · Req: L4 · Done when: extension shows "disconnected" after a failing tx · Note (R7.05): today a revoked key's payment shows "Could not sign the payment"; recognise the chain's `Error(Auth, InvalidAction)` and show the device as disconnected
 - [x] **R7.02** `P0` `scripts/integration.ts` + `pnpm test:integration`: create, add device, x402, over-cap fails, revoked fails; prints hashes · Done when: runs green twice on testnet · Evidence: green twice on testnet against `pnpm demo` (2026-12-21). Run 1: wallet `CBLXCZTA…ZOUM` deploy `4e12e318e801913755f84b79905b42f686a3f7063c54c386c9eaece266e322a1`, rule `be7dbd13…195b`, faucet `81bc18f9…09bc`, article `d62304fe09b7c351f44aebb50e8284118332768ec5ccda655439962eb0a071c0`, over-cap refused by the chain (`Error(Auth, InvalidAction)`, client fooled on purpose), revoke `6c9ce087…49bd8`, revoked key refused by the chain. Run 2: wallet `CCTIIGLK…UXY7` deploy `3020b00d…a378`, rule `15f6bc44…e36e`, faucet `f95dee0b…e544`, article `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, over-cap and revoked refused by the chain, revoke `0b740840…d7dd9`. Balance moved 0.00 on both refusals. MPP not included (P1, D22)
 - [ ] **R7.03** `P0` Fresh-testnet rehearsal: delete `.env`, run `pnpm run setup` with new keys, run the integration script · Req: M6, D17 · Done when: passes without manual fixes (except a documented USDC funding step, if any)
 - [ ] **R7.04** `P0` Performance check: auto-pay round trip < 5 s, approval sheet < 500 ms · Done when: measured numbers recorded
-- [ ] **R7.05** `P0` Security pass: every `Constraints.md` check, `ARCHITECTURE.md` §11 table, secrets scan, dependency list vs allowlist · Done when: findings fixed or logged as tasks
+- [x] **R7.05** `P0` Security pass: every `Constraints.md` check, `ARCHITECTURE.md` §11 table, secrets scan, dependency list vs allowlist · Done when: findings fixed or logged as tasks · Evidence: `docs/security-pass.md` (2026-12-21): every Constraints.md grep check clean; one SDK; full-history secret scan of all five repos 0 hits; production PWA build carries no secret canary and no MPP/viem code; §11 threats mapped to tests and testnet runs. Findings logged: Constraints.md wording (R7.06), revoked-device message (R7.01), library mainnet URL defaults (R9.01)
+- [ ] **R7.06** `P0` Correct `Constraints.md` §2.1 (found by R7.05): MPP packages are installed under X2 (not "not installed yet"), and `apps/merchants` uses `@penny/core` (workspace) · Needs: the user's OK (protected file) · Done when: the allowlist matches `pnpm ls --depth 0 -r`
 
 ---
 
@@ -239,7 +240,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 ## 13. Phase 9: Submission readiness (Dec 28–29)
 
-- [ ] **R9.01** `P0` `README.md`: what it is and who it's for; screenshots/GIF; **How to run** (one-command demo); what's mocked; which limits are on-chain vs client-side; testnet-only and unaudited; "payments on Stellar are public"; contract IDs and tx hashes; links to `ROADMAP.md` and the roadmap rule · Done when: a reader can run it without asking anything
+- [ ] **R9.01** `P0` `README.md`: what it is and who it's for; screenshots/GIF; **How to run** (one-command demo); what's mocked; which limits are on-chain vs client-side; testnet-only and unaudited; "payments on Stellar are public"; contract IDs and tx hashes; links to `ROADMAP.md` and the roadmap rule · Done when: a reader can run it without asking anything · Note (R7.05): mention that the Stellar SDK and smart-account-kit bundle mainnet URL defaults that Penny turns off (`horizonUrl`/`indexerUrl: false`) and never calls
 - [ ] **R9.02** `P0` Docs sync: every `[VERIFY]` answered; `Decision.md` statuses current; `FLOW.md` matches the code; `project_structure.md` matches the tree; this roadmap's counts correct; no `notImplemented` / `NOT_IMPLEMENTED` left in the code · Done when: checklist in the update log
 - [ ] **R9.03** `P0` Fresh-clone test on a clean machine or new user account, following only the README · Done when: F1–F7 complete; time noted
 - [ ] **R9.04** `P0` **Gate G3** code freeze at Dec 28 18:00 UTC+1 · Done when: only fixes/docs merged after
@@ -270,6 +271,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-21 | Claude (as Teescom) | R7.05 (done), R7.06 (new) | Security pass in `docs/security-pass.md`: all checks clean, no secrets in any history or in the PWA bundle; findings logged (Constraints.md wording R7.06, revoked-device message R7.01, README note R9.01) |
 | 2026-12-21 | Claude (as Teescom) | R5.15 (in progress) | Demo merchant pages redesigned (index, 402 page, article; `theme.ts`, `content/catalogue.ts`); merchants tests unchanged and passing |
 | 2026-12-21 | Claude (as Teescom) | R7.02 (done) | `pnpm test:integration`: wallet, device, faucet, x402 payment, over-cap and revoked payments refused by the chain (client checks bypassed on purpose); green twice on testnet. Core `createPasskeyKit` takes a test authenticator for Node; `scripts/lib/soft-passkey.ts` |
 | 2026-12-21 | Claude (as Teescom) | R5.08, R5.09, R5.10 (done), R5.15 (new, in progress) | Devices with revoke (core `revokeDevice`; revoked `dev:r506` on testnet `f28a7358…7dea`, its next payment refused by the chain), History with all statuses and Clear history, Settings for auto-pay and site budget (applies to the next payment). New R5.15 for the user's premium design pass |
