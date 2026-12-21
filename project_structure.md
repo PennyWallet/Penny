@@ -142,7 +142,7 @@ packages/ui/
 │  ├─ PairingCode.tsx             # the 6-character code, large and readable
 │  ├─ Money.tsx                   # formats AmountStr as USDC
 │  ├─ TestnetBanner.tsx           # "Testnet only, unaudited"
-│  └─ styles.css                  # Tailwind entry
+│  └─ styles.css                  # design tokens (@theme) + recipes (.btn, .card…); apps import it after tailwindcss
 └─ tsconfig.json
 ```
 
@@ -161,7 +161,7 @@ apps/web/
    ├─ App.tsx                     # route table → screens, inside <Shell>
    ├─ app-context.tsx             # Platform + PennyConfig for routes (useApp)
    ├─ config.ts                   # parses the injected public env with core's schema
-   ├─ index.css                   # Tailwind entry; @source packages/ui
+   ├─ index.css                   # Tailwind entry: imports tailwindcss + @penny/ui/styles.css; @source packages/ui
    ├─ vite-env.d.ts
    ├─ lib/
    │  ├─ public-env.ts            # allowlist of public config keys (no secret reaches the bundle; tested)
@@ -175,7 +175,8 @@ apps/web/
    ├─ components/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav
    │  ├─ Link.tsx                 # in-app <a> without reload
-   │  └─ Page.tsx                 # page heading + NotBuiltYet placeholder
+   │  ├─ Page.tsx                 # page heading + NotBuiltYet placeholder
+   │  └─ Feedback.tsx             # presentation only: Skeleton, Notice, Tick, Steps
    ├─ penny.ts                    # passkeyWallet(): the only passkey use (D11); createPenny wiring follows (R5.05)
    ├─ routes/
    │  ├─ Onboard.tsx              # create/connect wallet, backup-passkey warning (W1, W2, W5)
@@ -290,10 +291,11 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ lib/
 │  ├─ health-report.ts            # /health body → demo lines (zod-validated)
 │  ├─ health-report.test.ts
+│  ├─ soft-passkey.ts             # software WebAuthn authenticator for Node (integration only; the PWA uses the browser's)
 │  ├─ env-file.ts                 # parse, render (in .env.example's layout) and merge env files for setup
 │  └─ env-file.test.ts
 ├─ demo.ts                        # [P0] `pnpm demo [--env f] [--no-extension]`: starts merchants, prints /health, builds the extension, starts the PWA, prints URLs
-├─ integration.ts                 # [P0] scripted testnet run; prints tx hashes (incl. on-chain failures)
+├─ integration.ts                 # [P0] scripted testnet run (pnpm test:integration): wallet, device, faucet, x402, over-cap and revoked refused on-chain; prints tx hashes
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
    ├─ 09-pennyfetch.ts            # R3.18: createPenny().fetch pays the real article route on testnet (core key store, decide, sign once)
