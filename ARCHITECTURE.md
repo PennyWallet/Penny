@@ -203,7 +203,7 @@ interface ProtocolAdapter {
 
 | | x402 (v2) | MPP (charge, pull) |
 |---|---|---|
-| Detect | 402 plus x402 payment requirements (v2 header; v1 JSON body as fallback) **[VERIFY exact header names against the `@x402` client]** | 402 plus `WWW-Authenticate: Payment …` challenge **[VERIFY with `mppx`]** |
+| Detect | 402 plus x402 payment requirements (v2 `PAYMENT-REQUIRED` header; v1 JSON body as fallback; verified in spike notes V4) | 402 plus `WWW-Authenticate: Payment …` challenge **[VERIFY with `mppx`]** |
 | Select option | First `accepts[]` entry where network = `stellar:testnet`, asset contract = USDC SAC, scheme = `exact` | Challenge where the method is Stellar charge and currency = USDC SAC |
 | Sign | Soroban auth entry for `transfer` | Soroban auth entries (pull mode); server rebuilds and sponsors |
 | Retry | Payment payload header | `Authorization: Payment …` credential |
@@ -361,6 +361,7 @@ type Decision =
 interface SignedPayment {
   requestId: string;
   authEntriesXdr: string[];        // signed Soroban auth entries (base64)
+  retryHeaders: Record<string, string>; // exact headers encoded once at signing (x402: PAYMENT-SIGNATURE); retries resend them (D15)
   deviceId: string;
   signedAt: number;
   expiresAtLedger: number;
