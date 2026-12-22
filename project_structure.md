@@ -277,6 +277,7 @@ apps/merchants/
    │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2, P1 per D22); canned answers, labeled
    │  ├─ files.ts                 # GET /files/:id : x402, 0.25 USDC (M3); allowlisted types, attachment, 404 before the paywall
    │  ├─ files.test.ts
+   │  ├─ qr.ts                    # R4.09: a pay link as inline SVG QR code for the index page (T28)
    │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page; formatUsdc, payLink; paidCors (PWA origin only, GET, x402 headers)
    │  ├─ theme.ts                 # shared CSS for the demo shops: tokens, type, buttons, keyframes, reduced motion (R5.15)
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
