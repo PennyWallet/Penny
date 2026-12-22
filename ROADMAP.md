@@ -275,6 +275,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R9.02 (progress) | project_structure: removed the duplicate `apps/web/public/` line; only `notImplemented` left is the P1 MPP adapter (R3.06), as intended |
 | 2026-12-22 | Claude (as Teescom) | R5.11 (progress) | PWA made installable (manifest, icons, app-shell service worker); 375 px check of the approval sheet and 7 routes passes; phone install left; project_structure lists the icons |
 | 2026-12-22 | Claude (as Teescom) | R9.03 (progress) | Fresh recursive clone of main: install 16 s, typecheck/lint/347 tests/all builds pass in 28 s; setup and demo left for a network that reaches Stellar's RPC |
 | 2026-12-22 | Claude (as Teescom) | R9.10 (progress) | Live app stopped after a while: free public RPCs throttle browsers (429). Added a keyless `/rpc` pass-through on the shops server; live web app and extension live build use it; burst of 80 calls OK |
