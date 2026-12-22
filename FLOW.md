@@ -108,7 +108,9 @@ sequenceDiagram
 
 **Data created:** `WalletRecord` (contractId, credentialId), `DeviceKey` (web), the device private key. **Data sent out:** public keys and the contract address only.
 
-**Connecting from another browser (R5.14, T27):** "Connect with your passkey" asserts the passkey, and the kit derives the wallet's address from the credential ID. It asks the kit indexer for that address's deploy record (its "birth claim"), checks the contract's code on-chain, and only then connects; Penny saves a new `WalletRecord`. This browser then adds its own device key as in steps 8–12. **Sent out:** the credential ID to the indexer, and the contract address to RPC.
+**Connecting from another browser with a link (R5.14, D26):** in the first browser, Settings makes `<pwa>/onboard#handoff=<code>` (and a QR code) from the kit's record of the wallet's creation: public facts only. The new browser stores it as an unapproved claim; the kit verifies the creation transaction on-chain, the deployer and salt, the code, the passkey as the live primary signer, and a fresh passkey assertion; only then does Penny save a `WalletRecord`. A failed check removes the claim. **Sent out:** nothing beyond the usual RPC/Horizon reads; the fragment never reaches a server.
+
+**Connecting from another browser through the indexer (T27):** "Connect with your passkey" asserts the passkey, and the kit derives the wallet's address from the credential ID. It asks the kit indexer for that address's deploy record (its "birth claim"), checks the contract's code on-chain, and only then connects; Penny saves a new `WalletRecord`. This browser then adds its own device key as in steps 8–12. **Sent out:** the credential ID to the indexer, and the contract address to RPC.
 
 ### 3.2 Pairing the extension (same flow for the CLI)
 
@@ -347,6 +349,7 @@ stateDiagram-v2
 | x402 facilitator | The payer address, payee and amount for x402 payments |
 | Stellar RPC provider | Which contract you read, from your IP |
 | Horizon testnet (T26) | That someone is building an x402 payment (recent-ledger read), from your IP |
+| Horizon testnet, kit history (D26) | Which wallet creation transaction you check, when connecting with a link to an older wallet |
 | Kit indexer, Mercury (T27) | When you connect from a new browser: your passkey's credential ID and the wallet it deployed, from your IP |
 | Our merchant server (`/relay`, `/faucet`) | Your wallet address and admin operations (deploy, add/remove device) |
 | Anyone reading the chain | Every payment's amount, payee and time from your wallet |

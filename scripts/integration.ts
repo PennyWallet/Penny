@@ -4,7 +4,8 @@
  *
  * 1. Create a wallet with a passkey (deploy through /relay)        → deploy tx
  * 2. Add a device rule with a 0.10 USDC/day cap                    → rule tx
- * 2b. Connect the same passkey from an empty profile (kit indexer, R5.14) → same wallet
+ * 2b. Connect the same passkey from an empty profile with a handoff link (R5.14, D26) → same wallet;
+ *     a forged link (wrong creation tx) is refused
  * 3. Claim 2 test USDC from the faucet                             → faucet tx
  * 4. Pay the x402 article (0.05) through Penny's normal pipeline   → payment tx
  * 4b. Optional (`--third-party <url>`): pay another site's x402 page; reported, not counted (R9.11)
@@ -34,8 +35,12 @@ import { parseArgs, parseEnv } from 'node:util';
 import {
   createDexieKeyStore,
   createDexieStore,
+  createKitStorage,
   createPasskeyKit,
   createPasskeyWallet,
+  handoffCodeFrom,
+  handoffLink,
+  parseHandoff,
   createPenny,
   DEFAULTS,
   formatUsdc,
@@ -146,13 +151,16 @@ async function main(): Promise<void> {
 
   const platform = await nodePlatform('penny-integration');
   const passkey = new SoftPasskey(config.pwaOrigin, null);
+  const kitStorage = createKitStorage({ inMemory: true });
   const kit = createPasskeyKit(config, {
     rpId: new URL(config.pwaOrigin).hostname,
     origin: config.pwaOrigin,
     testAuthenticator: passkey.api as never,
+    storage: kitStorage,
   });
   const wallet = createPasskeyWallet({
     kit,
+    kitStorage,
     store: platform.store,
     keyStore: platform.keyStore,
     config,
@@ -173,38 +181,54 @@ async function main(): Promise<void> {
     `rule ${device.contextRuleId} (${formatUsdc(CAP)} USDC/day) · tx ${ruleTx}`,
   );
 
-  // 2b. Another browser profile (R5.14): empty storage, same passkey. The kit proves the wallet through its
-  // indexer (T27); the indexer may need a few ledgers to see the new deploy, so retry for up to ~90 s.
+  // 2b. Another browser profile (R5.14, D26): empty storage, same passkey. The first profile makes a handoff
+  // link; the second connects from it, the kit verifying it on-chain. A forged link must be refused. The
+  // kit's indexer path is tried once and only reported (the shared indexer had no births on 2026-12-22).
   {
-    const other = await nodePlatform('penny-integration-other-profile');
-    const otherWallet = createPasskeyWallet({
-      kit: createPasskeyKit(config, {
-        rpId: new URL(config.pwaOrigin).hostname,
-        origin: config.pwaOrigin,
-        testAuthenticator: passkey.api as never,
-      }),
-      store: other.store,
-      keyStore: other.keyStore,
-      config,
-      now: () => Date.now(),
-    });
+    const otherProfile = async () => {
+      const other = await nodePlatform('penny-integration-other-profile');
+      const otherStorage = createKitStorage({ inMemory: true });
+      return createPasskeyWallet({
+        kit: createPasskeyKit(config, {
+          rpId: new URL(config.pwaOrigin).hostname,
+          origin: config.pwaOrigin,
+          testAuthenticator: passkey.api as never,
+          storage: otherStorage,
+        }),
+        kitStorage: otherStorage,
+        store: other.store,
+        keyStore: other.keyStore,
+        config,
+        now: () => Date.now(),
+      });
+    };
+    try {
+      await (await otherProfile()).connect();
+      console.log('ℹ indexer path: connected (the shared indexer has birth claims again)');
+    } catch (e) {
+      console.log(`ℹ indexer path: ${chainError(e).slice(0, 140)}`);
+    }
+
+    const link = handoffLink(config.pwaOrigin, await wallet.exportHandoff());
+    const received = parseHandoff(handoffCodeFrom(link) ?? '');
+    const forged = { ...received, creationTransactionHash: ruleTx };
+    let forgedRefused = false;
+    try {
+      await (await otherProfile()).connectFromHandoff(forged);
+    } catch (e) {
+      forgedRefused = e instanceof PennyError && e.code === 'INVALID_REQUEST';
+    }
     const started = Date.now();
-    let found: string | undefined;
-    let lastError = '';
-    for (let i = 0; i < 10 && found === undefined; i++) {
-      try {
-        found = (await otherWallet.connect()).contractId;
-      } catch (e) {
-        lastError = chainError(e);
-        await new Promise((r) => setTimeout(r, 9_000));
-      }
+    let found = '';
+    try {
+      found = (await (await otherProfile()).connectFromHandoff(received)).contractId;
+    } catch (e) {
+      found = `error: ${chainError(e)}`;
     }
     record(
       'connect from another profile',
-      found === created.wallet.contractId,
-      found === undefined
-        ? `not found: ${lastError}`
-        : `${found === created.wallet.contractId ? 'same wallet' : `DIFFERENT wallet ${found}`} after ${Math.round((Date.now() - started) / 1000)} s`,
+      found === created.wallet.contractId && forgedRefused,
+      `${found === created.wallet.contractId ? 'same wallet' : found} via handoff link (${link.length} chars) in ${((Date.now() - started) / 1000).toFixed(1)} s · forged link ${forgedRefused ? 'refused' : 'NOT refused'}`,
     );
   }
 
