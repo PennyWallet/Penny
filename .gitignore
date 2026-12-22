@@ -20,3 +20,6 @@ coverage/
 
 # Spike state: throwaway testnet keys and IDs (never commit)
 scripts/spike/.state/
+
+# Vercel CLI project link (D25)
+.vercel

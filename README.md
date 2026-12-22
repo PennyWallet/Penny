@@ -21,6 +21,15 @@ A website asks for a few cents with an HTTP **402 Payment Required** response ([
 - **People who use AI tools now and then**, and would rather pay per use in dollars than hold a card or a seed phrase.
 - **Merchants and developers** who want buyers that can actually pay a 402. `apps/merchants` is small Hono code you can copy.
 
+## Live demo (Stellar testnet)
+
+| | |
+|---|---|
+| Web app (passkey wallet) | https://penny-wallet-app.vercel.app |
+| Demo shops, faucet, facilitator, `/relay` | https://penny-shops.vercel.app |
+
+Create a wallet in the web app, tap **Get test funds**, then open an article in the demo shops and pay it. For the extension on the live site, build it with `pnpm --filter @penny/extension build:live` and load `apps/extension/.output/chrome-mv3-live` (same steps as below). It's testnet only. The live demo depends on Stellar's shared testnet services: if a payment fails, check https://penny-shops.vercel.app/health. How it's hosted: [Decision D25](Decision.md).
+
 ## How to run
 You need **Node 22.13+**, **pnpm 11** (`corepack enable` gives you the pinned version), **git**, and **Chrome** (or another Chromium browser) with a passkey available. Everything runs on your machine against Stellar testnet. No accounts or API keys are needed.
 

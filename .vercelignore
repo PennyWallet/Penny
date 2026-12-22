@@ -1,0 +1,17 @@
+# Never upload secrets or local state to Vercel (D25, Constraints.md §1.1).
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+.vercel
+# Build output and installs are made on Vercel.
+node_modules
+**/node_modules
+**/dist
+**/.output
+**/.wxt
+contracts/**/target
