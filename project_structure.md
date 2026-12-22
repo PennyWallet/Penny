@@ -264,7 +264,8 @@ apps/merchants/
 └─ src/
    ├─ server.ts                   # Hono app on :8787; mounts the routes below; loads the hub .env with process.loadEnvFile
    ├─ routes/rpc.ts               # D25 addendum: POST /rpc, a keyless pass-through to RPC_URL for the hosted web app (allowlisted methods, 256 KiB, CORS)
-   ├─ vercel-entry.ts             # D25: the same app as a Node (req, res) listener for Vercel; env from Vercel's env vars
+   ├─ vercel-entry.ts             # D25: the same app as a Node (req, res) listener for Vercel; env from Vercel's env vars; request URLs set to https from x-forwarded-proto
+   ├─ forwarded-proto.ts          # D25: rewrite a proxied request's URL to https when Vercel says so (Vercel entry only)
    ├─ env.ts                      # zod-validated env (core's public schema + server-only secrets)
    ├─ env.test.ts
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance

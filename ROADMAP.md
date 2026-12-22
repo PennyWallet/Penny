@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 6 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 1 / 8 | 1 / 3 | 🟡 README done (R9.01); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **76 / 94** | **1 / 15** | |
+| 9. Submission | Dec 28–29 | 1 / 8 | 2 / 4 | 🟡 README done (R9.01); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **76 / 94** | **2 / 16** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -253,6 +253,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R9.08** `P0` **Gate G4** confirmed: submission page checked after submitting · Done when: G4 row in §3 marked ✅
 - [ ] **R9.09** `P1` Short post-submission note in README: known issues and next steps
 - [~] **R9.10** `P1` **(User asked, 2026-12-22)** Host the demo live on Vercel: web app at `penny-wallet-app.vercel.app`, shops + facilitator + faucet + `/relay` at `penny-shops.vercel.app`; extension `build:live` allows the two origins (user OK) · Done when: a wallet is created, funded and pays an article on the live site · Progress (2026-12-22): both deployed (D25); the merchants server is bundled into one Build Output function (`vercel-build.mjs`) because Vercel won't compile `@penny/core`'s TypeScript; secrets set as sensitive Vercel env vars; the bundle answers `/ping` 200 and an article 402 locally; the live web build carries only the live URLs and no secrets; faucet refuses wallets already holding 2 USDC (on-chain check, works without memory). Left: a live check from a network that reaches `*.vercel.app` (this machine's connection times out on every `vercel.app` site), then testnet RPC must be up · Progress (2026-12-22, later): the live app stopped after a while because the free public RPC throttles browsers (Ankr 429 after ~30 calls); added `POST /rpc` on the shops server (keyless pass-through to Stellar's RPC, tests in `routes/rpc.test.ts`), the web app and `build:live` use it; 80/80 burst calls OK. Users whose DNS sends `*.vercel.app` to a blocked edge address need a hosts entry or VPN (README)
+- [x] **R9.11** `P1` Hosted shops printed `http://` URLs (pay links, QR codes, x402 `resource.url`) because Vercel's proxy hides https; rewrite the request URL from `x-forwarded-proto` in the Vercel entry · Done when: the live index and 402 name `https://penny-shops.vercel.app` · Evidence: `forwarded-proto.test.ts` (3); live check after deploy in the update log
 - [x] **R9.11** `P1` **(User asked, 2026-12-22)** Pay someone else's x402 site with Penny · Done when: the result (paid, or why not) is recorded with a tx hash or error · Progress (2026-12-22): Stellar's own demo `stellar.org/x402-demo/api/protected/testnet` answers a valid x402 v2 402 (0.01 USDC, same USDC SAC as Penny, fees sponsored by its facilitator); `scripts/integration.ts --third-party <url>` pays it through the normal pipeline and reports the outcome. Evidence: integration run 2026-12-22 (spike notes): Penny approved and signed once; stellar.org answered 402 `invalid_exact_stellar_payload_event_not_transfer`, the standard facilitator's refusal of the spending-limit policy event (R2.13). Nothing paid. Documented in README and `docs/submission.md`
 
 ---
@@ -276,6 +277,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R9.11 (new, done) | Hosted shops now print https URLs: the Vercel entry rewrites the request URL from `x-forwarded-proto` (found while checking the live QR codes) |
 | 2026-12-22 | Claude (as Teescom) | R4.13, R7.06 (done), R4.09 (progress) | User approved: Constraints.md §1.1 and §2.1 corrected; `qrcode` added to merchants (T28) and QR codes on the shops' index page |
 | 2026-12-22 | Claude (as Teescom) | R5.16 (evidence) | Night ledger live on both Vercel projects; assets, fonts, manifest, shop theme, health, /rpc and 402 checked from the command line |
 | 2026-12-22 | Claude (as Teescom) | R5.16 (new, done) | Night ledger restyle across wallet, extension and shops (D27): dark tokens, mint accent, bundled fonts, block meter, TESTNET badge; screenshots retaken |
