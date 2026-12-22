@@ -613,6 +613,7 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 NETWORK=stellar:testnet
 RPC_URL=https://soroban-testnet.stellar.org
 HORIZON_URL=https://horizon-testnet.stellar.org   # only for @x402/stellar's ledger-time estimate (T26)
+INDEXER_URL=https://testnet.mercurydata.app/rest/smart-account-indexer   # smart-account-kit's indexer: connect from a new browser (T27)
 USDC_SAC=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
 ACCOUNT_WASM_HASH=c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1
 WEBAUTHN_VERIFIER=…          # from the kit's deployment docs; checked on-chain by setup
@@ -657,7 +658,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D24**); library choices are **T1–T26**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D25**); library choices are **T1–T27**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
@@ -744,7 +745,7 @@ Ordered by how likely and how damaging, worst first.
 
 **B12. Shared testnet infrastructure is down on the day it matters.**
 - *Why:* the OZ Channels relayer, the x402 facilitator, the Mercury indexer the kit uses by default, and public RPC are all shared, free-tier testnet services with rate limits.
-- *Mitigation:* the README names each external dependency. `pnpm demo` starts with a health check that says which one is down. Turn off the indexer (`indexerUrl: false`) unless we need it.
+- *Mitigation:* the README names each external dependency. `pnpm demo` starts with a health check that says which one is down. The kit's indexer is on only because connecting from a new browser needs it (T27); Horizon is passed only to the x402 client (T26).
 
 **B13. The faucet runs dry.**
 - *Why:* every judge and every rerun claims test USDC. Testnet USDC itself comes from a rate-limited faucet.

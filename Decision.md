@@ -376,6 +376,22 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## D25. Host the demo on Vercel: two projects, the merchants server as one bundled function (2026-12-22, R9.10, asked by the user)
+- **Context:** the README only ran on localhost; the user wants a live demo. The PWA is static. The merchants server holds the facilitator, faucet and `/relay` keys and reads its content files at startup.
+- **Choice:** two Vercel projects in the user's team: `penny-wallet` (`apps/web`, served at `penny-wallet-app.vercel.app`, since `penny-wallet.vercel.app` belongs to someone else) and `penny-shops` (`apps/merchants`, `penny-shops.vercel.app`). The shops project's build (`vercel-build.mjs`) bundles `src/vercel-entry.ts` with the web app's Vite (no new dependency) and writes a Build Output API function, copying `src/content` beside it. Secrets are Vercel env vars marked sensitive, set from a `setup --out` file and never printed; a `.vercelignore` keeps every `.env` out of uploads. The extension gains `build:live`, and its manifest allows exactly the two live origins next to localhost (user OK, Constraints §1.3).
+- **Why:** Vercel's Node runtime doesn't compile TypeScript inside workspace packages, and `@penny/core` ships TypeScript (its exports point at `src/`); bundling avoids changing how every other consumer loads core. Local `pnpm demo` is unchanged.
+- **Trade-offs:** serverless instances don't share memory, so the faucet's per-wallet interval can reset; the faucet now also refuses a wallet that already holds 2 USDC, read on-chain. The sign-once queue for faucet sends is per instance; a rare sequence clash fails a claim with `send_failed`, which the user can retry. The live demo and a local `pnpm demo` on the same `setup` file share the faucet and fee keys.
+- **Rejected:** *compiling core to `dist`* (changes how Vite and Vitest load it everywhere); *a separate always-on server host* (not asked; Vercel is what the user has).
+- **Revisit if:** the faucet is drained or claims clash often: add a shared store, or move merchants to a long-running host.
+
+## T27. The kit's testnet indexer is a configured endpoint, so a wallet opens in any browser (2026-12-22, R5.14, chosen by the user)
+- **Context:** in a browser with no local record of the wallet, `smart-account-kit` 0.11 derives the wallet's address from the passkey's credential ID, then refuses to connect unless its indexer returns exactly one complete "birth claim" for that address (`WalletProvenanceError` otherwise). That check stops a look-alike contract at the derived address from passing as your wallet. Penny had the indexer off (`indexerUrl: false`), so a wallet only opened in the browser that created it.
+- **Choice:** `INDEXER_URL` (the kit's default testnet indexer, Mercury's `smart-account-indexer`) is a required public key in core's config and `.env.example`, in both build-time allowlists, and passed to the kit by `createPasskeyKit`. Only the PWA creates a kit, so only the PWA calls it.
+- **Why:** the official library's own proof, not a hand-rolled on-chain search (Constraints §3.2 forbids hand-rolling auth checks). It's a declared endpoint like the others, and the integration script checks it: an empty "profile" with the same passkey must connect to the same wallet (step 2b).
+- **Rejected:** *recovering the wallet on-chain ourselves* (re-implements the kit's provenance check); *leaving it off* (a wallet stuck in one browser, so W2 fails).
+- **Trade-off:** one more shared testnet service. If it's down, creating and paying still work; only connecting from a new browser fails, with the kit's error.
+- **Revisit if:** the kit can prove provenance on-chain without an indexer.
+
 ## T26. Horizon testnet is a configured endpoint, passed to `@x402/stellar` (2026-12-22, R7.08, chosen by the user)
 - **Context:** profiling a payment (R7.07) showed `@x402/stellar` 2.34's exact client calling Horizon testnet (`GET /ledgers`, ~0.8 s) on every payment to estimate ledger close time. With no `horizonUrl` it uses its own default, a host outside Penny's config (Constraints §3.2).
 - **Choice:** `HORIZON_URL` (testnet Horizon) is a required public key in core's config schema and `.env.example`, in both build-time allowlists, and passed to `ExactStellarScheme` as `horizonUrl`. `setup` merges it into an existing `.env`.

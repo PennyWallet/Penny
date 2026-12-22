@@ -108,6 +108,8 @@ sequenceDiagram
 
 **Data created:** `WalletRecord` (contractId, credentialId), `DeviceKey` (web), the device private key. **Data sent out:** public keys and the contract address only.
 
+**Connecting from another browser (R5.14, T27):** "Connect with your passkey" asserts the passkey, and the kit derives the wallet's address from the credential ID. It asks the kit indexer for that address's deploy record (its "birth claim"), checks the contract's code on-chain, and only then connects; Penny saves a new `WalletRecord`. This browser then adds its own device key as in steps 8–12. **Sent out:** the credential ID to the indexer, and the contract address to RPC.
+
 ### 3.2 Pairing the extension (same flow for the CLI)
 
 ```mermaid
@@ -344,5 +346,7 @@ stateDiagram-v2
 | A merchant you **don't** pay | That someone hit their 402 (as with any page view) |
 | x402 facilitator | The payer address, payee and amount for x402 payments |
 | Stellar RPC provider | Which contract you read, from your IP |
+| Horizon testnet (T26) | That someone is building an x402 payment (recent-ledger read), from your IP |
+| Kit indexer, Mercury (T27) | When you connect from a new browser: your passkey's credential ID and the wallet it deployed, from your IP |
 | Our merchant server (`/relay`, `/faucet`) | Your wallet address and admin operations (deploy, add/remove device) |
 | Anyone reading the chain | Every payment's amount, payee and time from your wallet |

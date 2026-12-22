@@ -29,6 +29,7 @@ penny/
 ├─ .gitignore
 ├─ .gitmodules                    # the four component repos (D20): packages/, apps/web, apps/extension, apps/merchants
 ├─ .gitleaks.toml                 # secret-scanning config
+├─ .vercelignore                  # D25: keeps every .env, keys and build output out of Vercel uploads
 ├─ .gitleaksignore                # fingerprints of user-approved gitleaks false positives only (X3)
 ├─ .nvmrc                         # 22.13 (pnpm 11.17 needs >= 22.13)
 ├─ .npmrc                         # strict engines, single SDK copy
@@ -156,6 +157,7 @@ apps/web/
 ├─ package.json                   # name: @penny/web
 ├─ index.html
 ├─ vite.config.ts                 # injects PUBLIC config only (.env.example < .env < process env); vite-plugin-pwa (R5.11)
+├─ vercel.json                    # Vercel project (D25): Vite output, every route falls back to index.html
 ├─ public/                        # icons, manifest assets
 └─ src/
    ├─ main.tsx                    # config check, Query client, AppContext, <App>
@@ -248,12 +250,16 @@ No content script and no `window.stellarPay` in the MVP (P2).
 apps/merchants/
 ├─ package.json                   # name: @penny/merchants
 ├─ tsconfig.json                  # adds Node types for this server only; includes src and test
+├─ vercel.json                    # Vercel project (D25): runs vercel-build.mjs, no framework
+├─ vercel-build.mjs               # D25: bundles src/vercel-entry.ts and writes .vercel/output (Build Output API)
+├─ vercel.vite.config.mjs         # D25: the bundle's Vite config, run through apps/web's Vite (no new dependency)
 ├─ test/
 │  ├─ test-env.ts                 # a valid env with throwaway keys, shared by the tests
 │  └─ fixtures/
 │     └─ x402-settle-simulation.json  # recorded settle-time simulation events of a real smart-account payment (never hand-edited)
 └─ src/
    ├─ server.ts                   # Hono app on :8787; mounts the routes below; loads the hub .env with process.loadEnvFile
+   ├─ vercel-entry.ts             # D25: the same app as a Node (req, res) listener for Vercel; env from Vercel's env vars
    ├─ env.ts                      # zod-validated env (core's public schema + server-only secrets)
    ├─ env.test.ts
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance

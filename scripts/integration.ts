@@ -4,8 +4,10 @@
  *
  * 1. Create a wallet with a passkey (deploy through /relay)        → deploy tx
  * 2. Add a device rule with a 0.10 USDC/day cap                    → rule tx
+ * 2b. Connect the same passkey from an empty profile (kit indexer, R5.14) → same wallet
  * 3. Claim 2 test USDC from the faucet                             → faucet tx
  * 4. Pay the x402 article (0.05) through Penny's normal pipeline   → payment tx
+ * 4b. Optional (`--third-party <url>`): pay another site's x402 page; reported, not counted (R9.11)
  * 5. Over the cap: the file (0.25) is refused ON-CHAIN. The client is given a lying chain reader that says the
  *    whole cap is free, so `decide()` lets it through; only the wallet's spending-limit policy stops it.
  * 6. Revoke the device (passkey), then pay with its key, as a stale device that hasn't heard would:
@@ -57,6 +59,9 @@ const CAP = 1_000_000n; // 0.10 USDC/day: room for the 0.05 article, not for the
 const ARTICLE = '/article/hello-paid-web';
 const FILE = '/files/paid-web-sample.csv';
 
+/** `--third-party <url>`: also pay someone else's x402 page (R9.11). Reported, never counted as a step. */
+let thirdPartyUrl: string | undefined;
+
 type Step = { step: string; ok: boolean; detail: string };
 const results: Step[] = [];
 function record(step: string, ok: boolean, detail: string): void {
@@ -65,7 +70,10 @@ function record(step: string, ok: boolean, detail: string): void {
 }
 
 function loadConfig(): PennyConfig {
-  const { values } = parseArgs({ options: { env: { type: 'string' } } });
+  const { values } = parseArgs({
+    options: { env: { type: 'string' }, 'third-party': { type: 'string' } },
+  });
+  thirdPartyUrl = values['third-party'];
   const path = resolve(values.env ?? join(HUB, '.env'));
   if (!existsSync(path)) {
     console.error(`✗ No ${path}. Run \`pnpm run setup\` first, or pass --env <file>.`);
@@ -165,6 +173,41 @@ async function main(): Promise<void> {
     `rule ${device.contextRuleId} (${formatUsdc(CAP)} USDC/day) · tx ${ruleTx}`,
   );
 
+  // 2b. Another browser profile (R5.14): empty storage, same passkey. The kit proves the wallet through its
+  // indexer (T27); the indexer may need a few ledgers to see the new deploy, so retry for up to ~90 s.
+  {
+    const other = await nodePlatform('penny-integration-other-profile');
+    const otherWallet = createPasskeyWallet({
+      kit: createPasskeyKit(config, {
+        rpId: new URL(config.pwaOrigin).hostname,
+        origin: config.pwaOrigin,
+        testAuthenticator: passkey.api as never,
+      }),
+      store: other.store,
+      keyStore: other.keyStore,
+      config,
+      now: () => Date.now(),
+    });
+    const started = Date.now();
+    let found: string | undefined;
+    let lastError = '';
+    for (let i = 0; i < 10 && found === undefined; i++) {
+      try {
+        found = (await otherWallet.connect()).contractId;
+      } catch (e) {
+        lastError = chainError(e);
+        await new Promise((r) => setTimeout(r, 9_000));
+      }
+    }
+    record(
+      'connect from another profile',
+      found === created.wallet.contractId,
+      found === undefined
+        ? `not found: ${lastError}`
+        : `${found === created.wallet.contractId ? 'same wallet' : `DIFFERENT wallet ${found}`} after ${Math.round((Date.now() - started) / 1000)} s`,
+    );
+  }
+
   // 3. Test funds.
   const faucet = await fetch(new URL('/faucet', config.merchantsOrigin), {
     method: 'POST',
@@ -204,6 +247,23 @@ async function main(): Promise<void> {
     res.status === 200 && paid?.status === 'settled',
     `0.05 USDC · tx ${paid?.txHash ?? '?'} · approval asked after ${Math.round(askedAfter)} ms, paid page back after ${(roundTrip / 1000).toFixed(1)} s`,
   );
+
+  // 4b. Optional: someone else's x402 page, through the same pipeline (R9.11). Its facilitator decides
+  // whether a smart-account payer is accepted; the result is reported, never counted as a step.
+  if (thirdPartyUrl !== undefined) {
+    try {
+      const other = await penny.fetch(thirdPartyUrl, undefined, {
+        approver: approveAll,
+        surface: 'web',
+      });
+      const [last] = await penny.receipts.list({ limit: 1 });
+      console.log(
+        `ℹ third-party ${new URL(thirdPartyUrl).host}: HTTP ${other.status} · receipt ${last?.status ?? '?'} · tx ${last?.txHash ?? 'none'}`,
+      );
+    } catch (e) {
+      console.log(`ℹ third-party ${new URL(thirdPartyUrl).host}: not paid (${chainError(e)})`);
+    }
+  }
 
   // 5. Over the cap, with the client's cap check fooled: the chain must refuse.
   const lyingChain: ChainIo = {
