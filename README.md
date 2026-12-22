@@ -84,13 +84,14 @@ Already cloned without `--recurse-submodules`? Run `git submodule update --init 
 | Merchants | **Demo shops** run locally (articles and a file). No real publisher |
 | MPP (Machine Payments Protocol) and the AI-answer shop | **Not built.** Moved to P1 after the day 1 spike (the MPP library didn't work with our SDK version or smart-account payers; [Decision D22](Decision.md)) |
 | CLI, on-chain per-site budget, mobile app | **Not built** (planned, see `ROADMAP.md`) |
-| Opening your wallet from a second browser | **Not yet**: the wallet lives in the browser that created it ([R5.14](ROADMAP.md)) |
+| Opening your wallet from a second browser | **Not yet**: written (the kit's indexer, Decision T27) but blocked by the shared testnet indexer, which has no deploy record for recent wallets (`missing_birth`, checked 2026-12-22, [R5.14](ROADMAP.md)). Until it's fixed, the wallet opens in the browser that created it |
+| Paying other people's x402 sites | **Only if their facilitator allows the spending-limit event.** Stellar's own demo refuses (`invalid_exact_stellar_payload_event_not_transfer`): the daily cap is enforced on-chain, so a payment also emits `spending_limit_enforced`, which the standard facilitator rejects. Our demo facilitator allows that one event (D23). Details: `docs/spike-notes.md` ([R9.11](ROADMAP.md)) |
 
 The extension only pays **page loads (GET)**, and only for the top-level page. A paid form submission or in-page request gets a notice instead, because replaying those can submit something twice.
 
-The Stellar SDK and the smart-account kit ship with mainnet defaults (Horizon and an indexer). Penny turns those off and never calls them. The repo's CI checks for mainnet strings and endpoints.
+The Stellar SDK and the smart-account kit ship with mainnet defaults. Penny passes its own testnet Horizon and indexer instead (T26, T27) and never calls mainnet. The repo's CI checks for mainnet strings and endpoints.
 
-**Endpoints:** Penny calls only the endpoints in its config: Soroban RPC, Horizon testnet, the demo's relayer and the merchants. Horizon is used by the official `@x402/stellar` client to estimate ledger time while building a payment. Penny doesn't rely on that answer, because it limits the signature's expiry itself ([Decision T26](Decision.md)).
+**Endpoints:** Penny calls only the endpoints in its config: Soroban RPC, Horizon testnet, the kit's testnet indexer (only when connecting from a new browser), the demo's relayer and the merchants. If your network can't reach `soroban-testnet.stellar.org`, set `RPC_URL` to another public testnet RPC (for example `https://rpc.ankr.com/stellar_testnet_soroban`) and rerun `pnpm run setup`. Horizon is used by the official `@x402/stellar` client to estimate ledger time while building a payment. Penny doesn't rely on that answer, because it limits the signature's expiry itself ([Decision T26](Decision.md)).
 
 **Speed:** a payment takes about 10–15 s on testnet. Most of that is the merchant's facilitator waiting for the transaction to land in a ledger, since Penny shows the content only after it's settled. The details are in [`docs/spike-notes.md`](docs/spike-notes.md).
 

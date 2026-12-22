@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 76% (71 of 93 P0 tasks done, 11 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 76% (71 of 93 P0 tasks done, 10 in progress, 1 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 5 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 1 / 8 | 0 / 3 | 🟡 README done (R9.01); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **71 / 93** | **0 / 15** | |
+| 9. Submission | Dec 28–29 | 1 / 8 | 1 / 3 | 🟡 README done (R9.01); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **71 / 93** | **1 / 15** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -191,7 +191,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R5.11** `P0` Installable PWA and mobile layout · Done when: installs on a phone; approval sheet usable at 375 px wide
 - [x] **R5.12** `P0` Accessibility pass on the approval sheet (keyboard, labels, focus) · Done when: full approve/cancel by keyboard only · Evidence: 2026-12-22, the real `ApprovalSheet` mounted in the PWA dev server and driven by key presses only: focus starts on the dialog; Tab reaches trust, Cancel and Pay and wraps both ways; Space ticks trust; Enter on Pay approves with trust (pressed twice: one answer); Escape and Enter on Cancel each reject once; focus returns to the element that opened it; the dialog is named by the site and described by why Penny asks. Fixed in this change: focus return, `aria-describedby`, answer-once
 - [ ] **R5.13** `P0` Manual run of F1, F3 (via `/pay`), F5 in the PWA · Done when: tx hashes recorded for the README
-- [~] **R5.14** `P0` Reconnect a wallet from another browser profile: find the contract for a passkey without the kit's default indexer (not a configured endpoint): add `INDEXER_URL` to config, or recover it on-chain · Req: W2 · Needs: R5.03 · Done when: a wallet made in one profile connects in a fresh profile · Progress (2026-12-22): the user chose `INDEXER_URL` (T27); it's in core's config, both public-env allowlists and `createPasskeyKit`, with a schema test; `scripts/integration.ts` step 2b connects the same passkey from an empty profile. Left: run it on testnet (the shared RPC was down all morning)
+- [!] **R5.14** `P0` Reconnect a wallet from another browser profile: find the contract for a passkey without the kit's default indexer (not a configured endpoint): add `INDEXER_URL` to config, or recover it on-chain · Req: W2 · Needs: R5.03 · Done when: a wallet made in one profile connects in a fresh profile · Progress (2026-12-22): the user chose `INDEXER_URL` (T27); it's in core's config, both public-env allowlists and `createPasskeyKit`, with a schema test; `scripts/integration.ts` step 2b connects the same passkey from an empty profile. Ran on testnet 3 times (2026-12-22, spike notes): **blocked by the shared indexer**: it knows the wallet but has no deploy record (`missing_birth`, top-level `reducer_errors`), for other people's new wallets too, so the kit refuses to connect. Unblock: the indexer recovers (re-run `pnpm test:integration`, step 2b), or the user decides on another way (for example carrying the wallet's public birth facts from the first browser by QR)
 - [x] **R5.15** `P0` Premium visual design and motion pass (user request, 2026-12-21): design system and app shell (`docs/design.md`, tokens, `packages/ui`), PWA screens, demo merchant pages; no new dependencies, no remote fonts or assets, reduced-motion respected · Done when: every PWA screen and merchant page follows `docs/design.md`; checked at desktop and 375 px; typecheck, lint, tests pass · Progress: demo merchants redesigned as a printed broadsheet with two shop identities ("Small Change" articles, "Countinghouse" files), CSS-only motion, no scripts, no remote assets; checked at desktop and 375 px. PWA design system and shell done (`docs/design.md`, "ledger paper"); screens being restyled · Evidence: PWA restyled screen by screen on the "ledger paper" system (`docs/design.md`; tokens and recipes in `packages/ui/src/styles.css` so the extension can reuse them); merchants redesigned (Penny-merchants #11). Checked in the in-app browser at desktop and 375 px (bottom tab bar, approval bottom sheet); motion CSS-only and off under reduced motion; no new dependencies, no remote assets; typecheck, lint, tests pass (core 199, ui 1, web 18, merchants 68, scripts 7)
 
 ---
@@ -252,7 +252,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R9.08** `P0` **Gate G4** confirmed: submission page checked after submitting · Done when: G4 row in §3 marked ✅
 - [ ] **R9.09** `P1` Short post-submission note in README: known issues and next steps
 - [~] **R9.10** `P1` **(User asked, 2026-12-22)** Host the demo live on Vercel: web app at `penny-wallet-app.vercel.app`, shops + facilitator + faucet + `/relay` at `penny-shops.vercel.app`; extension `build:live` allows the two origins (user OK) · Done when: a wallet is created, funded and pays an article on the live site · Progress (2026-12-22): both deployed (D25); the merchants server is bundled into one Build Output function (`vercel-build.mjs`) because Vercel won't compile `@penny/core`'s TypeScript; secrets set as sensitive Vercel env vars; the bundle answers `/ping` 200 and an article 402 locally; the live web build carries only the live URLs and no secrets; faucet refuses wallets already holding 2 USDC (on-chain check, works without memory). Left: a live check from a network that reaches `*.vercel.app` (this machine's connection times out on every `vercel.app` site), then testnet RPC must be up
-- [~] **R9.11** `P1` **(User asked, 2026-12-22)** Pay someone else's x402 site with Penny · Done when: the result (paid, or why not) is recorded with a tx hash or error · Progress (2026-12-22): Stellar's own demo `stellar.org/x402-demo/api/protected/testnet` answers a valid x402 v2 402 (0.01 USDC, same USDC SAC as Penny, fees sponsored by its facilitator); `scripts/integration.ts --third-party <url>` pays it through the normal pipeline and reports the outcome. Left: run it when testnet RPC is back
+- [x] **R9.11** `P1` **(User asked, 2026-12-22)** Pay someone else's x402 site with Penny · Done when: the result (paid, or why not) is recorded with a tx hash or error · Progress (2026-12-22): Stellar's own demo `stellar.org/x402-demo/api/protected/testnet` answers a valid x402 v2 402 (0.01 USDC, same USDC SAC as Penny, fees sponsored by its facilitator); `scripts/integration.ts --third-party <url>` pays it through the normal pipeline and reports the outcome. Evidence: integration run 2026-12-22 (spike notes): Penny approved and signed once; stellar.org answered 402 `invalid_exact_stellar_payload_event_not_transfer`, the standard facilitator's refusal of the spending-limit policy event (R2.13). Nothing paid. Documented in README and `docs/submission.md`
 
 ---
 
@@ -275,6 +275,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R5.14 (blocked), R9.11 (done) | Testnet runs through Ankr's RPC (this machine can't reach Stellar's): 11 of 12 steps pass; connecting from a new browser is blocked by the shared indexer (`missing_birth` for all new wallets); Stellar's own x402 demo refuses Penny's payment because of the spending-limit event (`event_not_transfer`); README, submission text and spike notes updated |
 | 2026-12-22 | Claude (as Teescom) | R5.14 (progress), R9.10, R9.11 (new, progress) | INDEXER_URL in config and the kit (T27) with an integration step; demo deployed to Vercel (D25: web app + bundled merchants function, extension live build with the two origins, faucet on-chain balance check); third-party x402 payment option in the integration script; testnet RPC down, so live and testnet checks wait |
 | 2026-12-22 | Claude (as Teescom) | R9.07 (draft) | Submission text drafted in `docs/submission.md` for the user to paste; testnet RPC was down at the time, so R5.14's spike waits |
 | 2026-12-22 | Claude (as Teescom) | R1.07 (done) | Fixed CI fails a probe PR with a mainnet string at "Constraints greps" (run 50998789163); phase 1 complete |

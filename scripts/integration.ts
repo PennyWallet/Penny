@@ -221,6 +221,34 @@ async function main(): Promise<void> {
 
   const contractId = created.wallet.contractId;
   const chain = rpcChainIo(config, { walletContractId: () => Promise.resolve(contractId) });
+  // Diagnostics for the optional third-party step: what that server said when it refused a signed payment.
+  let thirdPartyRefusal = '';
+  const thirdPartyHost = thirdPartyUrl === undefined ? undefined : new URL(thirdPartyUrl).host;
+  const baseFetch = platform.fetch;
+  platform.fetch = async (input, init) => {
+    const res = await baseFetch(input, init);
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    const signed = new Headers(init?.headers).has('PAYMENT-SIGNATURE');
+    if (url.host === thirdPartyHost && signed && res.status === 402) {
+      thirdPartyRefusal = await res
+        .clone()
+        .text()
+        .catch(() => '');
+      // The header's `error` field, read for this log only (never used to decide or sign anything).
+      const header = res.headers.get('PAYMENT-REQUIRED');
+      if (header !== null) {
+        try {
+          const parsed: unknown = JSON.parse(Buffer.from(header, 'base64').toString('utf8'));
+          if (typeof parsed === 'object' && parsed !== null && 'error' in parsed) {
+            thirdPartyRefusal = `${String(parsed.error)} ${thirdPartyRefusal}`;
+          }
+        } catch {
+          // not JSON: keep the body text
+        }
+      }
+    }
+    return res;
+  };
   const penny = createPenny(platform, config, chain);
   const balance = async (): Promise<bigint> => {
     penny.wallet.invalidate();
@@ -258,10 +286,13 @@ async function main(): Promise<void> {
       });
       const [last] = await penny.receipts.list({ limit: 1 });
       console.log(
-        `ℹ third-party ${new URL(thirdPartyUrl).host}: HTTP ${other.status} · receipt ${last?.status ?? '?'} · tx ${last?.txHash ?? 'none'}`,
+        `ℹ third-party ${new URL(thirdPartyUrl).host}: HTTP ${other.status} · receipt ${last?.status ?? '?'} · tx ${last?.txHash ?? 'none'}${thirdPartyRefusal === '' ? '' : ` · server said: ${thirdPartyRefusal.slice(0, 300)}`}`,
       );
     } catch (e) {
-      console.log(`ℹ third-party ${new URL(thirdPartyUrl).host}: not paid (${chainError(e)})`);
+      const code = e instanceof PennyError ? `${e.code}: ` : '';
+      console.log(
+        `ℹ third-party ${new URL(thirdPartyUrl).host}: not paid (${code}${chainError(e) || String(e)})${thirdPartyRefusal === '' ? '' : ` · server said: ${thirdPartyRefusal.slice(0, 300)}`}`,
+      );
     }
   }
 
