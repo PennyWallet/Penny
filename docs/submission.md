@@ -11,6 +11,7 @@ A passkey wallet that pays HTTP 402 requests in USDC on Stellar, with a daily li
 
 ## Links
 - Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`)
+- Live demo (testnet): https://penny-wallet-app.vercel.app
 - How to run: the "How to run" section of the README
 - Demo video: TODO (optional, R8.06)
 
@@ -64,8 +65,7 @@ TODO before submitting: add the extension's auto-pay, above-limit and revoke has
 - **Speed:** a payment takes about 10 s on testnet, mostly waiting for the ledger before the content is released.
 - **A second browser needs a link once:** the shared testnet indexer has no deploy records for new wallets, so instead of relying on it, Penny's Settings makes a link/QR code with the wallet's public facts; the new browser verifies them on-chain and asks for the passkey.
 - **Other x402 sites:** a Penny payment emits the on-chain spending limit's event as well as the transfer. The standard x402 facilitator rejects that (Stellar's own demo answers `invalid_exact_stellar_payload_event_not_transfer`), so Penny pays sites whose facilitator allows the policy event, like ours (D23).
-- **Live demo:** https://penny-wallet-app.vercel.app and https://penny-shops.vercel.app (testnet).
-- **Demo merchants** run locally. Testnet USDC has no value.
+- **Live demo:** https://penny-wallet-app.vercel.app (the wallet, installable as an app on a phone) and https://penny-shops.vercel.app (demo shops, facilitator, faucet and fee relayer), testnet only. The live wallet reads the chain through the shops server's `/rpc` pass-through, because free public testnet RPCs throttle browsers. Everything also runs locally with `pnpm demo`. Testnet USDC has no value.
 
 ## Team
 TODO: names and roles, as the user wants them shown.
