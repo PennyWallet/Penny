@@ -161,7 +161,6 @@ apps/web/
 ├─ vite.config.ts                 # injects PUBLIC config only (.env.example < .env < process env); vite-plugin-pwa (R5.11)
 ├─ public/                        # penny-mark.svg; icon-192.png, icon-512.png, apple-touch-icon.png (R5.11, drawn from the mark)
 ├─ vercel.json                    # Vercel project (D25): Vite output, every route falls back to index.html
-├─ public/                        # icons, manifest assets
 └─ src/
    ├─ main.tsx                    # config check, Query client, AppContext, <App>
    ├─ App.tsx                     # route table → screens, inside <Shell>
