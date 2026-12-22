@@ -30,6 +30,8 @@ A website asks for a few cents with an HTTP **402 Payment Required** response ([
 
 Create a wallet in the web app, tap **Get test funds**, then open an article in the demo shops and pay it. For the extension on the live site, build it with `pnpm --filter @penny/extension build:live` and load `apps/extension/.output/chrome-mv3-live` (same steps as below). It's testnet only. The live demo depends on Stellar's shared testnet services: if a payment fails, check https://penny-shops.vercel.app/health. How it's hosted: [Decision D25](Decision.md).
 
+If the site never loads on your network, your DNS may send `*.vercel.app` to a Vercel address your network blocks. Use a VPN, or point both hosts at another Vercel edge address (`76.76.21.21 penny-wallet-app.vercel.app` and `76.76.21.21 penny-shops.vercel.app` in your hosts file).
+
 ## How to run
 You need **Node 22.13+**, **pnpm 11** (`corepack enable` gives you the pinned version), **git**, and **Chrome** (or another Chromium browser) with a passkey available. Everything runs on your machine against Stellar testnet. No accounts or API keys are needed.
 

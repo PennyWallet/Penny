@@ -262,6 +262,7 @@ apps/merchants/
 │     └─ x402-settle-simulation.json  # recorded settle-time simulation events of a real smart-account payment (never hand-edited)
 └─ src/
    ├─ server.ts                   # Hono app on :8787; mounts the routes below; loads the hub .env with process.loadEnvFile
+   ├─ routes/rpc.ts               # D25 addendum: POST /rpc, a keyless pass-through to RPC_URL for the hosted web app (allowlisted methods, 256 KiB, CORS)
    ├─ vercel-entry.ts             # D25: the same app as a Node (req, res) listener for Vercel; env from Vercel's env vars
    ├─ env.ts                      # zod-validated env (core's public schema + server-only secrets)
    ├─ env.test.ts
