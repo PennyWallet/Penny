@@ -345,6 +345,7 @@ docs/
 ├─ spike-notes.md                 # answers to every [VERIFY] item, with tx hashes or code links
 ├─ security-pass.md               # R7.05: Constraints checks, secrets scan, bundle check, threat-table evidence, findings
 ├─ design.md                      # R5.15: art direction, tokens, type, components, motion rules for the PWA
+├─ submission.md                 # DoraHacks submission text, ready to paste (R9.07; the user submits)
 └─ screenshots/                   # for the README
 ```
 
