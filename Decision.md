@@ -450,6 +450,11 @@ Accepted · 2026-12-21
 
 Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval and the reason.
 
+## X5. CI's constraint greps really fail now (2026-12-22, approved by the user; R1.07)
+- **Found:** a throwaway PR (#45, closed) added `horizon.stellar.org` under `scripts/`; CI printed the match and still passed. GitHub runs `run:` blocks with `bash -e`, and bash doesn't stop on a failing command negated with `!`, so `! grep …` lines never failed the step (only a step's last line counted).
+- **Change:** each check is `if grep …; then exit 1; fi`, with the same patterns and folders, and an `::error::` line naming the rule. Edited `.github/workflows/ci.yml` with the user's OK (Constraints.md §1.3).
+- **Proof:** the same probe rerun after the fix fails at "Constraints greps" (ROADMAP R1.07 evidence).
+
 ## X4. Ignore seven more gitleaks false positives by fingerprint (2026-12-21)
 - **Rule:** Constraints.md §1.3 (secret-scanning config needs the user's OK); §3.3 (never weaken checks).
 - **Approval:** the user, 2026-12-21, chose "Allowlist by fingerprint" over a regex allowlist for Stellar addresses or merging with CI red.

@@ -25,10 +25,15 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # `if … then exit 1`, not `! grep`: bash -e ignores a failing `!` command, so a match never failed (X5).
       - name: Constraints greps
         run: |
-          ! grep -rn "Public Global Stellar\|CCW67TSZ\|horizon.stellar.org" apps packages scripts
-          ! grep -rn "navigator.credentials" apps/extension apps/cli packages/core
+          if grep -rn "Public Global Stellar\|CCW67TSZ\|horizon.stellar.org" apps packages scripts; then
+            echo "::error::Mainnet string found (Constraints.md §3.2)"; exit 1
+          fi
+          if grep -rn "navigator.credentials" apps/extension apps/cli packages/core; then
+            echo "::error::navigator.credentials outside apps/web (Constraints.md §3.2)"; exit 1
+          fi
       - name: Single stellar-sdk copy
         run: |
           test "$(ls node_modules/.pnpm | grep -c '^@stellar+stellar-sdk@')" -eq 1
