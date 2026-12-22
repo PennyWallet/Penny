@@ -11,7 +11,7 @@
 ### 1.1 Never edit, create, read aloud or commit
 | File / pattern | Why |
 |---|---|
-| `.env`, `.env.*` (except `.env.example`) | Holds testnet secrets. Only `pnpm setup` writes it. Never print its contents in chat, logs or commits. |
+| `.env`, `.env.*` (except `.env.example`) | Holds testnet secrets. Only `pnpm run setup` writes it (plain `pnpm setup` is pnpm's own command). Never print its contents in chat, logs or commits. |
 | `~/.config/penny/**` | The CLI's device key |
 | Any file containing an `S…` Stellar secret, a seed phrase, or an API key | Secrets never live in tracked files |
 
@@ -45,9 +45,9 @@ Only these may be installed. **Anything else needs the user's OK first**, and an
 | Where | Allowed |
 |---|---|
 | Everywhere | `typescript` (~6.0, typescript-eslint doesn't support 7 yet), `zod`, `vitest`, `eslint` (+ `typescript-eslint`), `prettier`, `tsx`, `@types/node` (scripts and apps only, not `packages/core`) |
-| `packages/core` | `@stellar/stellar-sdk` (17.4.x, one copy, forced by `overrides` in `pnpm-workspace.yaml`), `smart-account-kit` (0.11.x), `@x402/stellar`, `@x402/core`, `@x402/fetch` (2.34.x), `dexie`; dev: `fake-indexeddb`. **`@stellar/mpp` and `mppx` are not installed yet: see ROADMAP R1.11** |
+| `packages/core` | `@stellar/stellar-sdk` (17.4.x, one copy, forced by `overrides` in `pnpm-workspace.yaml`), `smart-account-kit` (0.11.x), `@x402/stellar`, `@x402/core`, `@x402/fetch` (2.34.x), `dexie`; dev: `fake-indexeddb`. `@stellar/mpp` (~0.7.1) and `mppx` (~0.6.31) are installed under exception X2, but no P0 code imports them (MPP is P1, D22) |
 | `packages/ui`, `apps/web`, `apps/extension` | `react`, `react-dom` (19), `tailwindcss`, `@tailwindcss/vite`, `@tanstack/react-query`, `vite`, `@vitejs/plugin-react`, `vite-plugin-pwa`, `wxt`, `qrcode`; types: `@types/react`, `@types/react-dom`, `@types/qrcode` |
-| `apps/merchants` | `hono` (4.x; `@x402/hono` requires < 5), `@hono/node-server`, `@x402/hono`, `@x402/core`, `@x402/stellar`, `@stellar/stellar-sdk`, `zod`; `@stellar/mpp` (server) pending ROADMAP R1.11 |
+| `apps/merchants` | `hono` (4.x; `@x402/hono` requires < 5), `@hono/node-server`, `@x402/hono`, `@x402/core`, `@x402/stellar`, `@stellar/stellar-sdk`, `zod`, `@penny/core` (workspace), `qrcode` (+ `@types/qrcode`, for the index page's QR codes, R4.09, user OK 2026-12-22); `@stellar/mpp` and `mppx` under X2 (P1) |
 | `scripts/` (`@penny/scripts`, T20) | `@stellar/stellar-sdk` (17.4.x, the same single copy), `@penny/core` (workspace) |
 | `apps/cli` | `commander`, `open`, `qrcode-terminal` |
 | `contracts/*` | `soroban-sdk` 30.0.0 (+ its `testutils` feature) |
