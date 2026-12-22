@@ -248,7 +248,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R9.04** `P0` **Gate G3** code freeze at Dec 28 18:00 UTC+1 · Done when: only fixes/docs merged after
 - [ ] **R9.05** `P0` **(User decides)** Repo public on GitHub with a license · Done when: public URL works logged out
 - [ ] **R9.06** `P0` Tag `v0.1.0-hackathon` · Done when: tag pushed
-- [ ] **R9.07** `P0` **(User)** Submit on DoraHacks: repo link, description, contract IDs, tx hashes, optional video · Done when: submission visible before Dec 29 21:00 UTC+1 · **Agents prepare the text; the user submits.**
+- [ ] **R9.07** `P0` **(User)** Submit on DoraHacks: repo link, description, contract IDs, tx hashes, optional video · Done when: submission visible before Dec 29 21:00 UTC+1 · **Agents prepare the text; the user submits.** · Progress (2026-12-22): draft text in `docs/submission.md` (description, Stellar features, evidence table, contract IDs, honest limits); TODOs left for the video, team, and the hashes still to record
 - [ ] **R9.08** `P0` **Gate G4** confirmed: submission page checked after submitting · Done when: G4 row in §3 marked ✅
 - [ ] **R9.09** `P1` Short post-submission note in README: known issues and next steps
 
@@ -273,6 +273,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R9.07 (draft) | Submission text drafted in `docs/submission.md` for the user to paste; testnet RPC was down at the time, so R5.14's spike waits |
 | 2026-12-22 | Claude (as Teescom) | R1.07 (done) | Fixed CI fails a probe PR with a mainnet string at "Constraints greps" (run 50998789163); phase 1 complete |
 | 2026-12-22 | Claude (as Teescom) | R1.05, R1.08, R1.09 (done); R1.07 (fix) | `pnpm -r build` passes; single SDK; a probe PR without a roadmap change failed CI. A second probe showed the mainnet grep never failed (`! grep` under `bash -e`); fixed in ci.yml with the user's OK (X5) |
 | 2026-12-22 | Claude (as Teescom) | R2.09 (done), R9.02 (progress) | V5 answered by the user's Chrome run (header rule + reload works, `8c4fc7fd…c540`); docs sync: VERIFY items, project_structure, Decision statuses and FLOW §3.3 checked against the code |
