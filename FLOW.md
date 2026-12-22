@@ -347,7 +347,7 @@ stateDiagram-v2
 | A merchant you pay | Your wallet address, amount, time; your IP and its own cookies (normal web) |
 | A merchant you **don't** pay | That someone hit their 402 (as with any page view) |
 | x402 facilitator | The payer address, payee and amount for x402 payments |
-| Stellar RPC provider | Which contract you read, from your IP |
+| Stellar RPC provider | Which contract you read, from your IP (on the hosted demo, the shops server's `/rpc` relays these, so Vercel sees them too, D25) |
 | Horizon testnet (T26) | That someone is building an x402 payment (recent-ledger read), from your IP |
 | Horizon testnet, kit history (D26) | Which wallet creation transaction you check, when connecting with a link to an older wallet |
 | Kit indexer, Mercury (T27) | When you connect from a new browser: your passkey's credential ID and the wallet it deployed, from your IP |
