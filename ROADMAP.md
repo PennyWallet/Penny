@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 78% (73 of 93 P0 tasks done, 11 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 79% (74 of 94 P0 tasks done, 11 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -59,12 +59,12 @@ The repo is **100% ready** when all of these are true:
 | 2. Testnet spike + gate G1 | Dec 21–22 | 12 / 12 (1 cut) | 0 / 0 | ✅ G1 passed; V5 answered by the extension run (R2.09) |
 | 3. `packages/core` | Dec 23 | 17 / 17 | 0 / 1 | ✅ Built, unit-tested, and paid on testnet through `createPenny().fetch` (R3.18) |
 | 4. Setup + demo merchants | Dec 24 | 9 / 11 | 0 / 2 | 🟡 All but R4.09 (QR, phone) and R4.13 (user OK) done; /relay is our own sponsor (D24) |
-| 5. PWA | Dec 24–25 | 12 / 15 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); installs and opens standalone on iOS (R5.11); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
+| 5. PWA | Dec 24–25 | 13 / 16 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); installs and opens standalone on iOS (R5.11); night ledger restyle (R5.16); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 5 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md wording needs the user (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
 | 9. Submission | Dec 28–29 | 1 / 8 | 1 / 3 | 🟡 README done (R9.01); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **73 / 93** | **1 / 15** | |
+| **Total** | | **74 / 94** | **1 / 15** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -193,6 +193,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [ ] **R5.13** `P0` Manual run of F1, F3 (via `/pay`), F5 in the PWA · Done when: tx hashes recorded for the README
 - [x] **R5.14** `P0` Reconnect a wallet from another browser profile: find the contract for a passkey without the kit's default indexer (not a configured endpoint): add `INDEXER_URL` to config, or recover it on-chain · Req: W2 · Needs: R5.03 · Done when: a wallet made in one profile connects in a fresh profile · Progress (2026-12-22): the user chose `INDEXER_URL` (T27); it's in core's config, both public-env allowlists and `createPasskeyKit`, with a schema test; `scripts/integration.ts` step 2b connects the same passkey from an empty profile. Ran on testnet 3 times (2026-12-22, spike notes): **blocked by the shared indexer**: it knows the wallet but has no deploy record (`missing_birth`, top-level `reducer_errors`), for other people's new wallets too, so the kit refuses to connect. Unblock: the indexer recovers (re-run `pnpm test:integration`, step 2b), or the user decides on another way (for example carrying the wallet's public birth facts from the first browser by QR) · **Done (2026-12-22) by the wallet handoff (D26, the user's choice):** Settings makes a link/QR code with the wallet's public birth facts; the new browser stores them as an unapproved claim and the kit verifies them on-chain plus a fresh passkey assertion · Evidence: integration run 2026-12-22, step 2b: same wallet `CAIKS6L2…LC7V` from an empty profile in 3.1 s, forged link refused, 12/12 steps (spike notes); unit tests `handoff.test.ts` (5) and `wallet handoff (D26)` in `passkey-wallet.test.ts` (6); PWA screens checked in the in-app browser
 - [x] **R5.15** `P0` Premium visual design and motion pass (user request, 2026-12-21): design system and app shell (`docs/design.md`, tokens, `packages/ui`), PWA screens, demo merchant pages; no new dependencies, no remote fonts or assets, reduced-motion respected · Done when: every PWA screen and merchant page follows `docs/design.md`; checked at desktop and 375 px; typecheck, lint, tests pass · Progress: demo merchants redesigned as a printed broadsheet with two shop identities ("Small Change" articles, "Countinghouse" files), CSS-only motion, no scripts, no remote assets; checked at desktop and 375 px. PWA design system and shell done (`docs/design.md`, "ledger paper"); screens being restyled · Evidence: PWA restyled screen by screen on the "ledger paper" system (`docs/design.md`; tokens and recipes in `packages/ui/src/styles.css` so the extension can reuse them); merchants redesigned (Penny-merchants #11). Checked in the in-app browser at desktop and 375 px (bottom tab bar, approval bottom sheet); motion CSS-only and off under reduced motion; no new dependencies, no remote assets; typecheck, lint, tests pass (core 199, ui 1, web 18, merchants 68, scripts 7)
+- [x] **R5.16** `P0` Night ledger restyle (D27, chosen by the user from three directions): dark tokens and mint accent in `packages/ui/src/styles.css`, bundled Space Grotesk + JetBrains Mono, 20-block cap meter, TESTNET badge, mark/icons/manifest/badge colours, shops theme · Done when: wallet, extension and shops restyled; checks pass; live site deployed and checked · Evidence: `CapMeter.test.ts` (`filledSegments`), all tests pass; screens checked at 375 px and 1280 px (`docs/screenshots/approval-sheet.jpg`, `demo-shop.jpg`); extension build bundles the fonts, no font requests
 
 ---
 
@@ -275,6 +276,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R5.16 (new, done) | Night ledger restyle across wallet, extension and shops (D27): dark tokens, mint accent, bundled fonts, block meter, TESTNET badge; screenshots retaken |
 | 2026-12-22 | Claude (as Teescom) | R5.11 (done) | PWA installed on iOS (iPhone 18 Pro simulator): manifest name and icon used, opens standalone; screenshot in docs |
 | 2026-12-22 | Claude (as Teescom) | R9.07 (prep) | Submission draft: live demo link in Links; limits now say the shops are hosted, the wallet installs on a phone, and the live wallet reads the chain through `/rpc` |
 | 2026-12-22 | Claude (as Teescom) | R9.02 (progress) | project_structure: removed the duplicate `apps/web/public/` line; only `notImplemented` left is the P1 MPP adapter (R3.06), as intended |

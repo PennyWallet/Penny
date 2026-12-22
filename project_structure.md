@@ -146,6 +146,7 @@ packages/ui/
 │  ├─ PairingCode.tsx             # the 6-character code, large and readable
 │  ├─ Money.tsx                   # formats AmountStr as USDC
 │  ├─ TestnetBanner.tsx           # "Testnet only, unaudited"
+│  ├─ fonts/                      # Space Grotesk + JetBrains Mono Latin woff2 and their OFL licences (D27), loaded by styles.css
 │  └─ styles.css                  # design tokens (@theme) + recipes (.btn, .card…); apps import it after tailwindcss
 └─ tsconfig.json
 ```
