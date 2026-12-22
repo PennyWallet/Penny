@@ -101,7 +101,9 @@ packages/core/
 │  │  └─ expiry.test.ts
 │  ├─ wallet/
 │  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
-│  │  ├─ passkey-wallet.ts        # create/connect/addDevice with the passkey via the kit (/relay, no indexer/Horizon); called by apps/web only (D11)
+│  │  ├─ passkey-wallet.ts        # create/connect/addDevice with the passkey via the kit (/relay; indexer T27, Horizon history D26); exportHandoff/connectFromHandoff (D26); called by apps/web only (D11)
+│  │  ├─ handoff.ts               # R5.14, D26: the wallet handoff code (public birth facts), link and fragment reader, zod-validated
+│  │  ├─ handoff.test.ts          # round trip, fragment/paste reader, every malformed field refused
 │  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, context-rule reads, receipt lookup by hash
 │  │  ├─ revocation.ts            # R7.01: an auth refusal + the device's rule gone on-chain → mark revoked, DEVICE_REVOKED
 │  │  ├─ wallet-service.test.ts
@@ -180,7 +182,8 @@ apps/web/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav
    │  ├─ Link.tsx                 # in-app <a> without reload
    │  ├─ Page.tsx                 # page heading + NotBuiltYet placeholder
-   │  └─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
+   │  ├─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
+   │  └─ OpenElsewhere.tsx        # R5.14, D26: handoff link + QR code for opening the wallet in another browser
    ├─ penny.ts                    # passkeyWallet(): the only passkey use (D11); createPenny wiring follows (R5.05)
    ├─ routes/
    │  ├─ Onboard.tsx              # create/connect wallet, backup-passkey warning (W1, W2, W5)
@@ -190,7 +193,7 @@ apps/web/
    │  ├─ Devices.tsx              # list, revoke, change cap (L4, L5)
    │  ├─ History.tsx              # receipts, clear history (H1–H3)
    │  ├─ NotFound.tsx
-   │  └─ Settings.tsx             # auto-pay limit, site budget, trusted sites (L6, L7, H4)
+   │  └─ Settings.tsx             # auto-pay limit, site budget, trusted sites (L6, L7, H4); "use this wallet in another browser" (D26)
    ├─ approver.tsx                # Approver implementation using <ApprovalSheet>
    └─ platform.ts                 # browser Platform (Dexie, WebCrypto, window.open)
 ```
