@@ -50,7 +50,7 @@ The repo is **100% ready** when all of these are true:
 
 ## 2. Progress
 
-**Readiness: 77% (72 of 93 P0 tasks done, 10 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
+**Readiness: 77% (72 of 93 P0 tasks done, 11 in progress, 0 blocked).** Planning (phase 0) is excluded from the count.
 
 | Phase | Dates | P0 done / total | P1 done / total | Status |
 |---|---|---|---|---|
@@ -244,7 +244,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 - [x] **R9.01** `P0` `README.md`: what it is and who it's for; screenshots/GIF; **How to run** (one-command demo); what's mocked; which limits are on-chain vs client-side; testnet-only and unaudited; "payments on Stellar are public"; contract IDs and tx hashes; links to `ROADMAP.md` and the roadmap rule · Done when: a reader can run it without asking anything · Note (R7.05): mention that the Stellar SDK and smart-account-kit bundle mainnet URL defaults that Penny turns off (`horizonUrl`/`indexerUrl: false`) and never calls · Progress (2026-12-22): written: who it's for, how to run (setup, demo, web app, extension), checks, what's real vs mocked, on-chain vs client limits, mainnet defaults note, contract IDs and tx hashes, privacy, repos. Screenshots added (2026-12-22): demo shop and approval sheet in `docs/screenshots/`, taken from the running demo · Evidence: `README.md` (PRs #38, #39, #40 and this change); every section in "Done when" present; UI labels checked against the code
 - [~] **R9.02** `P0` Docs sync: every `[VERIFY]` answered; `Decision.md` statuses current; `FLOW.md` matches the code; `project_structure.md` matches the tree; this roadmap's counts correct; no `notImplemented` / `NOT_IMPLEMENTED` left in the code · Done when: checklist in the update log · Progress (2026-12-22): every [VERIFY] in ARCHITECTURE and ESSENTIALS answered except V6 (CLI plugins, P1); every tracked source file is listed in `project_structure.md`; Decision.md has no undecided entries; FLOW §3.3 now shows how the tab transport reads the result. Left: repeat at code freeze (G3), after the last changes
-- [ ] **R9.03** `P0` Fresh-clone test on a clean machine or new user account, following only the README · Done when: F1–F7 complete; time noted
+- [~] **R9.03** `P0` Fresh-clone test on a clean machine or new user account, following only the README · Done when: F1–F7 complete; time noted · Progress (2026-12-22): `git clone --recurse-submodules` of main (`2e58413`) into an empty folder, `pnpm install --frozen-lockfile` 16 s; typecheck, lint, all tests (core 222, ui 1, scripts 7, merchants 75, extension 19, web 23) and every build pass in 28 s; tree clean afterwards. Left: `pnpm run setup` + `pnpm demo` + a payment on a machine whose network reaches `soroban-testnet.stellar.org` (this one's doesn't)
 - [ ] **R9.04** `P0` **Gate G3** code freeze at Dec 28 18:00 UTC+1 · Done when: only fixes/docs merged after
 - [ ] **R9.05** `P0` **(User decides)** Repo public on GitHub with a license · Done when: public URL works logged out
 - [ ] **R9.06** `P0` Tag `v0.1.0-hackathon` · Done when: tag pushed
@@ -275,6 +275,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-22 | Claude (as Teescom) | R9.03 (progress) | Fresh recursive clone of main: install 16 s, typecheck/lint/347 tests/all builds pass in 28 s; setup and demo left for a network that reaches Stellar's RPC |
 | 2026-12-22 | Claude (as Teescom) | R9.10 (progress) | Live app stopped after a while: free public RPCs throttle browsers (429). Added a keyless `/rpc` pass-through on the shops server; live web app and extension live build use it; burst of 80 calls OK |
 | 2026-12-22 | Claude (as Teescom) | R5.14 (done), R9.10 (progress) | Wallet handoff (D26): link/QR from Settings, verified on-chain by the kit plus a fresh passkey assertion; testnet 12/12 with a forged link refused. Live site: both Vercel projects now use Ankr's testnet RPC; the site works through Vercel's other edge addresses, but some networks' DNS sends `*.vercel.app` to a blocked one |
 | 2026-12-22 | Claude (as Teescom) | R5.14 (blocked), R9.11 (done) | Testnet runs through Ankr's RPC (this machine can't reach Stellar's): 11 of 12 steps pass; connecting from a new browser is blocked by the shared indexer (`missing_birth` for all new wallets); Stellar's own x402 demo refuses Penny's payment because of the spending-limit event (`event_not_transfer`); README, submission text and spike notes updated |
