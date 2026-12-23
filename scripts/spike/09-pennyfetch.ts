@@ -99,6 +99,7 @@ try {
   await platform.store.settings.set(DEFAULT_SETTINGS);
   await platform.store.devices.put({
     id: deviceId,
+    walletId: contractId,
     contextRuleId: ruleId,
     publicKey,
     surface: 'web',

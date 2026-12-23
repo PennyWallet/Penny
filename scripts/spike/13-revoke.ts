@@ -24,6 +24,7 @@ await kit.connectWallet({ contractId, credentialId: String(state.credentialId) }
 const devices: DeviceKey[] = [
   {
     id: deviceId,
+    walletId: contractId,
     contextRuleId: Number(ruleIdRaw),
     publicKey,
     surface: 'web',

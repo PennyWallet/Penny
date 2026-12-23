@@ -18,6 +18,8 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 
 ### Fixed
 
+- Switching wallets: Penny uses and lists only the current wallet's devices, and can't revoke another wallet's rule by mistake.
+- A payment the site never answered is found on-chain and shown as paid or failed, instead of staying "Waiting".
 - Hosted shops print `https://` URLs behind Vercel's proxy.
 - Revoke: a failed chain read is no longer taken as proof that a device's rule is gone, and revoking again finishes one that was cut off.
 - Changing devices asks for this wallet's passkey and refuses another wallet's.
