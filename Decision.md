@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D23 |
+| Architecture and security patterns | D1–D30 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -376,6 +376,20 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## D30. The component repos' CI runs inside the hub's workspace (2026-12-23, R9.20, approved by the user)
+- **Context:** the four component repos had no checks on pull requests, and none of them can install, lint or test alone (workspace packages, lockfile and lint rules live in the hub).
+- **Choice:** one reusable workflow in the hub (`.github/workflows/component.yml`); each component's `ci.yml` only calls it with its folder. It checks out the hub, every component's `main`, then the change under test, and runs typecheck, lint, every test and gitleaks.
+- **Why:** one definition instead of four copies, and a core change is tested against the apps that use it. Component `main` branches rather than the hub's pinned commits, because a change that spans repos merges repo by repo before the hub is bumped.
+- **Trade-off:** the install isn't frozen (the lockfile is the hub's), so a new dependency version can appear between runs; the hub's own CI still installs frozen. A breaking change across repos has to merge in an order that keeps each step green (core first, additively).
+- **Rejected:** *a copy of the hub's workflow in each repo* (drifts); *triggering hub CI from components* (needs a stored token).
+
+## D29. The faucet and `/relay` limits read the chain, not a database (2026-12-23, R9.18, asked by the user)
+- **Context:** on Vercel (D25) each server instance has its own memory, so "1 claim per 10 minutes" and "20 relayed transactions a minute" could be passed by reaching another instance.
+- **Choice:** besides the in-memory limits, read the faucet's and sponsor's own recent operations from Horizon testnet (`HORIZON_URL`, already configured) in `account-activity.ts`: when the faucet last paid this wallet, and how many transactions the sponsor sent in the last minute.
+- **Why:** every instance sees the same account history, so it's shared state we already have; no database (D6), no new dependency or service.
+- **Trade-off:** Horizon shows an operation a few seconds late, so requests landing on two instances at the same moment can still both pass; both senders then share one account sequence number, so usually only one succeeds. If Horizon is down, the in-memory limits remain and a warning is logged: a testnet faucet should not stop working over it. One extra read per request.
+- **Rejected:** *Vercel KV / Redis* (a database and a new service, D6); *refusing when Horizon is down* (would block onboarding).
+
 ## D28. MIT licence for every repo, plus a contributor path that skips the hub (2026-12-22, R9.05, R9.13, chosen by the user)
 - **Context:** the repos were public but had no licence, so nobody could legally reuse or contribute to the code. The user also wants to list Penny on Drips Wave (Stellar Wave), where outside contributors solve issues.
 - **Choice:** MIT in all five repos (`LICENSE`, `"license": "MIT"` in every `package.json`). A Contributor Covenant 2.1 code of conduct and a `CONTRIBUTING.md` in each repo. Outside contributors open their pull request in the component repo they changed; a maintainer then bumps the submodule and writes the `ROADMAP.md` update, so the hub's roadmap rule doesn't fall on newcomers. Each Wave issue names a roadmap task ID, so the component `commit-msg` hook still works unchanged.
@@ -456,6 +470,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
   - `externally_connectable: http://localhost:5173/*` (only the PWA), `incognito: not_allowed`
   - A fixed public `key`, so the ID is always `efghkpaamaajflddokelkoifbnekblel`.
 - **Why:** each permission maps to one step of §8.2; nothing else. `declarativeNetRequestWithHostAccess` instead of `declarativeNetRequest` avoids a "block content" install warning and still allows the single-use header rule where Penny has host access. `alarms` cleans up a leftover header rule if the MV3 worker dies before its 30 s timer. The planned `tabs` was dropped: reloading a tab doesn't need it, and it shows "Read your browsing history". `windows` was dropped because it isn't a real permission (`chrome.windows.create` works without it). Per-site host access avoids the "read and change all your data on all websites" warning for a wallet.
+- **`activeTab` added 2026-12-23 (R9.17), approved by the user:** without it Chrome hides the address of a tab on any site Penny has no access to, so the popup couldn't offer "Let Penny pay on this site" there. It covers only the tab where the user clicks Penny's icon, and adds no install warning; `tabs` would ("Read your browsing history").
 - **Trade-off:** on a paid site other than the demo, the user must first grant access from the popup ("Let Penny pay on this site"); until then Chrome doesn't show Penny that site's 402.
 - **Key:** generated with `openssl genrsa 2048`. Only the public key is kept, and it's public by design. The private half was deleted at once because it's only needed to pack for a store, which is out of scope.
 - **Rejected:** *`<all_urls>` host access* (broadest reach and the scariest warning); *demo merchants only* (the extension couldn't pay any other site).
@@ -475,7 +490,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 
 ## T21. PWA routing and config injection without new dependencies (2026-12-21, R5.01)
 - **Routing:** a ~40-line path router in `apps/web/src/lib/router.ts` (`useSyncExternalStore` over `location`), not a router library. Seven fixed routes don't need one, and none is on the allowlist (Constraints.md §2.1). Paths, not hashes, so `/pay?url=` merchant links and `/approve#…` pairing links work as documented; Vite's dev server falls back to `index.html`, and the static host must too (R9).
-- **Config:** `vite.config.ts` injects only the keys of core's `configSchema` (`src/lib/public-env.ts`, an allowlist checked against the schema by a test), from `.env.example` < hub `.env` < process env. Vite's `VITE_` prefix was not used: it would make every public key need a second name, and a prefix is a denylist by naming convention, while the allowlist makes it impossible to bundle `RELAYER_API_KEY` or any merchant secret. The public testnet values in `.env.example` mean the PWA runs on a fresh clone before `pnpm run setup`.
+- **Config:** `vite.config.ts` injects only the keys of core's `configSchema` (`packages/core/src/config/public-env.ts`, shared with the extension since R9.19, an allowlist checked against the schema by a test), from `.env.example` < hub `.env` < process env. Vite's `VITE_` prefix was not used: it would make every public key need a second name, and a prefix is a denylist by naming convention, while the allowlist makes it impossible to bundle `RELAYER_API_KEY` or any merchant secret. The public testnet values in `.env.example` mean the PWA runs on a fresh clone before `pnpm run setup`.
 - Checked: a production build with fake secrets in the environment contains none of them (R5.01 evidence).
 
 ## T20. Hub scripts are a private workspace package `@penny/scripts` (2026-12-21)

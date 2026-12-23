@@ -14,6 +14,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Live demo on Vercel: <https://penny-wallet-app.vercel.app> and <https://penny-shops.vercel.app>.
 - "Night ledger" design with bundled Space Grotesk and JetBrains Mono fonts.
 - MIT licence, Code of Conduct and contributing guide.
+- Checks on pull requests in every component repo, and a private form for security and conduct reports.
 
 ### Fixed
 
@@ -21,5 +22,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Revoke: a failed chain read is no longer taken as proof that a device's rule is gone, and revoking again finishes one that was cut off.
 - Changing devices asks for this wallet's passkey and refuses another wallet's.
 - Web app: payments cut off by a closed tab are looked up at the next start; `/pay` shows only this visit's receipt and no longer says "Paid" when the site didn't deliver or confirm; the approval sheet shows what is left of today's limit; the address QR code is scannable on the dark theme.
+- Extension: the popup can offer "Let Penny pay on this site" on sites outside the demo (`activeTab`).
+- Faucet and `/relay` limits hold across server instances on a serverless host.
 - Setup and `/relay` report an unreachable RPC as that, not as a missing contract or a foreign wallet.
 - Extension: connecting takes effect at the next reload instead of after a minute; notices no longer follow the tab to other pages; an approval window that can't open is an error, not a "no".

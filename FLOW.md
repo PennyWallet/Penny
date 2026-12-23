@@ -307,7 +307,7 @@ stateDiagram-v2
 | PWA, extension, CLI | Stellar RPC | JSON-RPC: `getLedgerEntries`, `simulateTransaction`, `getLatestLedger`, `getTransaction` | Contract address, rule IDs, tx hashes | Balance, rules, cap usage, ledger times | None |
 | PWA | merchants `/relay` | `POST {func, auth}` (`{xdr}` refused) | Signed admin operations (deploy, add/remove rule) | Tx hash | A1 inside the payload |
 | PWA | merchants paid routes (`/article/*`, `/files/*`), from `/pay?url=` | `GET`, then `GET` + `PAYMENT-SIGNATURE` (CORS: the PWA origin only; exposes `PAYMENT-REQUIRED`, `PAYMENT-RESPONSE`, `Content-Disposition`) | One signed auth entry | 402 + price; then the content + settlement receipt | x402 (facilitator verifies and settles) |
-| PWA | merchants `/faucet` | `POST {wallet}` (CORS: the PWA origin only) | Wallet address (C-address) | Tx hash; or 429 `rate_limited` + `Retry-After`, 503 `faucet_empty` + the faucet's public address, 400, 502 | Rate limit only (1 claim / 10 min / wallet, in memory) |
+| PWA | merchants `/faucet` | `POST {wallet}` (CORS: the PWA origin only) | Wallet address (C-address) | Tx hash; or 429 `rate_limited` + `Retry-After`, 503 `faucet_empty` + the faucet's public address, 400, 502 | Rate limit only (1 claim / 10 min / wallet, in memory and from the faucet's on-chain history, D29) |
 | PWA → extension | Extension | `chrome.runtime.sendMessage(extId, …)` | `{contractId, ruleId}` | Ack | A4 |
 | PWA → CLI | Loopback | `POST http://127.0.0.1:<port>/callback` | `{contractId, ruleId}` | Ack | A5 |
 | `demo` script | merchants `/health` | `GET` | Nothing | `{ok, checks: {rpc, facilitator, faucet, trustlines, relayer}}`, each `ok`/`fail`/`skipped` with a named reason and public addresses only; 200 or 503 | None |
