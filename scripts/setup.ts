@@ -26,6 +26,7 @@ import {
   xdr,
   type Transaction,
 } from '@stellar/stellar-sdk';
+import { contractExists } from './lib/contract-exists.js';
 import { mergeEnv, parseEnv, renderEnv, type EnvMap } from './lib/env-file.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,15 +115,6 @@ async function usdcBalance(
   const data = res.entries[0]?.val;
   // No entry: the G-address has no USDC trustline yet.
   return data?.type === 'trustline' ? data.trustLine.balance : undefined;
-}
-
-async function contractExists(server: rpc.Server, id: string): Promise<boolean> {
-  try {
-    await server.getContractData(id, xdr.ScVal.scvLedgerKeyContractInstance());
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 async function main(): Promise<void> {
@@ -219,7 +211,10 @@ async function main(): Promise<void> {
     'USDC_SAC',
   ]) {
     const id = env[name] ?? '';
-    if (!(await contractExists(server, id))) {
+    const exists = await contractExists(server, id).catch(() =>
+      fail(`Couldn't check ${name}: the testnet RPC didn't answer. Try again in a minute.`),
+    );
+    if (!exists) {
       fail(
         `${name} ${id} does not exist on testnet. SDF may have redeployed it: update .env.example.`,
       );

@@ -345,7 +345,9 @@ scripts/                         # private workspace package @penny/scripts (Dec
 │  ├─ health-report.test.ts
 │  ├─ soft-passkey.ts             # software WebAuthn authenticator for Node (integration only; the PWA uses the browser's)
 │  ├─ env-file.ts                 # parse, render (in .env.example's layout) and merge env files for setup
-│  └─ env-file.test.ts
+│  ├─ env-file.test.ts
+│  ├─ contract-exists.ts          # setup's on-chain check: only "not found" means missing, an RPC outage is reported as one
+│  └─ contract-exists.test.ts
 ├─ demo.ts                        # [P0] `pnpm demo [--env f] [--no-extension]`: starts merchants, prints /health, builds the extension, starts the PWA, prints URLs
 ├─ integration.ts                 # [P0] scripted testnet run (pnpm test:integration): wallet, device, faucet, x402, over-cap and revoked refused on-chain; prints tx hashes
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)

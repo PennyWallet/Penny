@@ -21,4 +21,5 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Revoke: a failed chain read is no longer taken as proof that a device's rule is gone, and revoking again finishes one that was cut off.
 - Changing devices asks for this wallet's passkey and refuses another wallet's.
 - Web app: payments cut off by a closed tab are looked up at the next start; `/pay` shows only this visit's receipt and no longer says "Paid" when the site didn't deliver or confirm; the approval sheet shows what is left of today's limit; the address QR code is scannable on the dark theme.
+- Setup and `/relay` report an unreachable RPC as that, not as a missing contract or a foreign wallet.
 - Extension: connecting takes effect at the next reload instead of after a minute; notices no longer follow the tab to other pages; an approval window that can't open is an error, not a "no".
