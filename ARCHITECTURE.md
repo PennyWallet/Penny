@@ -185,7 +185,7 @@ adapter.buildRetry(req, signed) → fetch(url, retryInit)
    ├─ 2xx                 → parseReceipt → status 'settled' → release reservation, refresh cap usage (E4)
    ├─ 402 w/ new price     → status 'failed:price_changed' → re-ask with the new request; never silently pay more (E10)
    ├─ settled but non-2xx  → status 'paid_not_delivered' (E11)
-   └─ network error after send → status 'unknown' → reconcile by tx hash; retries resend the SAME signed payload (CH7)
+   └─ network error after send → status 'unknown' → reconcile by tx hash or signature nonce (D32); retries resend the SAME signed payload (CH7)
 ```
 
 The public entry point is `penny.fetch(url, init, { approver, surface })`. Everything else is internal.
@@ -387,7 +387,7 @@ type ReceiptStatus =
   | 'settled'
   | 'paid_not_delivered'                      // E11
   | 'failed'                                  // with failureReason
-  | 'unknown';                                // sent, no response; reconcile by tx hash
+  | 'unknown';                                // sent, no response; reconcile by tx hash or nonce (D32)
 
 interface Receipt {
   id: string;                      // = PaymentRequest.id
@@ -418,6 +418,7 @@ interface WalletRecord {
 
 interface DeviceKey {
   id: string;
+  walletId?: string;               // C-address the rule belongs to; without it the device is never used (D31)
   contextRuleId: number;           // on-chain rule id
   publicKey: string;               // Ed25519
   surface: Surface;
@@ -460,7 +461,7 @@ interface Settings {
 | Table | Key | Indexes | Contents |
 |---|---|---|---|
 | `receipts` | `id` | `createdAt`, `origin`, `status` | Payment history **and** in-flight payments with their signed payload |
-| `devices` | `id` | `surface` | Mirror of on-chain device rules |
+| `devices` | `id` | `surface` | Mirror of on-chain device rules, of every wallet used here (D31) |
 | `kv` | `key` | | `wallet`, `settings`, `site:<origin>` entries |
 | `keys` | `deviceId` | | Non-extractable `CryptoKey`; never leaves the surface |
 
@@ -660,7 +661,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D30**); library choices are **T1–T28**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D32**); library choices are **T1–T28**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
@@ -694,6 +695,8 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D28 | MIT licence for every repo, plus a contributor path that skips the hub |
 | D29 | The faucet and `/relay` limits read the chain, not a database |
 | D30 | The component repos' CI runs inside the hub's workspace |
+| D31 | Every device record names its wallet |
+| D32 | A payment with no transaction hash is found by its signature's nonce |
 
 ---
 

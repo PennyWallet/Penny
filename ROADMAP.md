@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 6 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 2 / 8 | 9 / 14 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **77 / 94** | **9 / 26** | |
+| 9. Submission | Dec 28–29 | 2 / 8 | 11 / 16 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **77 / 94** | **11 / 28** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -265,6 +265,8 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.20** `P1` **(User asked, 2026-12-23)** CI for the four component repos: a reusable workflow in the hub (`component.yml`) that each repo's `ci.yml` calls (D30) · Done when: a pull request in every component repo shows the check passing · Evidence: hub #67; green checks on Penny-core #28, Penny-web #17, Penny-extension #9, Penny-merchants #21
 - [x] **R9.21** `P1` **(User asked, 2026-12-23)** A private way to report security and conduct problems: the guides pointed at GitHub messages, which don't exist · Done when: the form is on and the guides link it · Evidence: private vulnerability reporting enabled on all five repos (checked through the API); `CONTRIBUTING.md` and every `CODE_OF_CONDUCT.md` link it
 - [ ] **R9.22** `P1` Refill the live faucet before judging: `GDQVOJLZSOYPXECFNSEMHBOUQKU2VRYU2REPQX5MSSOVBNVU57AF4NKT` holds 10 test USDC, enough for 5 new wallets (seen in `/health`, 2026-12-23) · Done when: `/health` shows at least 100 USDC
+- [x] **R9.23** `P1` **(User asked, 2026-12-23)** Wallet switching: device records name their wallet, so Penny never signs with, lists or revokes another wallet's device (D31) · Done when: a switch and a switch back work, with tests, and old databases upgrade · Evidence: Penny-core #29, Penny-web #18, Penny-extension #10; tests in `devices.test.ts`, `dexie-store.test.ts` (upgrade), `passkey-wallet.test.ts` (revoke), `penny.test.ts`; an old database upgraded in a real browser. Not tried by hand with two real passkeys
+- [x] **R9.24** `P1` **(User asked, 2026-12-23)** Stuck payments: a payment with no transaction hash is found by its signature's nonce, or marked failed once that is proven (D32) · Done when: found on testnet with the hash withheld · Evidence: Penny-core #29, Penny-web #18, Penny-extension #10; new `pnpm test:integration` step found `7d967c00…9616`; in the web app a landed payment became Paid and a never-sent one Failed; tests in `find-payment.test.ts`, `receipts.test.ts`
 
 ---
 
@@ -287,6 +289,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | Claude (as Teescom) | R9.23, R9.24 (new, done) | Fixed wallet switching (devices name their wallet, D31) and stuck payments (found by signature nonce, D32); integration run has a new lost-answer step. Not deployed yet |
 | 2026-12-23 | Claude (as Teescom) | R9.10 (progress), R9.18 (evidence), R9.22 (new) | Live web app and shops redeployed with the audit fixes and shared limits, and checked from the command line; the live faucet is low |
 | 2026-12-23 | Claude (as Teescom) | R9.18–R9.21 (done), R9.17 (new, Chrome check left) | User approved the rest of the audit list: `activeTab` for the extension, faucet and relay limits shared through the chain (D29), one copy of the shared helpers, CI in every component repo (D30), private reporting on all five repos |
 | 2026-12-23 | Claude (as Teescom) | R9.20 (new) | User approved CI for the component repos: reusable workflow added to the hub first, since the components call it from `main` |

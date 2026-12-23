@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D30 |
+| Architecture and security patterns | D1–D32 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -375,6 +375,20 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D32. A payment with no transaction hash is found by its signature's nonce (2026-12-23, R9.24, asked by the user)
+- **Context:** when a site takes a payment but never answers, Penny has no transaction hash, so the receipt stayed `unknown` for good.
+- **Choice:** search USDC `transfer` events (this wallet → this merchant) over RPC, in the ledgers where the signature was valid, and match the transaction whose auth entry holds this payment's nonce (`wallet/find-payment.ts`, using the SDK's `inspectAuthEntry`). Receipts are looked up on startup, then every 30 s in the web app and every minute in the extension while an `unknown` one is under 10 minutes old.
+- **Why:** the chain accepts a nonce once, so a match is exact, where equal amounts to the same merchant would be ambiguous. No new endpoint or dependency, and nothing is signed or sent again (D15).
+- **`failed` needs proof:** the signature expired and the whole window was searched. Otherwise the receipt stays `unknown`.
+- **Trade-off:** RPC keeps about 7 days, so a payment first looked up later than that stays `unknown`. A payment found this way shows as paid; whether the site delivered can't be known.
+- **Rejected:** *matching by amount and time* (can credit the wrong payment); *reading the nonce's ledger entry* (gives no hash, and disappears after expiry).
+
+## D31. Every device record names its wallet (2026-12-23, R9.23, asked by the user)
+- **Context:** one browser can hold devices of several wallets, but the records didn't say whose they were. After connecting another wallet, Penny could sign with the old wallet's key (refused on-chain), and Revoke could remove the rule with the same number from the new wallet.
+- **Choice:** `DeviceKey.walletId`. Every surface picks its key with `activeDevice()` (current wallet, not revoked, newest), the Devices page lists the current wallet's only, and `revokeDevice` refuses another wallet's device. Switching back makes that wallet's device usable again.
+- **Old records:** database version 2 gives a device to the stored wallet only if it isn't older than that wallet, because devices are always added after it. Others stay without an owner and are never used; that browser sets up a new key.
+- **Rejected:** *deleting devices on a switch* (loses the way back, and the on-chain rule stays with no revoke button).
 
 ## D30. The component repos' CI runs inside the hub's workspace (2026-12-23, R9.20, approved by the user)
 - **Context:** the four component repos had no checks on pull requests, and none of them can install, lint or test alone (workspace packages, lockfile and lint rules live in the hub).

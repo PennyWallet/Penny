@@ -113,7 +113,11 @@ packages/core/
 │  │  ├─ handoff.ts               # R5.14, D26: the wallet handoff code (public birth facts), link and fragment reader, zod-validated
 │  │  ├─ passkey-wallet.test.ts, revocation.test.ts, rpc-chain.test.ts
 │  │  ├─ handoff.test.ts          # round trip, fragment/paste reader, every malformed field refused
-│  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, context-rule reads, receipt lookup by hash
+│  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, context-rule reads, receipt lookup by hash or nonce
+│  │  ├─ find-payment.ts          # D32: finds a payment with no known hash by its signature's nonce
+│  │  ├─ find-payment.test.ts
+│  │  ├─ devices.ts               # D31: the current wallet's devices, and the key a surface pays with
+│  │  ├─ devices.test.ts
 │  │  ├─ revocation.ts            # R7.01: an auth refusal + the device's rule gone on-chain → mark revoked, DEVICE_REVOKED
 │  │  ├─ wallet-service.test.ts
 │  │  ├─ cap-usage.ts             # usage from the policy's rolling history; local estimate fallback

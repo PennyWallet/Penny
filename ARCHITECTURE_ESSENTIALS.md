@@ -50,7 +50,7 @@
 - → 402? (final URL after redirects) → detect → parse → **validate** → `PaymentRequest`
 - → `decide()` → `auto | ask(reason) | deny(reason)`
 - → approve if `ask` → **queue** (one in flight per device, reserve amount) → persist receipt → **sign once** → retry → `Receipt`
-- Outcomes: `settled` · `paid_not_delivered` · `failed` (price changed → re-ask) · `unknown` (reconcile by tx hash)
+- Outcomes: `settled` · `paid_not_delivered` · `failed` (price changed → re-ask) · `unknown` (reconcile by tx hash, or by nonce, D32)
 
 ## `decide()` order (first match wins)
 1. wrong network → deny

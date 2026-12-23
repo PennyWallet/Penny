@@ -3,11 +3,12 @@
  * (`pnpm demo`: merchants with /relay, /faucet and the x402 routes). Prints every transaction hash.
  *
  * 1. Create a wallet with a passkey (deploy through /relay)        → deploy tx
- * 2. Add a device rule with a 0.10 USDC/day cap                    → rule tx
+ * 2. Add a device rule with a 0.20 USDC/day cap                    → rule tx
  * 2b. Connect the same passkey from an empty profile with a handoff link (R5.14, D26) → same wallet;
  *     a forged link (wrong creation tx) is refused
  * 3. Claim 2 test USDC from the faucet                             → faucet tx
  * 4. Pay the x402 article (0.05) through Penny's normal pipeline   → payment tx
+ * 4a. Pay it again, but lose the site's answer                       → found on-chain by nonce, never re-sent (R9.24)
  * 4b. Optional (`--third-party <url>`): pay another site's x402 page; reported, not counted (R9.11)
  * 5. Over the cap: the file (0.25) is refused ON-CHAIN. The client is given a lying chain reader that says the
  *    whole cap is free, so `decide()` lets it through; only the wallet's spending-limit policy stops it.
@@ -54,13 +55,15 @@ import {
   type KeyStore,
   type PennyConfig,
   type Platform,
+  type Receipt,
 } from '@penny/core';
 import { Keypair } from '@stellar/stellar-sdk';
+import { z } from 'zod';
 import { healthReport } from './lib/health-report.js';
 import { SoftPasskey } from './lib/soft-passkey.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CAP = 1_000_000n; // 0.10 USDC/day: room for the 0.05 article, not for the 0.25 file
+const CAP = 2_000_000n; // 0.20 USDC/day: room for the 0.05 article three times, not for the 0.25 file
 const ARTICLE = '/article/hello-paid-web';
 const FILE = '/files/paid-web-sample.csv';
 
@@ -298,6 +301,53 @@ async function main(): Promise<void> {
     'pay x402 article',
     res.status === 200 && paid?.status === 'settled',
     `0.05 USDC · tx ${paid?.txHash ?? '?'} · approval asked after ${Math.round(askedAfter)} ms, paid page back after ${(roundTrip / 1000).toFixed(1)} s`,
+  );
+
+  // 4a. The site takes the payment but its answer never arrives (R9.24): Penny must find the transaction by the
+  //     signature's nonce, without signing or sending again.
+  const answering = platform.fetch;
+  let signedSends = 0;
+  let realTx = '';
+  platform.fetch = async (input, init) => {
+    const answer = await answering(input, init);
+    if (!new Headers(init?.headers).has('PAYMENT-SIGNATURE')) return answer;
+    signedSends++;
+    const settled = z
+      .object({ transaction: z.string() })
+      .safeParse(
+        JSON.parse(
+          Buffer.from(answer.headers.get('PAYMENT-RESPONSE') ?? 'e30=', 'base64').toString('utf8'),
+        ),
+      );
+    realTx = settled.success ? settled.data.transaction : '';
+    throw new TypeError('connection lost');
+  };
+  let lostCode = '';
+  try {
+    await penny.fetch(new URL(ARTICLE, config.merchantsOrigin).toString(), undefined, {
+      approver: approveAll,
+      surface: 'web',
+    });
+  } catch (e) {
+    lostCode = e instanceof PennyError ? e.code : String(e);
+  }
+  platform.fetch = answering;
+  const [lost] = await penny.receipts.list({ limit: 1 });
+  let foundAgain: Receipt | undefined;
+  for (let i = 0; i < 10 && foundAgain === undefined; i++) {
+    [foundAgain] = await penny.receipts.recheck();
+    if (foundAgain === undefined) await new Promise((r) => setTimeout(r, 3_000));
+  }
+  record(
+    'lost answer: payment found on-chain',
+    lostCode === 'NETWORK_ERROR' &&
+      lost?.status === 'unknown' &&
+      lost.txHash === undefined &&
+      signedSends === 1 &&
+      realTx !== '' &&
+      foundAgain?.status === 'settled' &&
+      foundAgain.txHash === realTx,
+    `was ${lost?.status ?? '?'} with no hash · now ${foundAgain?.status ?? 'still unknown'} · tx ${foundAgain?.txHash ?? '?'}`,
   );
 
   // 4b. Optional: someone else's x402 page, through the same pipeline (R9.11). Its facilitator decides

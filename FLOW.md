@@ -177,7 +177,7 @@ sequenceDiagram
 **Failure branches**
 - Step 14 returns a 402 with a different price → receipt `failed: price_changed` → ask again with the new price (never re-sign silently).
 - Settlement succeeds but the site returns 5xx → receipt `paid_not_delivered`.
-- No response after sending → receipt `unknown` → reconcile by transaction hash; any retry resends the **same** signed payload.
+- No response after sending → receipt `unknown` → reconcile by transaction hash, or by the signature's nonce when there is none (D32); any retry resends the **same** signed payload.
 - The policy rejects (over cap) → map to `OVER_CAP`; the money didn't move.
 
 ### 3.4 Paying an MPP charge (PWA payment link)
@@ -273,14 +273,14 @@ stateDiagram-v2
   submitted --> paid_not_delivered: settled but merchant error
   submitted --> failed: rejected on-chain, or price changed
   submitted --> unknown: no response
-  unknown --> settled: tx hash found on-chain
+  unknown --> settled: tx hash or nonce found on-chain
   unknown --> failed: not found after expiry
   settled --> [*]
   paid_not_delivered --> [*]
   failed --> [*]
 ```
 
-- Receipts are written **before** signing, so an extension restart can recover them (on startup, anything in `queued`, `signing`, `submitted` or `unknown` is reconciled).
+- Receipts are written **before** signing, so an extension restart can recover them (on startup, anything in `queued`, `signing`, `submitted` or `unknown` is reconciled; recent `unknown` ones are looked up again while the app runs).
 - The signed payload is kept on the receipt until a final state, and reused for any retry.
 
 ### 4.3 Site trust lifecycle
