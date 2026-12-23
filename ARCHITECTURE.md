@@ -470,7 +470,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes settled a
 
 ### 7.3 Merchant server (in memory)
 - `invoices`: `nonce → { amount, payTo, expiresAt, paid }`, for MPP replay protection if `@stellar/mpp` doesn't already handle it.
-- `faucetClaims`: `walletAddress → lastClaimAt`; **2 USDC per claim**, one claim per 10 minutes per wallet (B13).
+- `faucetClaims`: `walletAddress → lastClaimAt`; **2 USDC per claim**, one claim per 10 minutes per wallet (B13). Also checked against the faucet's own payments on-chain, which every server instance shares (D29); `/relay`'s 20 per minute works the same way.
 
 ---
 
@@ -491,7 +491,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes settled a
 | **Badge** | Count of paid subresources the page asked for but the MVP can't pay (E12) |
 | **Pairing** | First run: generate key → open PWA `/approve` → receive the callback through `externally_connectable` → verify on-chain (§6.7) |
 
-Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `declarativeNetRequestWithHostAccess`, `alarms`; host access to the demo merchants, other sites granted per site (`optional_host_permissions`); `externally_connectable` for the PWA only; fixed `key` (ID `efghkpaamaajflddokelkoifbnekblel`); `"incognito": "not_allowed"` (E19).
+Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `declarativeNetRequestWithHostAccess`, `alarms`, `activeTab` (the popup reads the clicked tab's address); host access to the demo merchants, other sites granted per site (`optional_host_permissions`); `externally_connectable` for the PWA only; fixed `key` (ID `efghkpaamaajflddokelkoifbnekblel`); `"incognito": "not_allowed"` (E19).
 
 **Top-level 402 retry:**
 1. Detect a 402 on a `main_frame` **GET** (observe only).
@@ -660,7 +660,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D28**); library choices are **T1–T28**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D30**); library choices are **T1–T28**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
@@ -692,6 +692,8 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D26 | Wallet handoff: a link or QR code carries a wallet's public birth facts to a new browser |
 | D27 | Night ledger: dark theme, mint accent, bundled Space Grotesk and JetBrains Mono |
 | D28 | MIT licence for every repo, plus a contributor path that skips the hub |
+| D29 | The faucet and `/relay` limits read the chain, not a database |
+| D30 | The component repos' CI runs inside the hub's workspace |
 
 ---
 

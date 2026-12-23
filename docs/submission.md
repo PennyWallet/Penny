@@ -62,7 +62,7 @@ TODO before submitting: add the extension's auto-pay, above-limit and revoke has
 - **Testnet only**, built on unaudited contracts and kits.
 - **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites and the per-site budget are checks in Penny's client.
 - **Not built yet:** MPP (moved to after the hackathon, because the MPP library didn't support our SDK version or smart-account payers), the CLI, and an on-chain per-site budget.
-- **Speed:** a payment takes about 10 s on testnet, mostly waiting for the ledger before the content is released.
+- **Speed:** a payment takes about 10–15 s on testnet, mostly waiting for the ledger before the content is released.
 - **A second browser needs a link once:** the shared testnet indexer has no deploy records for new wallets, so instead of relying on it, Penny's Settings makes a link/QR code with the wallet's public facts; the new browser verifies them on-chain and asks for the passkey.
 - **Other x402 sites:** a Penny payment emits the on-chain spending limit's event as well as the transfer. The standard x402 facilitator rejects that (Stellar's own demo answers `invalid_exact_stellar_payload_event_not_transfer`), so Penny pays sites whose facilitator allows the policy event, like ours (D23).
 - **Live demo:** https://penny-wallet-app.vercel.app (the wallet, installable as an app on a phone) and https://penny-shops.vercel.app (demo shops, facilitator, faucet and fee relayer), testnet only. The live wallet reads the chain through the shops server's `/rpc` pass-through, because free public testnet RPCs throttle browsers. Everything also runs locally with `pnpm demo`. Testnet USDC has no value.

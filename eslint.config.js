@@ -1,5 +1,4 @@
-// Draft ESLint flat config with the Constraints.md bans (ROADMAP R1.04).
-// Needs `eslint`, `typescript-eslint` installed (R1.02). Editing needs the user's OK (Constraints.md §1.3).
+// ESLint flat config with the Constraints.md bans (ROADMAP R1.04). Editing needs the user's OK (Constraints.md §1.3).
 import tseslint from 'typescript-eslint';
 
 const MONEY_DIRS = [

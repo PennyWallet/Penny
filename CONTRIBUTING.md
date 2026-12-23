@@ -64,7 +64,7 @@ Open an issue in the repo that seems closest. Include what you did, what you exp
 
 ## Security
 
-Don't open a public issue for a vulnerability. Message the **Teescom** account on GitHub privately with the details and a way to reproduce it. Penny is unaudited and testnet only; test USDC has no value.
+Don't open a public issue for a vulnerability. [Report it privately](https://github.com/PennyWallet/Penny/security/advisories/new) (any repo's **Security** tab → **Report a vulnerability**), with the details and a way to reproduce it. Only the maintainers can see it. Penny is unaudited and testnet only; test USDC has no value.
 
 ## Licence and conduct
 
