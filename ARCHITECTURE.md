@@ -697,6 +697,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D30 | The component repos' CI runs inside the hub's workspace |
 | D31 | Every device record names its wallet |
 | D32 | A payment with no transaction hash is found by its signature's nonce |
+| D33 | The faucet refills itself on the testnet DEX |
 
 ---
 
@@ -761,7 +762,7 @@ Ordered by how likely and how damaging, worst first.
 
 **B13. The faucet runs dry.**
 - *Why:* every judge and every rerun claims test USDC. Testnet USDC itself comes from a rate-limited faucet.
-- *Mitigation:* claim 2 USDC, not 10; demo prices are cents. Setup funds the faucet account generously, and the faucet endpoint reports clearly when it's empty.
+- *Mitigation:* claim 2 USDC, not 10; demo prices are cents. Setup funds the faucet account generously, a low faucet buys more with its own test XLM (D33), and the endpoint reports clearly when it's empty.
 
 **B14. Judging risk: "a Soroban hackathon with zero Soroban code."**
 - *Why:* D1 deliberately writes no contract. Judges scoring innovation and code quality may see glue code around other people's contracts.

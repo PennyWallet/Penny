@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D32 |
+| Architecture and security patterns | D1–D33 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -375,6 +375,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D33. The faucet refills itself on the testnet DEX (2026-12-23, R9.22, asked by the user)
+- **Context:** the live faucet had 10 test USDC left, so the sixth new visitor would have got a wallet that can't buy anything. Topping it up by hand works only while someone remembers to.
+- **Choice:** when it holds less than two claims (4 USDC), the faucet first buys 100 test USDC with its own friendbot XLM, the same swap `setup` makes. One refill may spend at most 500 XLM (about 48 on this date), so a bad price fails instead of emptying the account.
+- **Why:** no new service, key or dependency. Refilling before the last claim means a failed refill can still pay, and only about one visitor in 50 waits a few seconds longer.
+- **Trade-off:** someone creating many wallets can still drain it, now down to its XLM (about 10,000 claims at this price). It is test money, and the per-wallet limits stay (D29).
+- **Rejected:** *a manual top-up* (runs out again); *a smaller claim* (changes M5, and only delays it); *a scheduled refill job* (one more thing to run).
+- **Revisit if:** the testnet DEX has no USDC offers; then someone sends test USDC to the address in the `faucet_empty` answer.
 
 ## D32. A payment with no transaction hash is found by its signature's nonce (2026-12-23, R9.24, asked by the user)
 - **Context:** when a site takes a payment but never answers, Penny has no transaction hash, so the receipt stayed `unknown` for good.

@@ -18,6 +18,8 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 
 ### Fixed
 
+- The demo faucet refills itself instead of running out after a few visitors.
+- Someone who opens a pay link without a wallet returns to it after creating one, with test funds; "Not enough money" offers test funds too.
 - Switching wallets: Penny uses and lists only the current wallet's devices, and can't revoke another wallet's rule by mistake.
 - A payment the site never answered is found on-chain and shown as paid or failed, instead of staying "Waiting".
 - Hosted shops print `https://` URLs behind Vercel's proxy.
