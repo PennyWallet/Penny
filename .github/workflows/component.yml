@@ -1,0 +1,58 @@
+# Checks for the component repos (Penny-core, Penny-web, Penny-extension, Penny-merchants). They only build and
+# test inside the hub's workspace, so each repo's ci.yml calls this with the folder it is mounted at (Decision D30).
+# The other components are taken from their main branch, not the hub's pinned commits: a change that spans repos
+# is merged repo by repo before the hub is bumped.
+# Editing needs the user's OK (Constraints.md §1.3).
+name: component
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Folder the calling repo is mounted at in the hub, e.g. apps/web
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the hub
+        uses: actions/checkout@v4
+        with:
+          repository: PennyWallet/Penny
+          ref: main
+      - name: Check out every component's main branch
+        run: git submodule update --init --remote
+      - name: Check out this change in its folder
+        uses: actions/checkout@v4
+        with:
+          path: ${{ inputs.path }}
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Not frozen: the lockfile lives in the hub, so a change to a component's package.json is ahead of it.
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      # Pinned release, verified against the published checksums, like the hub's ci.yml (Decision X1).
+      - name: Secret scan (gitleaks CLI)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          COMPONENT: ${{ inputs.path }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$base/$tarball"
+          curl -fsSLO "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " $tarball\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum --check --strict
+          tar -xzf "$tarball" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 "$COMPONENT"

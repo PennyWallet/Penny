@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 6 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 2 / 8 | 5 / 8 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **77 / 94** | **5 / 20** | |
+| 9. Submission | Dec 28–29 | 2 / 8 | 5 / 9 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **77 / 94** | **5 / 21** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -259,6 +259,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R9.14** `P1` **(User asked, 2026-12-22)** Apply to Drips Wave (Stellar Wave, not before the Dec 29 deadline): a CI workflow in each component repo so outside PRs get checks (**needs the user's OK**, `.github/workflows`), GitHub topics on the five repos, 10–15 scoped issues each naming a roadmap task ID (user reviews before posting), then **the user** installs the Drips Wave GitHub App on the org and applies the repos · Done when: repos approved for a Stellar Wave
 - [x] **R9.15** `P1` **(User asked, 2026-12-23)** Whole-project audit: fix what is certainly broken, inconsistent or unused, and list the rest for the user · Done when: fixes merged with tests, checks pass, review list given · Evidence: Penny-core #27, Penny-web #16, Penny-extension #8, Penny-merchants #19 and this hub change; new tests in `passkey-wallet`, `receipts`, `paid-receipt`, `paid-content`, `approvals`, `paywall`. testnet integration run passes (article paid `a521e800…7758`, device revoked `699ea768…edad`). The extension changes were not run in Chrome
 - [x] **R9.16** `P1` Report an unreachable RPC as that: `/relay` answered "not a Penny smart account" and setup said "SDF may have redeployed it" on any RPC failure (found in R9.15) · Done when: only a not-found answer counts as missing, with tests · Evidence: Penny-merchants #20 and this hub change; `relay.test.ts`, `contract-exists.test.ts`
+- [~] **R9.20** `P1` **(User asked, 2026-12-23)** CI for the four component repos: a reusable workflow in the hub (`component.yml`) that each repo's `ci.yml` calls (D30) · Done when: a pull request in every component repo shows the check passing · Progress: the hub's workflow
 
 ---
 
@@ -281,6 +282,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | Claude (as Teescom) | R9.20 (new) | User approved CI for the component repos: reusable workflow added to the hub first, since the components call it from `main` |
 | 2026-12-23 | Claude (as Teescom) | R9.16 (new, done), R9.03 (progress) | RPC outages are no longer reported as missing contracts or foreign wallets; fresh clone set up, ran and paid on testnet from new keys (network reaches testnet again); the by-hand passkey and Chrome flows are left |
 | 2026-12-23 | Claude (as Teescom) | R9.15 (new, done), R6.10 (renumbered) | Read the whole project and fixed what was certain: revoke and reconnect errors in core, stale receipts and wrong "Paid" claims in the web app, cooldown, notices and approval-window errors in the extension, stale docs and comments; the second R6.09 is now R6.10; open questions listed for the user |
 | 2026-12-22 | Claude (as Teescom) | R9.05, R9.13 (done), R9.12 (renumbered), R9.14 (new) | User chose MIT: licence, code of conduct and contributing guide in all five repos, changelog in the hub (D28); the https fix renumbered R9.12 (R9.11 was used twice); Drips Wave application listed as R9.14 |
