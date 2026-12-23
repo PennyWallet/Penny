@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 6 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 2 / 8 | 11 / 16 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **77 / 94** | **11 / 28** | |
+| 9. Submission | Dec 28–29 | 2 / 8 | 12 / 17 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **77 / 94** | **12 / 29** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -264,9 +264,10 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.19** `P1` **(User asked, 2026-12-23)** One copy of the time, explorer and public-config helpers for the web app and extension; drop the "stub" and "draft" notes in protected files (user OK) · Done when: no duplicates, builds and tests pass · Evidence: Penny-core #28, Penny-web #17, Penny-extension #9 and this hub change
 - [x] **R9.20** `P1` **(User asked, 2026-12-23)** CI for the four component repos: a reusable workflow in the hub (`component.yml`) that each repo's `ci.yml` calls (D30) · Done when: a pull request in every component repo shows the check passing · Evidence: hub #67; green checks on Penny-core #28, Penny-web #17, Penny-extension #9, Penny-merchants #21
 - [x] **R9.21** `P1` **(User asked, 2026-12-23)** A private way to report security and conduct problems: the guides pointed at GitHub messages, which don't exist · Done when: the form is on and the guides link it · Evidence: private vulnerability reporting enabled on all five repos (checked through the API); `CONTRIBUTING.md` and every `CODE_OF_CONDUCT.md` link it
-- [ ] **R9.22** `P1` Refill the live faucet before judging: `GDQVOJLZSOYPXECFNSEMHBOUQKU2VRYU2REPQX5MSSOVBNVU57AF4NKT` holds 10 test USDC, enough for 5 new wallets (seen in `/health`, 2026-12-23) · Done when: `/health` shows at least 100 USDC
+- [~] **R9.22** `P1` Keep the live faucet from running dry: `GDQVOJLZSOYPXECFNSEMHBOUQKU2VRYU2REPQX5MSSOVBNVU57AF4NKT` holds 10 test USDC, enough for 5 new wallets (seen in `/health`, 2026-12-23) · Done when: the live faucet refills itself, or `/health` shows at least 100 USDC · Progress: a low faucet buys 100 test USDC with its own test XLM before paying (D33), Penny-merchants #22; one real refill on testnet with a scratch faucet (`14290366f25a5cbee30545094d123812738c0c5865de7887b2cbea3754ef2c01`, 48.4 XLM; the live faucet holds 9,990 XLM); tests in `faucet.test.ts`. Left: redeploy the shops
 - [x] **R9.23** `P1` **(User asked, 2026-12-23)** Wallet switching: device records name their wallet, so Penny never signs with, lists or revokes another wallet's device (D31) · Done when: a switch and a switch back work, with tests, and old databases upgrade · Evidence: Penny-core #29, Penny-web #18, Penny-extension #10; tests in `devices.test.ts`, `dexie-store.test.ts` (upgrade), `passkey-wallet.test.ts` (revoke), `penny.test.ts`; an old database upgraded in a real browser. Not tried by hand with two real passkeys
 - [x] **R9.24** `P1` **(User asked, 2026-12-23)** Stuck payments: a payment with no transaction hash is found by its signature's nonce, or marked failed once that is proven (D32) · Done when: found on testnet with the hash withheld · Evidence: Penny-core #29, Penny-web #18, Penny-extension #10; new `pnpm test:integration` step found `7d967c00…9616`; in the web app a landed payment became Paid and a never-sent one Failed; tests in `find-payment.test.ts`, `receipts.test.ts`
+- [x] **R9.25** `P1` **(User asked, 2026-12-23)** A new visitor who opens a pay link or shop QR code gets back to it after creating a wallet: onboarding used to forget the link and leave them with 0 USDC · Req: PAY10, W4 · Done when: from "You're set up" one tap funds the wallet and opens the approval sheet; "Not enough money" offers test funds · Evidence: Penny-web #19; both paths checked in a browser at 375 px with local shops and a throwaway wallet record (no passkey, no payment made); tests in `pay-link.test.ts`. Not deployed yet
 
 ---
 
@@ -289,6 +290,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | Claude (as Teescom) | R9.22 (progress), R9.25 (new, done), R9.10 (check) | Faucet refills itself with its own test XLM (D33); new visitors return to the item they came to buy, with test funds. The live app's first screens checked at phone size through a local proxy (this network blocks `*.vercel.app`). Not deployed yet |
 | 2026-12-23 | Claude (as Teescom) | R9.10 (progress) | Live web app redeployed with the wallet switching and stuck payment fixes, checked from the command line |
 | 2026-12-23 | Claude (as Teescom) | R9.23, R9.24 (new, done) | Fixed wallet switching (devices name their wallet, D31) and stuck payments (found by signature nonce, D32); integration run has a new lost-answer step. Not deployed yet |
 | 2026-12-23 | Claude (as Teescom) | R9.10 (progress), R9.18 (evidence), R9.22 (new) | Live web app and shops redeployed with the audit fixes and shared limits, and checked from the command line; the live faucet is low |

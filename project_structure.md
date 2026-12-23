@@ -188,6 +188,7 @@ apps/web/
    ├─ lib/
    │  ├─ error-message.ts         # PennyError → the five user messages (O7)
    │  ├─ faucet.ts                # POST /faucet with a zod-checked answer (W4)
+   │  ├─ pay-link.ts              # which links /pay accepts, and the trip through onboarding and back (R9.25)
    │  ├─ paid-receipt.ts          # which receipt /pay may show (this visit's only) and what it may claim
    │  ├─ *.test.ts                # next to each helper (paid-receipt, paid-content, router, …)
    │  ├─ paid-content.ts          # what /pay shows: HTML in a sandboxed iframe, text, or a download (safe filename)
@@ -196,6 +197,7 @@ apps/web/
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
    ├─ components/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav
+   │  ├─ TestFunds.tsx            # "Get test funds" button for onboarding and /pay (R9.25)
    │  ├─ Link.tsx                 # in-app <a> without reload
    │  ├─ Page.tsx                 # page heading and lead
    │  ├─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
@@ -300,7 +302,7 @@ apps/merchants/
    │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page; formatUsdc, payLink; paidCors (PWA origin only, GET, x402 headers)
    │  ├─ theme.ts                 # shared CSS for the demo shops: tokens, type, buttons, keyframes, reduced motion (R5.15)
    │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
-   │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory + on-chain history, D29), CORS: PWA only (M5)
+   │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory + on-chain history, D29), refills itself when low (D33), CORS: PWA only (M5)
    │  ├─ faucet.test.ts
    │  ├─ relay.ts                 # POST /relay : our own fee sponsor for the kit (D24); sponsor key server-side only
    │  ├─ health.ts                # GET /health : RPC, facilitator, faucet balance, merchant trustlines, relayer; each check alone, named reasons (M7)

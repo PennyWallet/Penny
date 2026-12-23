@@ -102,9 +102,14 @@ sequenceDiagram
   M->>R: forward
   R->>C: submit
   W->>F: POST {wallet}
+  opt faucet holds less than 4 USDC (D33)
+    F->>C: buy 100 test USDC with its own test XLM
+  end
   F->>C: transfer 2 USDC to wallet
   W-->>U: balance 2 USDC, cap 5/day, backup-passkey warning
 ```
+
+**Coming from a pay link (R9.25):** `/pay?url=` without a wallet opens `/onboard?pay=<url>`. At the end, one tap funds the wallet and returns to `/pay?url=`. The link stays in this app's own address and is checked again by `/pay`.
 
 **Data created:** `WalletRecord` (contractId, credentialId), `DeviceKey` (web), the device private key. **Data sent out:** public keys and the contract address only.
 
