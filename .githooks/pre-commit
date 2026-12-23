@@ -1,4 +1,4 @@
 #!/bin/sh
 # Enforces the roadmap rule: every commit must update ROADMAP.md (ROADMAP R1.08).
-# Enabled by `pnpm setup` with: git config core.hooksPath .githooks
+# Enabled by `pnpm install` (the prepare script) with: git config core.hooksPath .githooks
 exec pnpm -s check:roadmap --staged

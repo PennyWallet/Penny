@@ -2,6 +2,7 @@
   "name": "@penny/spike",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Day 1 testnet spike (ROADMAP phase 2). Throwaway code; results go to docs/spike-notes.md.",
   "scripts": {

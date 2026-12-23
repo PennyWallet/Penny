@@ -1,7 +1,7 @@
 # Project structure: Penny
 
-> The planned repository, file by file: what each file is for and what it may depend on.
-> This is the target layout. Nothing exists yet. Create files where this document says they go.
+> The repository, file by file: what each file is for and what it may depend on.
+> Everything tagged `[P0]` exists. The `[P1]` parts (`apps/cli`, `contracts/site-budget`, the MPP adapter) are stubs. Create files where this document says they go.
 > If you need a file that isn't listed here, add it to this document in the same change.
 
 **Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.githooks/commit-msg` (requires a roadmap task ID).
@@ -72,6 +72,7 @@ packages/core/
 │  ├─ penny.test.ts               # wiring + public-surface test
 │  ├─ config/
 │  │  ├─ schema.ts                # zod schema for env/config (ARCHITECTURE §12)
+│  │  ├─ schema.test.ts
 │  │  └─ networks.ts              # testnet constants: RPC, passphrase, USDC SAC, account WASM hash
 │  ├─ money/
 │  │  ├─ amount.ts                # Amount, AmountStr, parseAmount, serializeAmount, formatUsdc
@@ -107,6 +108,7 @@ packages/core/
 │  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
 │  │  ├─ passkey-wallet.ts        # create/connect/addDevice with the passkey via the kit (/relay; indexer T27, Horizon history D26); exportHandoff/connectFromHandoff (D26); called by apps/web only (D11)
 │  │  ├─ handoff.ts               # R5.14, D26: the wallet handoff code (public birth facts), link and fragment reader, zod-validated
+│  │  ├─ passkey-wallet.test.ts, revocation.test.ts, rpc-chain.test.ts
 │  │  ├─ handoff.test.ts          # round trip, fragment/paste reader, every malformed field refused
 │  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, context-rule reads, receipt lookup by hash
 │  │  ├─ revocation.ts            # R7.01: an auth refusal + the device's rule gone on-chain → mark revoked, DEVICE_REVOKED
@@ -145,6 +147,7 @@ packages/ui/
 ├─ src/
 │  ├─ index.ts
 │  ├─ ApprovalSheet.tsx           # domain, payee, amount, cap/budget left, "Trust for 30 days"
+│  ├─ CapMeter.test.ts
 │  ├─ CapMeter.tsx                # spent / cap, "estimated" label
 │  ├─ ReceiptRow.tsx              # status, amount, domain/path, tx link
 │  ├─ PairingCode.tsx             # the 6-character code, large and readable
@@ -178,6 +181,8 @@ apps/web/
    │  ├─ error-message.ts         # PennyError → the five user messages (O7)
    │  ├─ faucet.ts                # POST /faucet with a zod-checked answer (W4)
    │  ├─ time.ts                  # "2 min ago" labels
+   │  ├─ paid-receipt.ts          # which receipt /pay may show (this visit's only) and what it may claim
+   │  ├─ *.test.ts                # next to each helper (paid-receipt, paid-content, router, …)
    │  ├─ paid-content.ts          # what /pay shows: HTML in a sandboxed iframe, text, or a download (safe filename)
    │  ├─ settings-form.ts         # Settings form checks: decimals → base units, 0 < budget ≤ cap, 0 ≤ auto-pay ≤ cap
    │  ├─ explorer.ts              # stellar.expert testnet links (links only)
@@ -186,10 +191,10 @@ apps/web/
    ├─ components/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav
    │  ├─ Link.tsx                 # in-app <a> without reload
-   │  ├─ Page.tsx                 # page heading + NotBuiltYet placeholder
+   │  ├─ Page.tsx                 # page heading and lead
    │  ├─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
    │  └─ OpenElsewhere.tsx        # R5.14, D26: handoff link + QR code for opening the wallet in another browser
-   ├─ penny.ts                    # passkeyWallet(): the only passkey use (D11); createPenny wiring follows (R5.05)
+   ├─ penny.ts                    # passkeyWallet(): the only passkey use (D11); getPenny(): one createPenny per page
    ├─ routes/
    │  ├─ Onboard.tsx              # create/connect wallet, backup-passkey warning (W1, W2, W5)
    │  ├─ Home.tsx                 # balance, cap meters, recent payments, "Get test funds" (W3, W4, L3)
@@ -227,6 +232,7 @@ apps/extension/
 │     ├─ pairing.ts               # R6.03: key, /approve link, PWA callback (origin-checked, verified on-chain)
 │     ├─ approvals.ts             # R6.05: Approver via approve.html window + port; one per site
 │     ├─ tab-transport.ts         # R6.06: paid retry = single-use DNR header rule + tab reload (T25)
+│     ├─ *.test.ts                # pairing, approvals, tab-transport, paywall
 │     └─ paywall.ts               # R6.04: main-frame GET 402 → penny.fetch; POST gets a notice; per-tab cooldown
 └─ entrypoints/
    ├─ background.ts               # owns core, device key and store; 402 detection (GET main_frame); DNR rule + reload; reconcile on startup
@@ -269,19 +275,21 @@ apps/merchants/
    ├─ server.ts                   # Hono app on :8787; mounts the routes below; loads the hub .env with process.loadEnvFile
    ├─ routes/rpc.ts               # D25 addendum: POST /rpc, a keyless pass-through to RPC_URL for the hosted web app (allowlisted methods, 256 KiB, CORS)
    ├─ vercel-entry.ts             # D25: the same app as a Node (req, res) listener for Vercel; env from Vercel's env vars; request URLs set to https from x-forwarded-proto
+   ├─ server.test.ts, forwarded-proto.test.ts
    ├─ forwarded-proto.ts          # D25: rewrite a proxied request's URL to https when Vercel says so (Vercel entry only)
    ├─ env.ts                      # zod-validated env (core's public schema + server-only secrets)
    ├─ env.test.ts
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance
    ├─ facilitator.test.ts         # the tolerance on the recorded simulation: policy event passes, any other extra event fails
    ├─ routes/
-   │  ├─ index.tsx                # GET / : links and Pay with Penny links from the request origin (QR codes pending, R4.09)
+   │  ├─ index.tsx                # GET / : links and Pay with Penny links from the request origin, with QR codes
    │  ├─ index.test.tsx
    │  ├─ article.ts               # GET /article/:slug : x402, 0.05 USDC (M1); 404 before the paywall; escaped HTML
    │  ├─ article.test.ts
    │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2, P1 per D22); canned answers, labeled
    │  ├─ files.ts                 # GET /files/:id : x402, 0.25 USDC (M3); allowlisted types, attachment, 404 before the paywall
    │  ├─ files.test.ts
+   │  ├─ qr.test.ts, relay.test.ts, rpc.test.ts
    │  ├─ qr.ts                    # R4.09: a pay link as inline SVG QR code for the index page (T28)
    │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page; formatUsdc, payLink; paidCors (PWA origin only, GET, x402 headers)
    │  ├─ theme.ts                 # shared CSS for the demo shops: tokens, type, buttons, keyframes, reduced motion (R5.15)

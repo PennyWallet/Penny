@@ -33,8 +33,7 @@ mark, the TESTNET badge). The previous "ledger paper" look is described in git h
 Use the semantic utilities in new code (`bg-paper`, `text-ink-2`, `border-rule`, `bg-accent`, `text-title`…).
 The names come from the paper theme and were kept so every screen restyled from one file: **`paper` is the
 ground and `ink` the text, whatever their lightness.** Never use `bg-ink` for a dark band: it is light now.
-The `stone-*` and `orange-*` Tailwind palettes are **remapped** onto the same colours (50 = ground) so older
-screens stay on-palette; treat them as legacy and replace them when you restyle a screen.
+Don't use Tailwind's own palettes (`stone-*`, `orange-*`…): they aren't part of the theme.
 
 ### Colour
 
@@ -101,8 +100,7 @@ addresses, origins, paths and hashes (data, not decoration). Every figure uses `
 | `--ease-in-out`      | `cubic-bezier(0.65,0,0.35,1)` | Moving between two resting places   |
 | `--ease-in`          | `cubic-bezier(0.55,0,1,0.45)` | Exits only                          |
 
-Utilities: `animate-page-in`, `animate-fade-in`, `animate-sheet-up` (phone), `animate-sheet-pop` (≥ sm),
-`animate-meter-fill`. In class lists use `duration-(--duration-quick) ease-(--ease-out)`.
+Utilities: `animate-page-in`, `animate-fade-in`, `animate-sheet-up` (phone), `animate-sheet-pop` (≥ sm). In class lists use `duration-(--duration-quick) ease-(--ease-out)`.
 
 ## Recipes (in `packages/ui/src/styles.css`, `@layer components`)
 
@@ -208,7 +206,7 @@ sheet.
 ## Accessibility floor
 
 - Text contrast ≥ 4.5:1 (all text tokens pass on `paper`, `paper-raised` and `paper-sunk`); `ink-3` is the
-  lightest text colour. `stone-400` is decorative only.
+  faintest text colour.
 - Focus: a 2 px mint outline, 2 px offset, `:focus-visible` only, everywhere (base styles). Don't remove it.
 - Touch targets ≥ 44 px (buttons, tabs, the trust checkbox row).
 - Icons are `aria-hidden`; every control has a text name.

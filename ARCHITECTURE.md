@@ -38,7 +38,7 @@
                                     │ settle (fee paid)    │ deploy / add rule (relayed)  │ settle (sponsored)
                     ┌───────────────┴──────┐   ┌───────────┴──────────┐        ┌──────────┴───────────┐
                     │ x402 facilitator     │   │ /relay fee sponsor    │        │ MPP server (merchant) │
-                    │ (OZ Channels testnet)│   │ (merchants, D24)      │        │ @stellar/mpp charge   │
+                    │ (merchants, D23)     │   │ (merchants, D24)      │        │ @stellar/mpp charge   │
                     └───────────▲──────────┘   └───────────▲──────────┘        └──────────▲───────────┘
                                 │ /verify /settle          │                              │
                     ┌───────────┴──────────┐               │                              │
@@ -311,8 +311,10 @@ The matching code stops a malicious link from registering an attacker's key: the
 interface Platform {
   store: Store;               // Dexie (browser) or file (CLI, P1)
   keyStore: KeyStore;         // WebCrypto or file
+  logger: Logger;             // never keys, signatures or full auth entries
   now(): number;
   openUrl(url: string): void; // open the PWA for pairing
+  fetch: typeof fetch;
 }
 ```
 Only the browser implementation is built until the CLI starts.
@@ -350,7 +352,7 @@ interface PaymentRequest {
   network: Network;
   resourceUrl: string;             // final URL after redirects; stored WITHOUT query string (E18)
   origin: string;                  // scheme + host of the final URL (site key)
-  displayDomain: string;           // registrable domain, punycode if internationalized (E13)
+  displayDomain: string;           // host name of the final URL, punycode if internationalized (E13)
   description?: string;            // merchant text, shown as untrusted
   asset: Asset;
   amount: Amount;
@@ -685,6 +687,11 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D21 | Repos live in the PennyWallet GitHub organization |
 | D22 | Ship x402 only; MPP charge moves to P1 (gate G1) |
 | D23 | Our own x402 facilitator runs inside `apps/merchants` |
+| D24 | `/relay` is our own fee sponsor, not an OZ Channels proxy |
+| D25 | The demo is hosted on Vercel: two projects, the merchants server as one bundled function |
+| D26 | Wallet handoff: a link or QR code carries a wallet's public birth facts to a new browser |
+| D27 | Night ledger: dark theme, mint accent, bundled Space Grotesk and JetBrains Mono |
+| D28 | MIT licence for every repo, plus a contributor path that skips the hub |
 
 ---
 
