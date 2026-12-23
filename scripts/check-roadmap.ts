@@ -2,7 +2,6 @@
  * Roadmap rule guard: fails if a change set touches any file but not ROADMAP.md.
  *
  * Roadmap: R1.08 · Design: Decision.md D19
- * Status: scaffold stub. Implement per ROADMAP.md, then update ROADMAP.md.
  */
 
 import { execFileSync } from 'node:child_process';

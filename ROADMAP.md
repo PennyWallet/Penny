@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 6 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 2 / 8 | 3 / 6 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **77 / 94** | **3 / 18** | |
+| 9. Submission | Dec 28–29 | 2 / 8 | 4 / 7 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **77 / 94** | **4 / 19** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -208,7 +208,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 - [x] **R6.07** `P0` Popup: balance, cap, recent payments, trust toggle, open Penny · Req: S2 · Done when: reflects a payment within 2 s · Progress: popup with balance, on-chain cap meter, recent payments, trust toggle, per-tab notice, "Let Penny pay on this site" (optional host access, T24), Open Penny; reloads on worker change signals. Left: check in Chrome · Evidence: popup showed balance, limit and the new payment right after it (user's Chrome run, tx `8c4fc7fd…c540`)
 - [ ] **R6.08** `P0` Manual run of F2–F6 in the extension · Done when: tx hashes recorded
 - [ ] **R6.09** `P1` Bundle guard: the built extension and PWA contain no `viem` code pulled in through the MPP client (X2); if they do, import only `@stellar/mpp/charge/client` paths or lazy-load MPP · Needs: R3.06, R6.01 · Done when: a bundle analysis (or grep of `.output/` and `dist/`) shows no `viem` modules, recorded here
-- [ ] **R6.09** `P1` Badge for paid items the extension can't pay · Req: S4 · Done when: a page with a paid image shows the badge
+- [ ] **R6.10** `P1` *(was a second R6.09; renumbered 2026-12-23)* Badge for paid items the extension can't pay · Req: S4 · Done when: a page with a paid image shows the badge
 
 ---
 
@@ -237,7 +237,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked
 - [ ] **R8.06** `P1` Optional demo video (2–3 min) · Done when: linked in README
 
-*(R4.11 and R6.09 are also P1.)*
+*(R4.11, R6.09 and R6.10 are also P1.)*
 
 ---
 
@@ -257,6 +257,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.11** `P1` **(User asked, 2026-12-22)** Pay someone else's x402 site with Penny · Done when: the result (paid, or why not) is recorded with a tx hash or error · Progress (2026-12-22): Stellar's own demo `stellar.org/x402-demo/api/protected/testnet` answers a valid x402 v2 402 (0.01 USDC, same USDC SAC as Penny, fees sponsored by its facilitator); `scripts/integration.ts --third-party <url>` pays it through the normal pipeline and reports the outcome. Evidence: integration run 2026-12-22 (spike notes): Penny approved and signed once; stellar.org answered 402 `invalid_exact_stellar_payload_event_not_transfer`, the standard facilitator's refusal of the spending-limit policy event (R2.13). Nothing paid. Documented in README and `docs/submission.md`
 - [x] **R9.13** `P1` **(User asked, 2026-12-22)** Open-source files for outside contributors (Drips Wave readiness): `LICENSE` (MIT), `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md` in all five repos, `CHANGELOG.md` in the hub, `"license"` in every `package.json` · Done when: every repo has the three files on `main` · Evidence: Penny-core #26, Penny-web #15, Penny-extension #7, Penny-merchants #18 (merged) and this hub change; D28
 - [ ] **R9.14** `P1` **(User asked, 2026-12-22)** Apply to Drips Wave (Stellar Wave, not before the Dec 29 deadline): a CI workflow in each component repo so outside PRs get checks (**needs the user's OK**, `.github/workflows`), GitHub topics on the five repos, 10–15 scoped issues each naming a roadmap task ID (user reviews before posting), then **the user** installs the Drips Wave GitHub App on the org and applies the repos · Done when: repos approved for a Stellar Wave
+- [x] **R9.15** `P1` **(User asked, 2026-12-23)** Whole-project audit: fix what is certainly broken, inconsistent or unused, and list the rest for the user · Done when: fixes merged with tests, checks pass, review list given · Evidence: Penny-core #27, Penny-web #16, Penny-extension #8, Penny-merchants #19 and this hub change; new tests in `passkey-wallet`, `receipts`, `paid-receipt`, `paid-content`, `approvals`, `paywall`. testnet integration run passes (article paid `a521e800…7758`, device revoked `699ea768…edad`). The extension changes were not run in Chrome
 
 ---
 
@@ -279,6 +280,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-23 | Claude (as Teescom) | R9.15 (new, done), R6.10 (renumbered) | Read the whole project and fixed what was certain: revoke and reconnect errors in core, stale receipts and wrong "Paid" claims in the web app, cooldown, notices and approval-window errors in the extension, stale docs and comments; the second R6.09 is now R6.10; open questions listed for the user |
 | 2026-12-22 | Claude (as Teescom) | R9.05, R9.13 (done), R9.12 (renumbered), R9.14 (new) | User chose MIT: licence, code of conduct and contributing guide in all five repos, changelog in the hub (D28); the https fix renumbered R9.12 (R9.11 was used twice); Drips Wave application listed as R9.14 |
 | 2026-12-22 | Claude (as Teescom) | R9.11 (evidence), R4.09 (progress) | Live shops checked after the https fix: links, QR codes and the 402 resource all https; simulator phone check blocked by this network |
 | 2026-12-22 | Claude (as Teescom) | R9.11 (new, done) | Hosted shops now print https URLs: the Vercel entry rewrites the request URL from `x-forwarded-proto` (found while checking the live QR codes) |

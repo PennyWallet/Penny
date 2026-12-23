@@ -51,7 +51,7 @@ pnpm demo
   - writes `.env`.
 
   It prints only public addresses and transaction hashes, takes a minute or two, and is safe to run again.
-- **`pnpm demo`** checks every outside service (RPC, friendbot, the facilitator) and says which one is down. It then starts the demo shops at <http://localhost:8787>, the Penny web app at <http://localhost:5173>, and builds the extension.
+- **`pnpm demo`** checks what a payment needs (RPC, the x402 facilitator, the faucet's balance, the merchants' trustlines, the fee sponsor) and says which one is down. It then starts the demo shops at <http://localhost:8787>, the Penny web app at <http://localhost:5173>, and builds the extension.
 
 Already cloned without `--recurse-submodules`? Run `git submodule update --init --recursive`.
 

@@ -52,7 +52,7 @@ flowchart LR
 
 **Rules that follow from the zones**
 - Private keys never leave their box: the passkey stays in the authenticator; each device key stays in its own surface's storage.
-- Only `apps/merchants` holds secrets (OZ API key, faucet and merchant keys).
+- Only `apps/merchants` holds secrets (facilitator, fee-sponsor, faucet and merchant keys).
 - Everything from a third party (402 bodies, headers, merchant text, RPC results) is validated with zod before use.
 
 ---
@@ -220,7 +220,7 @@ sequenceDiagram
   W->>A: WebAuthn assert (owner rule)
   W->>C: remove rule dev:ext (via /relay)
   Note over C: from now on, any auth entry signed by the extension key fails
-  E->>C: next payment, or periodic device read
+  E->>C: next payment
   C-->>E: rule missing
   E->>E: mark DeviceKey revoked, deny with DEVICE_REVOKED
   E-->>U: "This device was disconnected"
