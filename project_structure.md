@@ -4,7 +4,7 @@
 > This is the target layout. Nothing exists yet. Create files where this document says they go.
 > If you need a file that isn't listed here, add it to this document in the same change.
 
-**Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.githooks/commit-msg` (requires a roadmap task ID).
+**Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.githooks/commit-msg` (requires a roadmap task ID).
 
 **Priority tags:** `[P0]` build now · `[P1]` only after the P0 work in that area works end to end · `[P2]` don't create.
 **Related:** `ARCHITECTURE.md` (design) · `Constraints.md` (what you must not touch) · `Decision.md` (why) · `ROADMAP.md` (tasks and status).
@@ -42,6 +42,10 @@ penny/
 ├─ README.md                      # what it is, demo, "How to run" for judges, what's mocked, tx hashes
 ├─ AGENTS.md                      # working instructions for coding agents
 ├─ CLAUDE.md                      # imports AGENTS.md (+ essentials, constraints)
+├─ LICENSE                        # MIT (D28); every component repo has the same file
+├─ CONTRIBUTING.md                # guide for outside contributors (setup, where to open a PR, ground rules)
+├─ CODE_OF_CONDUCT.md             # Contributor Covenant 2.1; copied into every component repo
+├─ CHANGELOG.md                   # Keep a Changelog; first release will be v0.1.0-hackathon
 ├─ PRD.md                         # what and for whom; requirement IDs
 ├─ ROADMAP.md                     # every task, status and evidence; updated on EVERY contribution
 ├─ ARCHITECTURE.md                # full design

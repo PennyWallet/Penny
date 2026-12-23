@@ -150,8 +150,12 @@ The code is split across five repos, joined here as git submodules into one pnpm
 | [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo shops, faucet, fee sponsor (`/relay`), x402 facilitator, health check |
 
 ## Contributing (people and AI agents)
-- Read [`AGENTS.md`](AGENTS.md) first, then [`Constraints.md`](Constraints.md).
+- People: start with [`CONTRIBUTING.md`](CONTRIBUTING.md) (setup, where to open a pull request, ground rules) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- AI agents: read [`AGENTS.md`](AGENTS.md) first, then [`Constraints.md`](Constraints.md).
 - **Every contribution updates [`ROADMAP.md`](ROADMAP.md) in the same change** (task status, evidence, new tasks, progress counts, one update-log line). CI rejects changes that don't.
+
+## Licence
+MIT, see [`LICENSE`](LICENSE). Each component repo carries the same licence. Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Docs
 [`PRD.md`](PRD.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`ARCHITECTURE_ESSENTIALS.md`](ARCHITECTURE_ESSENTIALS.md) · [`ROADMAP.md`](ROADMAP.md) · [`project_structure.md`](project_structure.md) · [`Constraints.md`](Constraints.md) · [`Decision.md`](Decision.md) · [`FLOW.md`](FLOW.md)

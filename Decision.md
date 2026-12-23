@@ -376,6 +376,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
 
+## D28. MIT licence for every repo, plus a contributor path that skips the hub (2026-12-22, R9.05, R9.13, chosen by the user)
+- **Context:** the repos were public but had no licence, so nobody could legally reuse or contribute to the code. The user also wants to list Penny on Drips Wave (Stellar Wave), where outside contributors solve issues.
+- **Choice:** MIT in all five repos (`LICENSE`, `"license": "MIT"` in every `package.json`). A Contributor Covenant 2.1 code of conduct and a `CONTRIBUTING.md` in each repo. Outside contributors open their pull request in the component repo they changed; a maintainer then bumps the submodule and writes the `ROADMAP.md` update, so the hub's roadmap rule doesn't fall on newcomers. Each Wave issue names a roadmap task ID, so the component `commit-msg` hook still works unchanged.
+- **Why:** MIT is the norm in the Stellar ecosystem and the simplest for reuse; the user picked it over Apache-2.0.
+- **Rejected:** *Apache-2.0* (adds a patent grant, longer; not chosen); *no licence* (the code would be all rights reserved); *making contributors update the hub* (two PRs in two repos for every fix).
+- **Trade-offs:** no explicit patent grant; maintainers carry the roadmap upkeep for outside PRs.
+- **Revisit if:** a contributor or company needs a patent grant.
+
 ## D27. Night ledger: a dark theme with a mint accent and bundled Space Grotesk / JetBrains Mono (2026-12-22, R5.16, chosen by the user)
 - **Context:** the user asked for several design directions for the wallet and the shops and picked "B · Night ledger" from three (canvas "Penny design directions"). The earlier look was "ledger paper" (warm paper, serif figures, copper).
 - **Choice:** one token file restyles everything: `packages/ui/src/styles.css` now holds a green-black ground (`#0e1311`), light ink, one mint accent (`#5fd3a3`), dark-tuned status colours and a scrim token, with the old token names kept so every screen of the PWA and the extension follows. Figures and titles use Space Grotesk (`font-display`, was `font-serif`), data uses JetBrains Mono. The cap meter is 20 blocks (`filledSegments`, tested), the testnet banner carries a signal-yellow TESTNET badge, and the mark, PWA icons, manifest colours and the extension badge follow. The shops (`apps/merchants/src/routes/theme.ts`) take the same palette.

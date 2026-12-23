@@ -2,6 +2,7 @@
   "name": "@penny/scripts",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Hub scripts: setup, demo, integration, roadmap check (Decision.md T20).",
   "scripts": {
