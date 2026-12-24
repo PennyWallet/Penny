@@ -231,7 +231,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 - [ ] **R8.01** `P1` Rust site-budget policy (`contracts/site-budget`): contract, unit tests, fuzzing, deployed by `setup`, installed on device rules, integration step showing an on-chain site-budget failure · Req: L8, D18 · Needs: G2 · Done when: failing tx hash recorded
 - [ ] **R8.02** `P1` CLI `stellar-pay`: `login [--print]`, `pay`, `balance`, `limits`, `history`; loopback pairing; 1 USDC/day · Req: S6 · Done when: F8 works (tx hash)
-- [ ] **R8.03** `P1` Backup passkey · Req: W6 · Done when: second passkey can revoke a device
+- [~] **R8.03** `P1` Backup passkey · Req: W6 · Done when: second passkey can revoke a device
 - [ ] **R8.04** `P1` Change a device's cap · Req: L5 · Done when: new cap enforced on-chain
 - [ ] **R8.05** `P1` Trusted-sites list in settings · Req: H4 · Done when: removing trust makes the next payment ask
 - [ ] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked
@@ -290,6 +290,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-24 | Claude (as Teescom) | R8.03 (progress) | Spike scripts compile with the core that has the backup passkey; lands first because the core's CI compiles the hub's `main` |
 | 2026-12-23 | Claude (as Teescom) | R9.10, R9.22 (progress), R9.25 (evidence) | Live shops and web app redeployed from `477898a` (user OK) with the self-refilling faucet and the way back to the purchase; checked from the command line. A real phone payment is still to do |
 | 2026-12-23 | Claude (as Teescom) | R9.22 (progress), R9.25 (new, done), R9.10 (check) | Faucet refills itself with its own test XLM (D33); new visitors return to the item they came to buy, with test funds. The live app's first screens checked at phone size through a local proxy (this network blocks `*.vercel.app`). Not deployed yet |
 | 2026-12-23 | Claude (as Teescom) | R9.10 (progress) | Live web app redeployed with the wallet switching and stuck payment fixes, checked from the command line |

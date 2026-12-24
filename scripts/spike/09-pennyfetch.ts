@@ -113,6 +113,8 @@ try {
 
   // 4. ChainIo from RPC and the kit.
   const penny = createPenny(platform, config, {
+    // Added to ChainIo by R8.03; a spread, so this also compiles against the core before it.
+    ...{ listRules: () => Promise.resolve([]) },
     reader: rpcChainReader({
       io: {
         rpc: server,
