@@ -1,7 +1,7 @@
 # Project structure: Penny
 
 > The repository, file by file: what each file is for and what it may depend on.
-> Everything tagged `[P0]` exists. The `[P1]` parts (`apps/cli`, `contracts/site-budget`, the MPP adapter) are stubs. Create files where this document says they go.
+> Everything tagged `[P0]` exists, and so does `apps/cli`. The other `[P1]` parts (`contracts/site-budget`, the MPP adapter) are stubs. Create files where this document says they go.
 > If you need a file that isn't listed here, add it to this document in the same change.
 
 **Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `.github/workflows/ci.yml` (calls the hub's `component.yml`, D30) and `.githooks/commit-msg` (requires a roadmap task ID).
@@ -21,7 +21,8 @@ penny/
 ├─ packages/                      # shared libraries (all business logic lives in packages/core)
 ├─ contracts/                     # Soroban contracts (Rust) [P1]
 ├─ scripts/                       # setup, spike and integration scripts (Node, run with tsx)
-├─ docs/                          # spike notes and screenshots
+├─ docs/                          # spike notes, guides and screenshots
+├─ examples/shop/                 # D34: a tiny shop with its own package.json, outside the workspace; copy it to use it
 ├─ .github/workflows/ci.yml       # typecheck, lint, unit tests, gitleaks, constraint greps, roadmap check
 ├─ .github/workflows/component.yml # D30: the checks each component repo's own ci.yml calls
 ├─ .githooks/pre-commit           # runs scripts/check-roadmap.ts (enabled by `pnpm install`'s prepare script via core.hooksPath)
@@ -111,6 +112,8 @@ packages/core/
 │  │  ├─ wallet-service.ts        # WalletReader (15 s cache) + rpcChainReader; admin in PWA only
 │  │  ├─ passkey-wallet.ts        # create/connect/addDevice with the passkey via the kit (/relay; indexer T27, Horizon history D26); exportHandoff/connectFromHandoff (D26); called by apps/web only (D11)
 │  │  ├─ handoff.ts               # R5.14, D26: the wallet handoff code (public birth facts), link and fragment reader, zod-validated
+│  │  ├─ recovery.ts              # R8.03, D36: backup passkey, access list, removing any rule but the passkey in use
+│  │  ├─ recovery.test.ts
 │  │  ├─ passkey-wallet.test.ts, revocation.test.ts, rpc-chain.test.ts
 │  │  ├─ handoff.test.ts          # round trip, fragment/paste reader, every malformed field refused
 │  │  ├─ rpc-chain.ts             # ChainIo over RPC only: USDC balance, policy reads by simulation, context-rule reads, receipt lookup by hash or nonce
@@ -130,6 +133,9 @@ packages/core/
 │  │  └─ receipts.test.ts
 │  ├─ storage/
 │  │  ├─ types.ts                 # Store, KeyStore interfaces
+│  │  ├─ rows.ts                  # stored shapes and conversions shared by every Store
+│  │  ├─ secret-key-store.ts      # D35: a KeyStore over a secret kept in a file or a variable (CLI)
+│  │  ├─ secret-key-store.test.ts
 │  │  ├─ dexie-store.ts           # browser implementation (receipts, devices, kv, keys)
 │  │  └─ dexie-store.test.ts      # round trips on fake-indexeddb
 │  ├─ platform.ts                 # Platform interface
@@ -201,6 +207,8 @@ apps/web/
    │  ├─ Link.tsx                 # in-app <a> without reload
    │  ├─ Page.tsx                 # page heading and lead
    │  ├─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
+   │  ├─ Access.tsx               # R8.03: who can use this wallet; add a backup passkey, recovery link, remove
+   │  ├─ WalletLink.tsx           # a wallet or recovery link as QR code and text
    │  └─ OpenElsewhere.tsx        # R5.14, D26: handoff link + QR code for opening the wallet in another browser
    ├─ penny.ts                    # passkeyWallet(): the only passkey use (D11); getPenny(): one createPenny per page
    ├─ routes/
@@ -305,6 +313,8 @@ apps/merchants/
    │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory + on-chain history, D29), refills itself when low (D33), CORS: PWA only (M5)
    │  ├─ faucet.test.ts
    │  ├─ relay.ts                 # POST /relay : our own fee sponsor for the kit (D24); sponsor key server-side only
+   │  ├─ facilitator.ts           # D34: /facilitator/supported, /verify, /settle for other shops, with shared limits
+   │  ├─ facilitator.test.ts
    │  ├─ health.ts                # GET /health : RPC, facilitator, faucet balance, merchant trustlines, relayer; each check alone, named reasons (M7)
    │  └─ health.test.ts
    └─ content/                    # demo articles (articles/*.md: `# Title` + paragraphs), files, and catalogue.ts (shop names and blurbs)
@@ -316,12 +326,19 @@ apps/merchants/
 
 ```
 apps/cli/
-├─ package.json                   # name: @penny/cli; bin: { "stellar-pay": "dist/index.js" }
+├─ package.json                   # name: @penny/cli; bin: { "stellar-pay": "bin/stellar-pay.mjs" }
+├─ README.md
+├─ bin/stellar-pay.mjs            # registers tsx and runs src/index.ts (no build step, D35)
 └─ src/
-   ├─ index.ts                    # commander: login [--print], pay, balance, limits, history
-   ├─ platform.ts                 # Node Platform: file store in ~/.config/penny/ (chmod 600)
+   ├─ index.ts                    # commander: login [--print], pay, balance, limits, history; exit codes
+   ├─ config.ts                   # public settings from .env.example, live origins, --local; never reads .env
+   ├─ platform.ts                 # Node Platform, with a time limit on every request
+   ├─ file-store.ts               # Store and key vault in ~/.config/penny/ (0600), atomic writes, lock
+   ├─ login.ts                    # pairing: start, link, finish (checked on-chain)
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
-   └─ approver.ts                 # TTY prompts; --yes / --max
+   ├─ approver.ts                 # TTY prompts; --yes / --max
+   ├─ qrcode-terminal.d.ts        # types the package lacks
+   └─ approver.test.ts, file-store.test.ts, login.test.ts
 ```
 
 ---
@@ -380,6 +397,8 @@ docs/
 ├─ spike-notes.md                 # answers to every [VERIFY] item, with tx hashes or code links
 ├─ security-pass.md               # R7.05: Constraints checks, secrets scan, bundle check, threat-table evidence, findings
 ├─ design.md                      # R5.15: art direction, tokens, type, components, motion rules for the PWA
+├─ accept-penny.md                # R8.08: seller guide
+├─ costs-and-pricing.md           # R9.27: measured fees, pricing ideas, mainnet blockers
 ├─ submission.md                 # DoraHacks submission text, ready to paste (R9.07; the user submits)
 └─ screenshots/                   # for the README
 ```

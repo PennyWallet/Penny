@@ -62,9 +62,9 @@ The repo is **100% ready** when all of these are true:
 | 5. PWA | Dec 24–25 | 13 / 16 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); installs and opens standalone on iOS (R5.11); night ledger restyle (R5.16); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 6 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
-| 8. P1 extras | Dec 27 | n/a | 0 / 7 | ⚪ Stubs only |
-| 9. Submission | Dec 28–29 | 2 / 8 | 12 / 17 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **77 / 94** | **12 / 29** | |
+| 8. P1 extras | Dec 24 | n/a | 2 / 8 | 🟡 Command line paid on testnet (R8.02); facilitator open to other shops (R8.08); backup passkey needs a check with real passkeys (R8.03) |
+| 9. Submission | Dec 28–29 | 2 / 8 | 14 / 19 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **77 / 94** | **16 / 32** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -75,7 +75,7 @@ The repo is **100% ready** when all of these are true:
 | Gate | When | Question | Decides | Status |
 |---|---|---|---|---|
 | **G1** | End of Dec 22 | Can a smart-account device key pay x402 and MPP on testnet under the spending-limit policy? | Main path vs fallback ladder (`ARCHITECTURE.md` §5.1); whether L8 may start. **User confirms.** | ✅ Passed 2026-12-21 (user): main path for x402; MPP to P1 (D22); facilitator choice is R2.13 |
-| **G2** | Before R8.01 | Did G1 pass by Dec 22, and is all P0 in phases 3–6 on track? | Build the Rust site-budget contract (L8) or the CLI | ⚪ |
+| **G2** | Before R8.01 | Did G1 pass by Dec 22, and is all P0 in phases 3–6 on track? | Build the Rust site-budget contract (L8) or the CLI | 🟡 The user chose the CLI on 2026-12-23; L8 not started |
 | **G3** | Dec 28 18:00 UTC+1 | Code freeze: only fixes and docs after this | Stops new features | ⚪ |
 | **G4** | Dec 29 before 21:00 UTC+1 | Submitted on DoraHacks? | Done | ⚪ |
 
@@ -230,12 +230,13 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 - [ ] **R8.01** `P1` Rust site-budget policy (`contracts/site-budget`): contract, unit tests, fuzzing, deployed by `setup`, installed on device rules, integration step showing an on-chain site-budget failure · Req: L8, D18 · Needs: G2 · Done when: failing tx hash recorded
-- [ ] **R8.02** `P1` CLI `stellar-pay`: `login [--print]`, `pay`, `balance`, `limits`, `history`; loopback pairing; 1 USDC/day · Req: S6 · Done when: F8 works (tx hash)
-- [~] **R8.03** `P1` Backup passkey · Req: W6 · Done when: second passkey can revoke a device
+- [x] **R8.02** `P1` **(User asked, 2026-12-23)** CLI `stellar-pay`: `login [--print]`, `pay`, `balance`, `limits`, `history`; loopback pairing; 1 USDC/day · Req: S6 · Done when: F8 works (tx hash) · Evidence: `pnpm test:integration` step 8 runs the real program: paired `bc88a7a4…7d86`, paid `ee03cbe5…33ff`, refused above `--max`; 19 unit tests in `apps/cli`; Penny-core #31; D35. Pairing used the printed link; the automatic callback from the live site is not tried
+- [~] **R8.03** `P1` **(User asked, 2026-12-23)** Backup passkey · Req: W6 · Done when: second passkey can revoke a device · Progress: proven on testnet with software passkeys (added `f1ca4130…7210`, backup removed a device `99e37c0c…af52` and the main passkey `081bfb73…f238`); recovery link; Settings lists and removes access; Penny-core #31, Penny-web #20; D36. Left: add and use one by hand with two real passkeys
 - [ ] **R8.04** `P1` Change a device's cap · Req: L5 · Done when: new cap enforced on-chain
 - [ ] **R8.05** `P1` Trusted-sites list in settings · Req: H4 · Done when: removing trust makes the next payment ask
 - [ ] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked
 - [ ] **R8.06** `P1` Optional demo video (2–3 min) · Done when: linked in README
+- [x] **R8.08** `P1` **(User asked, 2026-12-23; the seller half of R10.09, moved up from P2)** Any testnet shop can use our facilitator, with shared limits, a seller guide and an example shop · Req: M8 · Done when: a shop outside our server is paid (tx hash) · Evidence: `397ee887…a66a` (example shop with its own install, our own machine); `facilitator.test.ts`; Penny-merchants #23; D34. Not live until the next deploy
 
 *(R4.11, R6.09 and R6.10 are also P1.)*
 
@@ -268,6 +269,8 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.23** `P1` **(User asked, 2026-12-23)** Wallet switching: device records name their wallet, so Penny never signs with, lists or revokes another wallet's device (D31) · Done when: a switch and a switch back work, with tests, and old databases upgrade · Evidence: Penny-core #29, Penny-web #18, Penny-extension #10; tests in `devices.test.ts`, `dexie-store.test.ts` (upgrade), `passkey-wallet.test.ts` (revoke), `penny.test.ts`; an old database upgraded in a real browser. Not tried by hand with two real passkeys
 - [x] **R9.24** `P1` **(User asked, 2026-12-23)** Stuck payments: a payment with no transaction hash is found by its signature's nonce, or marked failed once that is proven (D32) · Done when: found on testnet with the hash withheld · Evidence: Penny-core #29, Penny-web #18, Penny-extension #10; new `pnpm test:integration` step found `7d967c00…9616`; in the web app a landed payment became Paid and a never-sent one Failed; tests in `find-payment.test.ts`, `receipts.test.ts`
 - [x] **R9.25** `P1` **(User asked, 2026-12-23)** A new visitor who opens a pay link or shop QR code gets back to it after creating a wallet: onboarding used to forget the link and leave them with 0 USDC · Req: PAY10, W4 · Done when: from "You're set up" one tap funds the wallet and opens the approval sheet; "Not enough money" offers test funds · Evidence: Penny-web #19; both paths checked in a browser at 375 px with local shops and a throwaway wallet record (no passkey, no payment made); tests in `pay-link.test.ts`. Live since the 2026-12-23 16:17 deploy
+- [x] **R9.26** `P1` Wallet names over about 24 letters made the browser refuse the passkey, though the form allowed 64 (found in R8.03) · Req: W1 · Done when: the form and core stop at a length that works, with a test · Evidence: Chromium answers `User handle exceeds 64 bytes`; `passkey-wallet.test.ts`; Penny-core #31, Penny-web #20
+- [x] **R9.27** `P1` **(User asked, 2026-12-23)** Agents first (D37), and honest numbers: measured fees, smallest sensible price, pricing ideas marked as guesses, blockers before real money · Done when: README, PRD, submission text and a costs page agree · Evidence: `docs/costs-and-pricing.md`, `docs/submission.md`, PRD §1 and §4, README
 
 ---
 
@@ -281,8 +284,11 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R10.06** `P2` Cash in/out through anchors (SEP-24)
 - [ ] **R10.07** `P2` End-to-end-encrypted sync of history and site rules
 - [ ] **R10.08** `P2` Chrome Web Store listing
-- [ ] **R10.09** `P2` Merchant directory and seller quickstart
+- [ ] **R10.09** `P2` Merchant directory (the seller quickstart is R8.08)
 - [ ] **R10.10** `P2` Spending summary by site and day (H5); manual send (W7)
+- [ ] **R10.11** `P2` Choose the final web address **before any real users**: passkeys belong to the address they were made on, so moving later locks everyone out (the user chose to stay on `vercel.app` for now, 2026-12-23)
+- [ ] **R10.12** `P2` Before real money: legal advice on settling payments, limits on sponsored fees that are costly to get around, support and incident plan
+- [ ] **R10.13** `P2` Standard x402 facilitators accept wallets with an on-chain limit (upstream x402 #3352, #3515, #4796); then retire our tolerance (D23, D34)
 
 ---
 
@@ -290,6 +296,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-24 | Claude (as Teescom) | R8.02, R8.08, R9.26, R9.27 (done), R8.03 (progress), R10.09 (split), R10.11–R10.13 (new) | Answers to the plan review, with the user's four choices: agents first (D37), a command line that pays on testnet (D35), our facilitator open to other shops with a guide and example (D34), a backup passkey with a recovery link (D36), and measured costs with the blockers before real money. Not deployed yet |
 | 2026-12-24 | Claude (as Teescom) | R8.03 (progress) | Spike scripts compile with the core that has the backup passkey; lands first because the core's CI compiles the hub's `main` |
 | 2026-12-23 | Claude (as Teescom) | R9.10, R9.22 (progress), R9.25 (evidence) | Live shops and web app redeployed from `477898a` (user OK) with the self-refilling faucet and the way back to the purchase; checked from the command line. A real phone payment is still to do |
 | 2026-12-23 | Claude (as Teescom) | R9.22 (progress), R9.25 (new, done), R9.10 (check) | Faucet refills itself with its own test XLM (D33); new visitors return to the item they came to buy, with test funds. The live app's first screens checked at phone size through a local proxy (this network blocks `*.vercel.app`). Not deployed yet |

@@ -17,6 +17,9 @@
  *    revoked and reports DEVICE_REVOKED (R7.01), where an over-cap refusal (step 5) stays a plain refusal.
  * 7. Pair another device (outside key, extension cap) as PWA /approve does, then verify it the way the device
  *    does, through RPC only; a different key and the revoked rule from step 6 must both fail the check.
+ * 8. The `stellar-pay` program pairs, pays with --yes, and refuses a price above its ceiling (R8.02)
+ * 8b. Optional (`--other-shop <url>`): it pays a separate shop that uses our public facilitator (R10.09)
+ * 9. A backup passkey: works alone from an empty profile, removes a device and the lost main passkey (R8.03)
  *
  * MPP is P1 (D22) and not run here. Node has no WebAuthn, so the passkey is a software authenticator running
  * the kit's real passkey code path (verified on-chain by the real WebAuthn verifier); the PWA uses the
@@ -28,8 +31,11 @@
  *
  * Roadmap: R7.02, R5.07, R7.01 · Design: ARCHITECTURE.md §9.4
  */
+import { execFile } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { mkdtemp } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, parseEnv } from 'node:util';
@@ -40,6 +46,9 @@ import {
   createPasskeyKit,
   createPasskeyWallet,
   handoffCodeFrom,
+  pairingCode,
+  parseApproveFragment,
+  SERVER_ONLY_KEYS,
   handoffLink,
   parseHandoff,
   createPenny,
@@ -69,6 +78,10 @@ const FILE = '/files/paid-web-sample.csv';
 
 /** `--third-party <url>`: also pay someone else's x402 page (R9.11). Reported, never counted as a step. */
 let thirdPartyUrl: string | undefined;
+/** `--other-shop <url>`: a page of a separate shop that settles through our public facilitator (R10.09). */
+let otherShopUrl: string | undefined;
+/** The public values, handed to the `stellar-pay` process. */
+let publicEnv: Record<string, string> = {};
 
 type Step = { step: string; ok: boolean; detail: string };
 const results: Step[] = [];
@@ -79,16 +92,26 @@ function record(step: string, ok: boolean, detail: string): void {
 
 function loadConfig(): PennyConfig {
   const { values } = parseArgs({
-    options: { env: { type: 'string' }, 'third-party': { type: 'string' } },
+    options: {
+      env: { type: 'string' },
+      'third-party': { type: 'string' },
+      'other-shop': { type: 'string' },
+    },
   });
   thirdPartyUrl = values['third-party'];
+  otherShopUrl = values['other-shop'];
   const path = resolve(values.env ?? join(HUB, '.env'));
   if (!existsSync(path)) {
     console.error(`✗ No ${path}. Run \`pnpm run setup\` first, or pass --env <file>.`);
     process.exit(1);
   }
   // Only the public keys are parsed; secrets in the file are never read into this process's output.
-  return parseConfig(parseEnv(readFileSync(path, 'utf8')));
+  const env = parseEnv(readFileSync(path, 'utf8'));
+  const secret = new Set<string>(SERVER_ONLY_KEYS);
+  publicEnv = Object.fromEntries(
+    Object.entries(env).flatMap(([k, v]) => (v === undefined || secret.has(k) ? [] : [[k, v]])),
+  );
+  return parseConfig(env);
 }
 
 /** A fresh Penny platform for Node: core's Dexie store and key store over fake-indexeddb. */
@@ -171,7 +194,7 @@ async function main(): Promise<void> {
   });
 
   // 1–2. Wallet and device rule.
-  const created = await wallet.create(`integration ${new Date().toISOString().slice(0, 16)}`);
+  const created = await wallet.create(`integration ${new Date().toISOString().slice(5, 16)}`);
   record('create wallet', true, `${created.wallet.contractId} · tx ${created.deployTx}`);
   const { device, tx: ruleTx } = await wallet.addDevice({
     surface: 'web',
@@ -479,6 +502,163 @@ async function main(): Promise<void> {
     ok.ok && !wrongKey.ok && !goneRule.ok,
     `this key: ${ok.ok ? 'ok' : ok.reason} · other key: ${wrongKey.ok ? 'ok' : wrongKey.reason} · revoked rule: ${goneRule.ok ? 'ok' : goneRule.reason}`,
   );
+
+  // 8. The terminal (R8.02): the real `stellar-pay` program in its own process and config folder. It prints a
+  //    pairing link, the web app side approves it, then it pays like an agent would, with no prompt.
+  {
+    const home = await mkdtemp(join(tmpdir(), 'penny-cli-'));
+    const cliEnv = { ...process.env, ...publicEnv, PENNY_CONFIG_DIR: home };
+    const cli = (...args: string[]) =>
+      new Promise<{ code: number; out: string; err: string }>((done) => {
+        execFile(
+          process.execPath,
+          [join(HUB, 'apps/cli/bin/stellar-pay.mjs'), ...args],
+          { env: cliEnv, timeout: 180_000 },
+          (error, out, err) => done({ code: Number(error?.code ?? 0), out, err }),
+        );
+      });
+    const login = await cli('login', '--print', '--name', 'integration terminal');
+    const link = /https?:\/\/\S+\/approve(#\S+)/.exec(login.err)?.[1] ?? '';
+    const request = parseApproveFragment(link);
+    const sameCode = login.err.includes(await pairingCode(request.publicKey));
+    const { callback, tx: cliRule } = await wallet.approvePairing(request);
+    const early = await cli('pay', new URL(ARTICLE, config.merchantsOrigin).toString(), '--yes');
+    const finish = await cli(
+      'login',
+      '--wallet',
+      callback.contractId,
+      '--rule',
+      String(callback.ruleId),
+    );
+    record(
+      'terminal pairs',
+      sameCode && early.code === 3 && finish.code === 0,
+      `rule ${callback.ruleId} · tx ${cliRule}${finish.code === 0 ? '' : ` · ${finish.err}`}`,
+    );
+    const paidRun = await cli('pay', new URL(ARTICLE, config.merchantsOrigin).toString(), '--yes');
+    const cliTx = /tx\/([0-9a-f]{64})/.exec(paidRun.err)?.[1];
+    record(
+      'terminal pays with --yes',
+      paidRun.code === 0 && cliTx !== undefined && paidRun.out.length > 500,
+      `0.05 USDC · tx ${cliTx ?? '?'} · ${paidRun.out.length} characters on stdout${paidRun.code === 0 ? '' : ` · ${paidRun.err}`}`,
+    );
+    const tooDear = await cli('pay', new URL(FILE, config.merchantsOrigin).toString(), '--yes');
+    const limits = await cli('limits', '--json');
+    const left = z.object({ remaining: z.string() }).safeParse(JSON.parse(limits.out || '{}'));
+    record(
+      'terminal refuses a price above --max',
+      tooDear.code === 3 && tooDear.out === '' && left.data?.remaining === '0.95',
+      `exit ${tooDear.code} · ${left.data?.remaining ?? '?'} USDC left of 1.00 on-chain`,
+    );
+
+    // 8b. Optional (`--other-shop <url>`): a shop we don't run, settling through our public facilitator (R10.09).
+    if (otherShopUrl !== undefined) {
+      const other = await cli('pay', otherShopUrl, '--yes');
+      const otherTx = /tx\/([0-9a-f]{64})/.exec(other.err)?.[1];
+      record(
+        'pay a separate shop',
+        other.code === 0 && otherTx !== undefined,
+        `${new URL(otherShopUrl).host} · tx ${otherTx ?? '?'} · ${other.err.trim().split('\n').at(0) ?? ''}`,
+      );
+    }
+  }
+
+  // 9. Backup passkey (R8.03). A second passkey gets its own owner rule; from an empty profile with only the
+  //    recovery link it opens the wallet, removes a device it never knew and then the main passkey; after that
+  //    the main passkey can't change anything. (Two separate software passkeys, one per profile.)
+  {
+    const main = passkey.exportState();
+    const made = await wallet.addBackupPasskey();
+    const backupKey = passkey.exportState();
+    record(
+      'add backup passkey',
+      main?.credentialId !== backupKey?.credentialId,
+      `rule ${made.ruleId} · tx ${made.tx}`,
+    );
+    const alone = await wallet.approvePairing({
+      publicKey: Keypair.random().publicKey(),
+      label: 'after backup',
+      surface: 'extension',
+      capUsdc: '10000000',
+    });
+    record(
+      'main passkey still works alone',
+      true,
+      `added rule ${alone.callback.ruleId} · tx ${alone.tx}`,
+    );
+
+    const fresh = await nodePlatform('penny-integration-recovery');
+    const freshStorage = createKitStorage({ inMemory: true });
+    const recovered = createPasskeyWallet({
+      kit: createPasskeyKit(config, {
+        rpId: new URL(config.pwaOrigin).hostname,
+        origin: config.pwaOrigin,
+        testAuthenticator: new SoftPasskey(config.pwaOrigin, backupKey).api as never,
+        storage: freshStorage,
+      }),
+      kitStorage: freshStorage,
+      store: fresh.store,
+      keyStore: fresh.keyStore,
+      config,
+      now: () => Date.now(),
+    });
+    const link = handoffLink(config.pwaOrigin, made.handoff);
+    const opened = await recovered.connectFromHandoff(parseHandoff(handoffCodeFrom(link) ?? ''));
+    const view = createPenny(fresh, config, chain);
+    const before = await view.access();
+    record(
+      'backup passkey opens the wallet from its link',
+      opened.contractId === contractId &&
+        before.filter((a) => a.kind === 'passkey').length === 2 &&
+        [made.ruleId, alone.callback.ruleId].every((id) => before.some((a) => a.ruleId === id)) &&
+        !before.some((a) => a.ruleId === device.contextRuleId),
+      before.map((a) => `${a.ruleId} ${a.kind} ${a.name}`).join(' · '),
+    );
+    const cut = await recovered.removeAccess(alone.callback.ruleId);
+    const lost = await recovered.removeAccess(0);
+    const after = await view.access();
+    record(
+      'backup removes a device and the lost passkey',
+      after.length === before.length - 2 &&
+        after.some((a) => a.ruleId === made.ruleId) &&
+        !after.some((a) => a.ruleId === 0 || a.ruleId === alone.callback.ruleId),
+      `tx ${cut.tx ?? '?'} · tx ${lost.tx ?? '?'}`,
+    );
+    let mainRefused = '';
+    try {
+      await wallet.removeAccess(paired.callback.ruleId);
+    } catch (e) {
+      mainRefused = e instanceof PennyError ? causes(e) || e.message : String(e);
+    }
+    const last = await view.access();
+    record(
+      'the lost passkey can no longer change anything',
+      mainRefused !== '' && last.some((a) => a.ruleId === paired.callback.ruleId),
+      mainRefused.slice(0, 160),
+    );
+    // A link to someone else's wallet that uses this wallet's MAIN passkey as its "backup" must be refused.
+    let trap = '';
+    try {
+      const victim = await nodePlatform('penny-integration-trap');
+      const victimStorage = createKitStorage({ inMemory: true });
+      await createPasskeyWallet({
+        kit: createPasskeyKit(config, {
+          rpId: new URL(config.pwaOrigin).hostname,
+          origin: config.pwaOrigin,
+          testAuthenticator: new SoftPasskey(config.pwaOrigin, main).api as never,
+          storage: victimStorage,
+        }),
+        kitStorage: victimStorage,
+        store: victim.store,
+        keyStore: victim.keyStore,
+        config,
+        now: () => Date.now(),
+      }).connectFromHandoff({ ...made.handoff, credentialId: main?.credentialId ?? '' });
+    } catch (e) {
+      trap = e instanceof PennyError ? e.message : String(e);
+    }
+    record("a link using another wallet's main passkey is refused", /isn't safe/.test(trap), trap);
+  }
 
   const failed = results.filter((r) => !r.ok);
   console.log(failed.length === 0 ? '\nAll steps passed.' : `\n${failed.length} step(s) failed.`);

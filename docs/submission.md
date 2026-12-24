@@ -7,7 +7,7 @@
 Penny
 
 ## One-liner
-A passkey wallet that pays HTTP 402 requests in USDC on Stellar, with a daily limit per device enforced by the smart account itself.
+Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402 requests in USDC, with a daily limit per agent enforced by the chain.
 
 ## Links
 - Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`)
@@ -16,9 +16,9 @@ A passkey wallet that pays HTTP 402 requests in USDC on Stellar, with a daily li
 - Demo video: TODO (optional, R8.06)
 
 ## Description
-More of the web now answers with **HTTP 402 Payment Required** and a price: a paid article, an API call, a download. The x402 protocol lets a site ask for a few cents in USDC on Stellar. What's missing is a wallet that ordinary people can use to pay those requests without seed phrases, and without trusting every browser tab with their whole balance.
+Software is starting to buy things: an agent calls a paid API, the API answers **HTTP 402 Payment Required** with a price, and the x402 protocol lets the agent pay a few cents in USDC on Stellar. But giving software a wallet or a card means trusting it with everything in there. A bug, a loop or a clever prompt can empty it.
 
-**Penny** is that wallet. You create it in a web app with a passkey (Face ID, Touch ID, Windows Hello), and it lives on Stellar as a smart account. Each place you pay from, today the web app and a Chrome extension, gets its own key with its own daily limit. The **limit is enforced on-chain** by an OpenZeppelin spending-limit policy on the smart account, so a stolen or buggy device key can't spend more than that device's limit. Revoking a device from the web app removes its rule, and the chain refuses its next payment.
+**Penny** gives each agent its own key and its own daily budget. You create the wallet in a web app with a passkey (Face ID, Touch ID, Windows Hello), pair a terminal once, and the script runs `stellar-pay pay <url> --yes` from then on. The same wallet pays from the web app and a Chrome extension, each with its own key. The **limit is enforced on-chain** by an OpenZeppelin spending-limit policy on the smart account, so a stolen or buggy device key can't spend more than that device's limit. Revoking a device from the web app removes its rule, and the chain refuses its next payment.
 
 When a page answers 402, Penny:
 1. reads the price;
@@ -28,6 +28,8 @@ When a page answers 402, Penny:
 5. retries the request with the payment.
 
 In the extension the tab reloads with the payment attached, so the page you're looking at is the one that opens. Fees are sponsored, so you only ever see the price.
+
+**For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a 40-line example shop.
 
 ## How it uses Stellar
 - **Smart accounts** (OpenZeppelin stellar-accounts v0.8.0 via `smart-account-kit` 0.11): one contract per user, with the passkey under the default rule and one rule per device.
@@ -43,6 +45,9 @@ In the extension the tab reloads with the payment attached, so the page you're l
 | Passkey wallet created, fees sponsored | `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a` |
 | Device key pays an article through x402 | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Over-limit payment fails **on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
+| A script pays with `stellar-pay --yes`, no prompt | `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
+| A separate shop is paid through our facilitator | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
+| A backup passkey removes a lost main passkey | `081bfb735d3390140ecf36f3c281121c830de8868880ad6f9c37bede44ebf238` |
 | Device revoked, its next payment refused | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |
 | Chrome extension paired by passkey and paid an article in the tab | `8c4fc7fd01b551b80f3deb518c53914748654594db5b007f9868eb0e8bebc540` |
 | Full scripted run on fresh keys: create, add device, fund, pay, over-limit refused, revoke, refused, pair | article `e1531d23c6cd9bb4f3097b9020438ec3f57ee1747daaa8492314ffd85cf49ffd` |
@@ -61,7 +66,9 @@ TODO before submitting: add the extension's auto-pay, above-limit and revoke has
 ## Honest limits
 - **Testnet only**, built on unaudited contracts and kits.
 - **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites and the per-site budget are checks in Penny's client.
-- **Not built yet:** MPP (moved to after the hackathon, because the MPP library didn't support our SDK version or smart-account payers), the CLI, and an on-chain per-site budget.
+- **Not built yet:** MPP (moved to after the hackathon, because the MPP library didn't support our SDK version or smart-account payers) and an on-chain per-site budget.
+- **Recovery:** the backup passkey was proven on testnet with software passkeys. It needs a recovery link the user has saved.
+- **Costs:** a payment costs us about 0.035 XLM in fees, so prices under about 10 cents don't make sense with real money yet. Numbers and open questions: `docs/costs-and-pricing.md`.
 - **Speed:** a payment takes about 10–15 s on testnet, mostly waiting for the ledger before the content is released.
 - **A second browser needs a link once:** the shared testnet indexer has no deploy records for new wallets, so instead of relying on it, Penny's Settings makes a link/QR code with the wallet's public facts; the new browser verifies them on-chain and asks for the passkey.
 - **Other x402 sites:** a Penny payment emits the on-chain spending limit's event as well as the transfer. The standard x402 facilitator rejects that (Stellar's own demo answers `invalid_exact_stellar_payload_event_not_transfer`), so Penny pays sites whose facilitator allows the policy event, like ours (D23).

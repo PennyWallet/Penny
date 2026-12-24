@@ -1,0 +1,50 @@
+/**
+ * --yes and --max: exact boundary, the default ceiling, no prompt without a terminal, and never "trust".
+ *
+ * Roadmap: R8.02
+ */
+import type { PaymentRequest } from '@penny/core';
+import { describe, expect, it, vi } from 'vitest';
+import { createApprover } from './approver.js';
+
+const req = (amount: bigint) =>
+  ({
+    amount,
+    displayDomain: 'shop.test',
+    resourceUrl: 'https://shop.test/a?key=1',
+  }) as PaymentRequest;
+const ask = { kind: 'ask', reason: 'untrusted_site' } as never;
+const yes = { approved: true, trustSite: false };
+
+describe('approver', () => {
+  it('--yes pays up to --max, and refuses one unit more', async () => {
+    const a = createApprover({ yes: true, max: 2_500_000n, confirm: undefined });
+    expect(await a.ask(req(2_500_000n), ask)).toEqual(yes);
+    await expect(a.ask(req(2_500_001n), ask)).rejects.toMatchObject({ code: 'OVER_CAP' });
+  });
+
+  it('--yes alone stops at 0.10', async () => {
+    const a = createApprover({ yes: true, max: undefined, confirm: undefined });
+    expect(await a.ask(req(1_000_000n), ask)).toEqual(yes);
+    await expect(a.ask(req(1_000_001n), ask)).rejects.toMatchObject({ code: 'OVER_CAP' });
+  });
+
+  it('--max holds at the prompt too, and is not asked about', async () => {
+    const confirm = vi.fn(() => Promise.resolve(true));
+    const a = createApprover({ yes: false, max: 10n, confirm });
+    await expect(a.ask(req(11n), ask)).rejects.toMatchObject({ code: 'OVER_CAP' });
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('asks a person, showing the price and path but not the query', async () => {
+    const confirm = vi.fn((_q: string) => Promise.resolve(false));
+    const a = createApprover({ yes: false, max: undefined, confirm });
+    expect(await a.ask(req(2_500_000n), ask)).toEqual({ approved: false });
+    expect(confirm.mock.calls[0]?.[0]).toBe('Pay 0.25 USDC to shop.test for /a? [y/N] ');
+  });
+
+  it('refuses without a terminal or --yes', async () => {
+    const a = createApprover({ yes: false, max: 10n, confirm: undefined });
+    await expect(a.ask(req(1n), ask)).rejects.toThrow(/--yes/);
+  });
+});

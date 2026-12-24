@@ -35,10 +35,14 @@ export interface SoftPasskeyState {
 
 export class SoftPasskey {
   private signCount = 0;
+  /** Every passkey made here, like a real password manager; `state` is the newest. */
+  private readonly all = new Map<string, SoftPasskeyState>();
   constructor(
     private readonly origin: string,
     private state: SoftPasskeyState | null = null,
-  ) {}
+  ) {
+    if (state) this.all.set(state.credentialId, state);
+  }
 
   exportState(): SoftPasskeyState | null {
     return this.state;
@@ -69,6 +73,7 @@ export class SoftPasskey {
         privateKeyPkcs8: Buffer.from(pkcs8).toString('base64'),
         publicKeyRaw: Buffer.from(raw).toString('base64'),
       };
+      this.all.set(credentialId, this.state);
       const clientData = Buffer.from(
         JSON.stringify({
           type: 'webauthn.create',
@@ -93,11 +98,16 @@ export class SoftPasskey {
         },
       };
     },
-    startAuthentication: async (opts: { optionsJSON: { challenge: string; rpId?: string } }) => {
-      if (!this.state) throw new Error('soft passkey: no credential registered');
+    startAuthentication: async (opts: {
+      optionsJSON: { challenge: string; rpId?: string; allowCredentials?: { id: string }[] };
+    }) => {
+      // The one asked for; otherwise the first one made, as a person would pick their usual passkey.
+      const wanted = opts.optionsJSON.allowCredentials?.[0]?.id;
+      const state = wanted === undefined ? [...this.all.values()][0] : this.all.get(wanted);
+      if (!state) throw new Error('soft passkey: no such credential');
       const key = await subtle.importKey(
         'pkcs8',
-        Buffer.from(this.state.privateKeyPkcs8, 'base64'),
+        Buffer.from(state.privateKeyPkcs8, 'base64'),
         { name: 'ECDSA', namedCurve: 'P-256' },
         false,
         ['sign'],
@@ -119,8 +129,8 @@ export class SoftPasskey {
         ),
       );
       return {
-        id: this.state.credentialId,
-        rawId: this.state.credentialId,
+        id: state.credentialId,
+        rawId: state.credentialId,
         type: 'public-key' as const,
         clientExtensionResults: {},
         response: {

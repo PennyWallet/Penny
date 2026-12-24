@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D33 |
+| Architecture and security patterns | D1–D37 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -375,6 +375,41 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D37. Agents and developers come first (2026-12-24, chosen by the user on 2026-12-23)
+- **Context:** the plan led with readers paying for articles. Few sites charge that way, and a reader has no strong reason to install a wallet for 5 cents. The on-chain daily limit, the one thing cards and API keys don't offer, matters most when software does the spending.
+- **Choice:** the primary user is a developer whose script or agent buys things. The pitch, README and submission lead with "give your agent a budget it can't exceed". The web app stays, because it creates the wallet and approves devices; the extension stays for people.
+- **Trade-off:** a smaller, more technical audience for the hackathon demo. Willingness to pay is still an assumption (`docs/costs-and-pricing.md`).
+- **Rejected:** *readers first* (no shops to buy from yet); *shops first* (they need buyers).
+- **Revisit if:** developers who try it say a card or prepaid balance with a limit is enough.
+
+## D36. A backup passkey has an owner rule of its own, plus a recovery link (2026-12-24, R8.03, approved by the user on 2026-12-23)
+- **Context:** losing the only passkey lost the wallet for good.
+- **Choice:** the backup is a second passkey in its own `Default` rule, `owner:backup`, with one signer and no limit. Adding it gives a recovery link: the D26 link plus the rule number and the hash of the wallet's constructor arguments, which the kit needs to check a passkey that didn't create the wallet. Settings lists every rule on the wallet, read from the chain, and removes any except the passkey in use.
+- **Why:** with both passkeys in one rule, the account asks for both every time, so losing one would still lock you out. Tested on testnet before it reached the app: each works alone, and the backup removed the main one (spike notes, 2026-12-24).
+- **Why a link:** a wallet's address comes from its first passkey, so the backup alone can't find it, and the shared indexer has no records of new wallets. The link holds no secret.
+- **Phishing:** anyone can put your *public* passkey on a wallet of theirs and send you its link, hoping you'll deposit there. Penny refuses a recovery link whose passkey created a wallet of its own. **Left over:** your real backup passkey could be used this way, so the screen says to use only a link you saved yourself.
+- **Trade-off:** a second key that opens the wallet can also be stolen. The screen says so.
+- **Listing:** the contract's rule count is of live rules and IDs are never reused, so Penny scans IDs until it has found them all, and shows an error rather than a short list.
+- **Rejected:** *both passkeys in one rule* (needs both); *a seed phrase* (what passkeys replace); *recovery through friends or a service* (more to build and trust).
+- **Revisit if:** an indexer can find a wallet from any of its passkeys; then the link isn't needed.
+
+## D35. The command line runs from source with a file store (2026-12-24, R8.02, approved by the user on 2026-12-23)
+- **Context:** agents and scripts need to pay without a browser. Gate G2's condition for starting the CLI was waived by the user.
+- **Choice:** `stellar-pay` is a thin program over `@penny/core`, run through `tsx` with no build step. Its state is two files in `~/.config/penny` (mode 0600), written atomically behind a lock. It uses the live site by default and reads only public settings from `.env.example`, never `.env`.
+- **For unattended use:** `--yes` pays up to `--max`, 0.10 USDC by default, and refuses above it. It never marks a site trusted. Content goes to stdout, messages to stderr, and exit code 4 means "may have been paid, look before trying again". Every request has a time limit; a timeout after signing counts as unknown, never as failed.
+- **Trade-off:** the key file isn't encrypted. A thief gets at most the daily limit (1 USDC) until the device is removed. It isn't on npm, so it needs a clone.
+- **Rejected:** *the system keychain* (a native dependency, and servers have none); *a prompt for a password* (agents can't type one).
+- **Revisit if:** it is published to npm (then bundle it), or limits grow past pocket money.
+
+## D34. Our facilitator is open to any testnet shop (2026-12-24, R8.08, approved by the user on 2026-12-23)
+- **Context:** no standard Stellar facilitator accepts a wallet with an on-chain limit (R9.11), so Penny could pay only our own shops.
+- **Choice:** the merchants server also serves its facilitator at `/facilitator/supported`, `/verify` and `/settle`, the official HTTP interface, so a shop changes one URL. A seller guide and an example shop outside the workspace show how.
+- **Limits:** testnet and our USDC contract only; 20 settlements and 120 checks a minute for everyone together, counted from the chain as in D29; refused below 1,000 test XLM so strangers can't stop our own demo; no CORS, since shops call it from servers.
+- **Refusals say "not submitted"** in x402's own answer shape. A plain error made the shop answer 502, and the buyer couldn't tell whether they had paid. A failure after settling began doesn't claim either way.
+- **Trade-off:** we pay strangers' fees, in test money. One busy shop can use up everyone's minute.
+- **Rejected:** *waiting for upstream* (open for months: x402 #3352, #3515, #4796); *API keys for sellers* (accounts to run, for a testnet demo).
+- **Revisit if:** a released `@x402/stellar` accepts policy events; or before mainnet, where fees are real.
 
 ## D33. The faucet refills itself on the testnet DEX (2026-12-23, R9.22, asked by the user)
 - **Context:** the live faucet had 10 test USDC left, so the sixth new visitor would have got a wallet that can't buy anything. Topping it up by hand works only while someone remembers to.
