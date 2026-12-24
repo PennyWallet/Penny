@@ -62,9 +62,9 @@ The repo is **100% ready** when all of these are true:
 | 5. PWA | Dec 24–25 | 13 / 16 | 0 / 0 | 🟡 Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); installs and opens standalone on iOS (R5.11); night ledger restyle (R5.16); `/pay` works on desktop (R5.06, phone left); onboarding needs a real-passkey check (R5.03) |
 | 6. Extension | Dec 26 | 3 / 8 | 0 / 2 | 🟡 Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks left |
 | 7. Proof + hardening | Dec 27 | 6 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
-| 8. P1 extras | Dec 24 | n/a | 2 / 8 | 🟡 Command line paid on testnet (R8.02); facilitator open to other shops (R8.08); backup passkey needs a check with real passkeys (R8.03) |
+| 8. P1 extras | Dec 24 | n/a | 3 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
 | 9. Submission | Dec 28–29 | 2 / 8 | 14 / 19 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **77 / 94** | **16 / 32** | |
+| **Total** | | **77 / 94** | **17 / 32** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -231,7 +231,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 - [ ] **R8.01** `P1` Rust site-budget policy (`contracts/site-budget`): contract, unit tests, fuzzing, deployed by `setup`, installed on device rules, integration step showing an on-chain site-budget failure · Req: L8, D18 · Needs: G2 · Done when: failing tx hash recorded
 - [x] **R8.02** `P1` **(User asked, 2026-12-23)** CLI `stellar-pay`: `login [--print]`, `pay`, `balance`, `limits`, `history`; loopback pairing; 1 USDC/day · Req: S6 · Done when: F8 works (tx hash) · Evidence: `pnpm test:integration` step 8 runs the real program: paired `bc88a7a4…7d86`, paid `ee03cbe5…33ff`, refused above `--max`; 19 unit tests in `apps/cli`; Penny-core #31; D35. Pairing used the printed link; the automatic callback from the live site is not tried
-- [~] **R8.03** `P1` **(User asked, 2026-12-23)** Backup passkey · Req: W6 · Done when: second passkey can revoke a device · Progress: proven on testnet with software passkeys (added `f1ca4130…7210`, backup removed a device `99e37c0c…af52` and the main passkey `081bfb73…f238`); recovery link; Settings lists and removes access; Penny-core #31, Penny-web #20; D36. Left: add and use one by hand with two real passkeys
+- [x] **R8.03** `P1` **(User asked, 2026-12-23)** Backup passkey · Req: W6 · Done when: second passkey can revoke a device · Evidence: proven on testnet with software passkeys (added `f1ca4130…7210`, backup removed a device `99e37c0c…af52` and the main passkey `081bfb73…f238`); recovery link; Settings lists and removes access; Penny-core #31, Penny-web #20; D36. By hand (user, 2026-12-24): a real backup passkey opened the wallet in another browser
 - [ ] **R8.04** `P1` Change a device's cap · Req: L5 · Done when: new cap enforced on-chain
 - [ ] **R8.05** `P1` Trusted-sites list in settings · Req: H4 · Done when: removing trust makes the next payment ask
 - [ ] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked
@@ -296,6 +296,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-24 | Claude (as Teescom) | R8.03 (done) | The user checked the backup passkey by hand: it opened the wallet in another browser from the recovery link |
 | 2026-12-24 | Claude (as Teescom) | R8.08 (evidence), R9.10 (progress), R9.27 (corrected) | Live shops and web app redeployed from `e49ef7c` (user OK); a separate shop was paid through the live facilitator. Testnet fees turned out 7 to 9 times lower than on Dec 21–22, so the costs page now shows both measurements. Left: a backup passkey by hand |
 | 2026-12-24 | Claude (as Teescom) | R8.02, R8.08, R9.26, R9.27 (done), R8.03 (progress), R10.09 (split), R10.11–R10.13 (new) | Answers to the plan review, with the user's four choices: agents first (D37), a command line that pays on testnet (D35), our facilitator open to other shops with a guide and example (D34), a backup passkey with a recovery link (D36), and measured costs with the blockers before real money. Not deployed yet |
 | 2026-12-24 | Claude (as Teescom) | R8.03 (progress) | Spike scripts compile with the core that has the backup passkey; lands first because the core's CI compiles the hub's `main` |
