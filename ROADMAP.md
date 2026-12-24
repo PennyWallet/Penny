@@ -271,7 +271,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.25** `P1` **(User asked, 2026-12-23)** A new visitor who opens a pay link or shop QR code gets back to it after creating a wallet: onboarding used to forget the link and leave them with 0 USDC · Req: PAY10, W4 · Done when: from "You're set up" one tap funds the wallet and opens the approval sheet; "Not enough money" offers test funds · Evidence: Penny-web #19; both paths checked in a browser at 375 px with local shops and a throwaway wallet record (no passkey, no payment made); tests in `pay-link.test.ts`. Live since the 2026-12-23 16:17 deploy
 - [x] **R9.26** `P1` Wallet names over about 24 letters made the browser refuse the passkey, though the form allowed 64 (found in R8.03) · Req: W1 · Done when: the form and core stop at a length that works, with a test · Evidence: Chromium answers `User handle exceeds 64 bytes`; `passkey-wallet.test.ts`; Penny-core #31, Penny-web #20
 - [x] **R9.27** `P1` **(User asked, 2026-12-23)** Agents first (D37), and honest numbers: measured fees, smallest sensible price, pricing ideas marked as guesses, blockers before real money · Done when: README, PRD, submission text and a costs page agree · Evidence: `docs/costs-and-pricing.md`, `docs/submission.md`, PRD §1 and §4, README
-- [ ] **R9.28** `P1` Toolbar icon for the extension: the manifest has none, so Chrome shows a grey letter P. The user took the web app for the extension during the Chrome checks · Done when: the Penny mark shows in Chrome's toolbar
+- [~] **R9.28** `P1` Toolbar icon for the extension: the manifest has none, so Chrome shows a grey letter P. The user took the web app for the extension during the Chrome checks · Done when: the Penny mark shows in Chrome's toolbar · Progress: icons at 16, 32, 48 and 128 px in `apps/extension/public/icon/`; the built manifest lists them and nothing else changed. Left: see it in Chrome's toolbar
 
 ---
 
@@ -297,6 +297,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-24 | Claude (as Teescom) | R9.28 (progress) | Toolbar icon for the extension, drawn from the Penny mark; the user still has to see it in Chrome |
 | 2026-12-24 | Claude (as Teescom) | R6.02, R6.04–R6.06, R7.01, R9.17 (done); R6.08 (progress); R9.28 (new) | The built extension went through the six Chrome checks in a test Chromium, paying on testnet. The user's own round in Chrome connected and removed the extension, but testnet shows no extension payment from it, so F4–F6 by hand stay open |
 | 2026-12-24 | Claude (as Teescom) | R8.03 (done) | The user checked the backup passkey by hand: it opened the wallet in another browser from the recovery link |
 | 2026-12-24 | Claude (as Teescom) | R8.08 (evidence), R9.10 (progress), R9.27 (corrected) | Live shops and web app redeployed from `e49ef7c` (user OK); a separate shop was paid through the live facilitator. Testnet fees turned out 7 to 9 times lower than on Dec 21–22, so the costs page now shows both measurements. Left: a backup passkey by hand |
