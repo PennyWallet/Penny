@@ -233,6 +233,7 @@ apps/extension/
 ├─ package.json                   # name: @penny/extension
 ├─ wxt.config.ts                  # manifest approved by the user (T24): permissions, host access, externally_connectable (PWA), incognito: not_allowed, key
 ├─ public/penny-mark.svg          # the Penny mark (popup header)
+├─ public/icon/                   # toolbar icon, 16/32/48/128 px, drawn from the mark (R9.28); WXT adds them to the manifest
 ├─ src/
 │  ├─ mount.tsx                   # mounts a page with the shared design system (StrictMode)
 │  ├─ style.css                   # tailwindcss + @penny/ui/styles.css (tokens live in packages/ui)
