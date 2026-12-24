@@ -223,3 +223,14 @@ Not part of the day 1 spike (P1).
 
 ## 2026-12-24 · R8.03: backup passkey by hand
 - The user added a backup passkey in the web app, opened its recovery link in another browser and confirmed with the backup: "backup passkey works, wallet opened in the other browser". No hash was given. Not reported: removing a device or the main passkey with the real backup (software passkeys did both, see above).
+
+## 2026-12-24 · R6.02, R6.04–R6.06, R7.01: the extension in a test Chromium
+- **How:** a script drove the built extension in Google Chrome for Testing (headless, over its debugging port) against the local demo and testnet, clicking the real buttons. The wallet's passkey was a software one. The script stood in for the web app's approve page (same link, same message back). The build had one change: the test shop `http://localhost:4021` was allowed in advance, because a script can't click Chrome's permission prompt.
+- **Pairing:** the code matched; rule 1 for wallet `CCCO2V4JU5OF3HGE4I4U2GS5CFZ2NHVCW7ONKLYFQIQN6WL4PKYC7364`, `c8a0d26ba5bbef1776ca22eb0a597d0f5890a4a017ef782efc17287ae9ebf1ff`.
+- **One window:** four paid pages opened at once gave one approval window.
+- **Ask, then auto-pay:** first article approved with trust `979cb3a3852ab6d84d5caeb7a38821b2d1e7fc7ca86c0d78d173d28c4a075bcf`; the second was paid with no window in 18.5 s, `b99001ee6dfad0fb002105fc6a11d0f1511c5e9f48c2d36b4545ee25eb1b8d08`. On the same trusted site, the 0.25 file still asked (that payment is the 1.5 s interruption below).
+- **Worker stopped after Pay:** at 1.5 s and 5 s the receipt became Failed and nothing was paid (it was never signed); at 9 s the payment had gone out and the receipt became Paid from the chain (separate wallets for the 5 s and 9 s runs), `36ada47f60acd0f220a295e961211a1537aecf0483a46b78dd086dfe108f8379`. None stayed pending. The longest took 58 s, waiting for Chrome's one-minute alarm.
+- **Another shop:** paid 0.01, `6f798b1a056365932fef60905b270650707a11b237cd0328818cb3e41ceb7a16`. A 402 to a form POST showed the notice and paid nothing.
+- **Three refusals:** the fourth visit opened no window and showed the "declined 3 times" notice.
+- **Revoke:** rule removed `b87fb68842ce9244895cd17a52279eeca1d8ca9cfdbd96ddc47c39a72cf70be0`; the next page stayed 402, the popup said "This extension was disconnected", balance unchanged.
+- **The user's own round in Chrome the same day:** connected the extension twice (rules 3 and 5 of `CBSAWC26ARB6K2EBS4P5N3Z2X72NKVJWPWRLDZD76WEUII6DT75MLE4N`) and removed it once. They reported every check as working, but the only payment on testnet (`a37cb6fc849fd1ace56c46431b2c3e0bb03f6116e6503929453f290ff453d7c3`) was made by the web app's key (rule 1).
