@@ -98,7 +98,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 |---|---|
 | Passkey wallet (smart account), device keys, revoke | **Real**, on Stellar testnet |
 | Command line (`stellar-pay`) | **Real**: paid on testnet from its own process. Its key file isn't encrypted. Not published to npm |
-| Backup passkey and recovery link | **Real on testnet, with software passkeys in a script.** Not yet tried by hand with two real ones. Without the saved link, the backup can't find the wallet |
+| Backup passkey and recovery link | **Real**, on Stellar testnet. The user added one on the live site and opened the wallet with it in another browser (2026-12-24). Removing a lost passkey or device with the backup was proven with software passkeys in a script. Without the saved link, the backup can't find the wallet |
 | Daily limit per device (5 USDC; 1 USDC for the command line) | **On-chain**: OpenZeppelin spending-limit policy on the smart account |
 | Auto-pay limit (0.10), trusted sites (30 days), ask again within 10 s, mute after 3 rejections, 1 USDC per site per day | **In Penny's client** (same checks in every surface), not on-chain |
 | x402 payments | **Real**: the official `@x402/stellar` scheme, settled by the demo's own facilitator running in the merchants server |
