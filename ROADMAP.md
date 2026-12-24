@@ -236,7 +236,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R8.05** `P1` Trusted-sites list in settings · Req: H4 · Done when: removing trust makes the next payment ask
 - [ ] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked
 - [ ] **R8.06** `P1` Optional demo video (2–3 min) · Done when: linked in README
-- [x] **R8.08** `P1` **(User asked, 2026-12-23; the seller half of R10.09, moved up from P2)** Any testnet shop can use our facilitator, with shared limits, a seller guide and an example shop · Req: M8 · Done when: a shop outside our server is paid (tx hash) · Evidence: `397ee887…a66a` (example shop with its own install, our own machine); `facilitator.test.ts`; Penny-merchants #23; D34. Not live until the next deploy
+- [x] **R8.08** `P1` **(User asked, 2026-12-23; the seller half of R10.09, moved up from P2)** Any testnet shop can use our facilitator, with shared limits, a seller guide and an example shop · Req: M8 · Done when: a shop outside our server is paid (tx hash) · Evidence: `397ee887…a66a` (example shop with its own install, our own machine); `facilitator.test.ts`; Penny-merchants #23; D34. Live since the 2026-12-24 deploy: `db6647f8…51ee` was settled by the live facilitator
 
 *(R4.11, R6.09 and R6.10 are also P1.)*
 
@@ -296,6 +296,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-24 | Claude (as Teescom) | R8.08 (evidence), R9.10 (progress), R9.27 (corrected) | Live shops and web app redeployed from `e49ef7c` (user OK); a separate shop was paid through the live facilitator. Testnet fees turned out 7 to 9 times lower than on Dec 21–22, so the costs page now shows both measurements. Left: a backup passkey by hand |
 | 2026-12-24 | Claude (as Teescom) | R8.02, R8.08, R9.26, R9.27 (done), R8.03 (progress), R10.09 (split), R10.11–R10.13 (new) | Answers to the plan review, with the user's four choices: agents first (D37), a command line that pays on testnet (D35), our facilitator open to other shops with a guide and example (D34), a backup passkey with a recovery link (D36), and measured costs with the blockers before real money. Not deployed yet |
 | 2026-12-24 | Claude (as Teescom) | R8.03 (progress) | Spike scripts compile with the core that has the backup passkey; lands first because the core's CI compiles the hub's `main` |
 | 2026-12-23 | Claude (as Teescom) | R9.10, R9.22 (progress), R9.25 (evidence) | Live shops and web app redeployed from `477898a` (user OK) with the self-refilling faucet and the way back to the purchase; checked from the command line. A real phone payment is still to do |

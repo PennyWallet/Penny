@@ -2,7 +2,7 @@
 
 For anyone who runs an HTTP server and wants to charge for a page or an API call, in USDC on **Stellar testnet**. You use the official x402 packages. The one Penny-specific part is the facilitator's address.
 
-**Working example:** [`examples/shop/shop.mjs`](../examples/shop/shop.mjs), about 40 lines, tested as a separate project with its own install (payment `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a`).
+**Working example:** [`examples/shop/shop.mjs`](../examples/shop/shop.mjs), about 40 lines, tested as a separate project with its own install (payment `db6647f83bf1b64007ca9e1639494aa775972b4b9600d78af34acbae399751ee`, settled by the live facilitator).
 
 ## Why the facilitator matters
 A facilitator checks a payment and puts it on the chain for you. The standard Stellar ones refuse Penny today, for two reasons:
