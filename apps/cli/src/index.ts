@@ -1,8 +1,343 @@
 /**
- * [P1] stellar-pay: login [--print], pay <url> [--max] [--yes], balance, limits, history.
+ * stellar-pay: pays x402 pages from a terminal or a script, under a daily limit the chain enforces.
+ * stdout carries only the bought content or the asked-for data; everything said to the user goes to stderr.
+ * Exit codes: 0 done · 1 error · 2 wrong usage · 3 refused, nothing paid · 4 paid, but the content didn't arrive
+ * (or the result isn't known yet).
  *
- * Roadmap: R8.02 · Req: S6
- * Status: scaffold stub. Implement per ROADMAP.md, then update ROADMAP.md.
+ * Roadmap: R8.02 · Req: S6 · Design: ARCHITECTURE.md §8.3
  */
+import { randomBytes } from 'node:crypto';
+import { hostname } from 'node:os';
+import { createInterface } from 'node:readline/promises';
+import {
+  activeDevice,
+  createPenny,
+  formatUsdc,
+  parseUsdc,
+  PennyError,
+  rpcChainIo,
+  type DeviceKey,
+  type PennyErrorCode,
+  type WalletRecord,
+} from '@penny/core';
+import { Command, InvalidArgumentError } from 'commander';
+import qrcode from 'qrcode-terminal';
+import { createApprover } from './approver.js';
+import { loadConfig } from './config.js';
+import { configDir, createFileStorage } from './file-store.js';
+import { createLogin } from './login.js';
+import { startPairingServer } from './pairing-server.js';
+import { nodePlatform } from './platform.js';
 
-export {};
+const say = (line: string) => void process.stderr.write(`${line}\n`);
+const out = (line: string) => void process.stdout.write(`${line}\n`);
+const explorer = (tx: string) => `https://stellar.expert/explorer/testnet/tx/${tx}`;
+const interactive = () => process.stdin.isTTY === true && process.stderr.isTTY === true;
+
+async function question(text: string, signal?: AbortSignal): Promise<string> {
+  const rl = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    return (
+      await (signal === undefined ? rl.question(text) : rl.question(text, { signal }))
+    ).trim();
+  } finally {
+    rl.close();
+  }
+}
+
+const REFUSED: ReadonlySet<PennyErrorCode> = new Set<PennyErrorCode>([
+  'INSUFFICIENT_FUNDS',
+  'OVER_CAP',
+  'SITE_BUDGET_EXCEEDED',
+  'SITE_MUTED',
+  'USER_REJECTED',
+  'WRONG_NETWORK',
+  'UNSUPPORTED_ASSET',
+  'UNSUPPORTED_PROTOCOL',
+  'NO_COMPATIBLE_OPTION',
+  'DEVICE_REVOKED',
+  'EXPIRED',
+]);
+
+const usdc = (text: string) => {
+  try {
+    return parseUsdc(text);
+  } catch {
+    throw new InvalidArgumentError('Use a USDC amount like 0.10.');
+  }
+};
+const collect = (value: string, all: string[]) => [...all, value];
+
+const program = new Command('stellar-pay')
+  .description('Pay x402 pages on Stellar testnet, up to a daily limit enforced on-chain.')
+  .option('--local', 'use the wallet and shops started by `pnpm demo` instead of the live site')
+  .exitOverride((e) => process.exit(e.exitCode === 0 ? 0 : 2))
+  .showHelpAfterError('Run stellar-pay --help to see how.');
+
+function app() {
+  const config = loadConfig(process.env, program.opts<{ local?: boolean }>().local === true);
+  const storage = createFileStorage(configDir(process.env), {
+    secret: process.env['PENNY_DEVICE_SECRET'] || undefined,
+  });
+  const platform = nodePlatform(storage);
+  const chain = rpcChainIo(config, {
+    walletContractId: async () => (await platform.store.wallet.get())?.contractId,
+  });
+  return { config, storage, platform, penny: createPenny(platform, config, chain) };
+}
+
+async function paired(
+  platform: ReturnType<typeof app>['platform'],
+): Promise<{ wallet: WalletRecord; device: DeviceKey }> {
+  const wallet = await platform.store.wallet.get();
+  const device = await activeDevice(platform.store, 'cli');
+  if (wallet === undefined || device === undefined)
+    throw new PennyError('DEVICE_REVOKED', 'This terminal is not paired. Run: stellar-pay login');
+  return { wallet, device };
+}
+
+program
+  .command('login')
+  .description('pair this terminal with your Penny wallet (up to 1 USDC a day)')
+  .option('--print', 'print the link and a QR code instead of opening a browser here')
+  .option('--wallet <address>', 'finish a printed pairing: the wallet the web app showed')
+  .option('--rule <number>', 'finish a printed pairing: the rule the web app showed')
+  .option('--name <name>', 'how this device appears in your wallet', `Terminal on ${hostname()}`)
+  .action(async (o: { print?: boolean; wallet?: string; rule?: string; name: string }) => {
+    const a = app();
+    const login = createLogin({ ...a, newId: () => randomBytes(3).toString('hex') });
+    const done = (d: DeviceKey) => {
+      say(`Paired. This terminal can pay up to ${formatUsdc(d.capPerPeriod)} USDC a day.`);
+      say('Remove it any time under Devices in the web app.');
+    };
+    const pasted = (wallet: string, rule: string) => ({
+      contractId: wallet.trim(),
+      ruleId: /^\d{1,9}$/.test(rule.trim()) ? Number(rule) : -1,
+    });
+    if (o.wallet !== undefined || o.rule !== undefined) {
+      const answer = pasted(o.wallet ?? '', o.rule ?? '');
+      return done(await a.storage.withLock(() => login.finish(answer)));
+    }
+
+    const pending = await a.storage.withLock(() => login.start(o.name.slice(0, 64)));
+    const code = await a.penny.pairing.code(pending.publicKey);
+    const finish = (answer: unknown) => a.storage.withLock(() => login.finish(answer));
+    const steps = (url: string) => {
+      say(`Code: ${code}`);
+      say('Check that the web app shows the same code, then approve with your passkey.');
+      say('');
+      say(url);
+    };
+
+    if (o.print === true) {
+      const url = login.link(pending);
+      steps(url);
+      qrcode.generate(url, { small: true }, say);
+      if (!interactive()) {
+        say('Then run: stellar-pay login --wallet <address> --rule <number>');
+        return;
+      }
+      const wallet = await question('Wallet shown by the web app: ');
+      return done(await finish(pasted(wallet, await question('Rule: '))));
+    }
+
+    let resolve!: (d: DeviceKey) => void;
+    const arrived = new Promise<DeviceKey>((r) => (resolve = r));
+    const server = await startPairingServer(a.config.pwaOrigin, async (answer) => {
+      try {
+        resolve(await finish(answer));
+        return true;
+      } catch (e) {
+        if (e instanceof PennyError && e.code === 'INVALID_REQUEST') {
+          say(e.message);
+          return false;
+        }
+        throw e;
+      }
+    });
+    const stop = new AbortController();
+    try {
+      const url = login.link(pending, server.url);
+      steps(url);
+      a.platform.openUrl(url);
+      say('');
+      say('Waiting for your approval…');
+      // Some browsers block a web page from calling this machine; the web app then shows the values instead.
+      const typed = async (): Promise<DeviceKey> => {
+        for (;;) {
+          const wallet = await question(
+            'If the web app shows a wallet and rule, paste the wallet here: ',
+            stop.signal,
+          );
+          const rule = await question('Rule: ', stop.signal);
+          try {
+            return await finish(pasted(wallet, rule));
+          } catch (e) {
+            say(e instanceof Error ? e.message : String(e));
+          }
+        }
+      };
+      const manual = interactive()
+        ? typed().catch(() => new Promise<never>(() => undefined))
+        : new Promise<never>(() => undefined);
+      const device = await Promise.race([arrived, manual]);
+      say('');
+      done(device);
+    } finally {
+      stop.abort();
+      server.close();
+    }
+  });
+
+program
+  .command('pay')
+  .description('fetch a URL, paying if it asks; the content goes to stdout')
+  .argument('<url>')
+  .option('--max <usdc>', 'refuse a price above this', usdc)
+  .option('--yes', "don't ask, for prices up to --max (0.10 if not given)")
+  .option('-X, --request <method>', 'HTTP method (GET, or POST with --data)')
+  .option('-d, --data <body>', 'request body')
+  .option('-H, --header <line>', 'request header, like "Accept: application/json"', collect, [])
+  .action(
+    async (
+      url: string,
+      o: { max?: bigint; yes?: boolean; request?: string; data?: string; header: string[] },
+    ) => {
+      if (!URL.canParse(url) || !/^https?:$/.test(new URL(url).protocol))
+        return program.error(`error: not a web address: ${url}`);
+      const headers = new Headers();
+      for (const line of o.header) {
+        const at = line.indexOf(':');
+        if (at < 1) return program.error(`error: a header looks like "Name: value"`);
+        headers.append(line.slice(0, at).trim(), line.slice(at + 1).trim());
+      }
+      const a = app();
+      const { device } = await paired(a.platform);
+      await a.storage.withLock(async () => {
+        await a.penny.receipts.reconcile();
+        const before = new Set((await a.platform.store.receipts.list()).map((r) => r.id));
+        const newest = async () =>
+          (await a.platform.store.receipts.list()).find((r) => !before.has(r.id));
+        const init: RequestInit = {
+          method: o.request ?? (o.data === undefined ? 'GET' : 'POST'),
+          headers,
+          ...(o.data === undefined ? {} : { body: o.data }),
+        };
+        const approver = createApprover({
+          yes: o.yes === true,
+          max: o.max,
+          confirm: interactive() ? async (q) => /^y(es)?$/i.test(await question(q)) : undefined,
+        });
+        let res: Response;
+        try {
+          res = await a.penny.fetch(url, init, { approver, surface: 'cli' });
+        } catch (e) {
+          const r = await newest();
+          if (r?.status === 'unknown') {
+            say(
+              `No answer after sending ${formatUsdc(r.amount)} USDC. It may still go through: check "stellar-pay history" before paying again.`,
+            );
+            process.exitCode = 4;
+            return;
+          }
+          throw e;
+        }
+        process.stdout.write(new Uint8Array(await res.arrayBuffer()));
+        const r = await newest();
+        if (r !== undefined) {
+          const amount = `${formatUsdc(r.amount)} USDC`;
+          const tx = r.txHash === undefined ? '' : ` · ${explorer(r.txHash)}`;
+          if (r.status !== 'settled') {
+            say(
+              r.status === 'paid_not_delivered'
+                ? `Paid ${amount}, but ${r.displayDomain} did not deliver (it answered ${res.status})${tx}`
+                : `Sent ${amount}, but ${r.displayDomain} answered ${res.status} without confirming it. Check "stellar-pay history" before paying again.`,
+            );
+            process.exitCode = 4;
+            return;
+          }
+          say(`Paid ${amount} to ${r.displayDomain}${tx}`);
+          const usage = await a.penny.wallet.capUsage(device).catch(() => undefined);
+          if (usage !== undefined) say(`${formatUsdc(usage.remaining)} USDC left today`);
+        }
+        if (!res.ok) {
+          say(`The site answered ${res.status}.`);
+          process.exitCode = 1;
+        }
+      });
+    },
+  );
+
+program
+  .command('balance')
+  .description('USDC in the wallet')
+  .option('--json', 'print JSON')
+  .action(async (o: { json?: boolean }) => {
+    const a = app();
+    const { wallet } = await paired(a.platform);
+    const amount = formatUsdc(await a.penny.wallet.balance(wallet.contractId));
+    out(
+      o.json === true
+        ? JSON.stringify({ wallet: wallet.contractId, usdc: amount })
+        : `${amount} USDC in ${wallet.contractId}`,
+    );
+  });
+
+program
+  .command('limits')
+  .description("this terminal's daily limit and what is left of it")
+  .option('--json', 'print JSON')
+  .action(async (o: { json?: boolean }) => {
+    const a = app();
+    const { device } = await paired(a.platform);
+    const u = await a.penny.wallet.capUsage(device);
+    const cap = formatUsdc(device.capPerPeriod);
+    const [spent, left] = [formatUsdc(u.spent), formatUsdc(u.remaining)];
+    if (o.json === true)
+      return out(
+        JSON.stringify({
+          perDay: cap,
+          spent,
+          remaining: left,
+          onChain: true,
+          estimated: u.estimated,
+        }),
+      );
+    out(`${left} USDC left of ${cap} a day (${spent} spent in the last 24 hours)`);
+    if (u.estimated) out('Estimated from this terminal, because the chain could not be read.');
+  });
+
+program
+  .command('history')
+  .description('payments made from this terminal')
+  .option('--json', 'print JSON')
+  .action(async (o: { json?: boolean }) => {
+    const a = app();
+    await a.storage.withLock(async () => {
+      await a.penny.receipts.reconcile();
+      await a.penny.receipts.recheck();
+    });
+    const rows = (await a.penny.receipts.list({ limit: 50 })).map((r) => ({
+      at: new Date(r.createdAt).toISOString(),
+      status: r.status,
+      usdc: formatUsdc(r.amount),
+      url: `${r.origin}${r.resourcePath}`,
+      ...(r.txHash === undefined ? {} : { tx: r.txHash }),
+    }));
+    if (o.json === true) return out(JSON.stringify(rows));
+    if (rows.length === 0) return say('No payments yet.');
+    for (const r of rows)
+      out([r.at, r.status, `${r.usdc} USDC`, r.url, r.tx ?? ''].join('  ').trimEnd());
+  });
+
+try {
+  await program.parseAsync();
+} catch (e) {
+  if (!(e instanceof PennyError)) throw e;
+  say(
+    e.code === 'DEVICE_REVOKED' && !e.message.includes('login')
+      ? 'This terminal was removed from the wallet. Pair it again: stellar-pay login'
+      : e.message,
+  );
+  process.exitCode = REFUSED.has(e.code) ? 3 : 1;
+}

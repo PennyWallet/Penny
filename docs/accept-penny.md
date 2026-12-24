@@ -1,0 +1,49 @@
+# Accept Penny payments in your own shop
+
+For anyone who runs an HTTP server and wants to charge for a page or an API call, in USDC on **Stellar testnet**. You use the official x402 packages. The one Penny-specific part is the facilitator's address.
+
+**Working example:** [`examples/shop/shop.mjs`](../examples/shop/shop.mjs), about 40 lines, tested as a separate project with its own install (payment `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a`).
+
+## Why the facilitator matters
+A facilitator checks a payment and puts it on the chain for you. The standard Stellar ones refuse Penny today, for two reasons:
+- **The daily limit leaves a trace.** Penny's limit is enforced on-chain, so each payment also emits a `spending_limit_enforced` event. The stock check allows only the transfer event and answers `event_not_transfer`.
+- **Smart accounts cost more in fees** than the stock 50,000-stroop ceiling allows.
+
+Our facilitator allows exactly that one event from exactly that one policy contract, and has a higher fee ceiling. It still checks everything else with the official code. The upstream discussion is in [x402 #3352](https://github.com/x402-foundation/x402/issues/3352).
+
+## Set it up
+1. **Get a testnet address with a USDC trustline.** In [Stellar Lab](https://lab.stellar.org), create and fund a testnet account, then add a trustline to USDC, issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. Without the trustline every payment fails.
+2. **Run the example:**
+   ```bash
+   cp -r examples/shop my-shop && cd my-shop
+   npm install
+   PAY_TO=G...your-address npm start
+   ```
+3. **Pay it** from the Penny command line, `node apps/cli/bin/stellar-pay.mjs pay http://localhost:4021/joke --yes` (pair it [first](../apps/cli/README.md)), or with the browser extension after choosing **Let Penny pay on this site**.
+
+Already have an x402 shop on Stellar? Change one line:
+
+```js
+new HTTPFacilitatorClient({ url: 'https://penny-shops.vercel.app/facilitator' });
+```
+
+Any x402 wallet can still pay you: the facilitator accepts ordinary Stellar accounts too.
+
+### Paying from the web app
+The web app runs in a browser, so your shop must allow it to read the answer. Allow the origin `https://penny-wallet-app.vercel.app` for `GET`, allow the request header `PAYMENT-SIGNATURE`, and expose `PAYMENT-REQUIRED` and `PAYMENT-RESPONSE`. The command line and the extension don't need this.
+
+## Limits
+| | |
+|---|---|
+| Network and asset | Stellar testnet, Circle's testnet USDC only |
+| Settlements | 20 a minute, shared by every shop |
+| Checks (`/verify`) | 120 a minute, shared |
+| Fees | Penny pays them, in test XLM. When less than 1,000 test XLM is left, outside shops are refused so the demo keeps working |
+| Uptime | A demo service. No promise that it stays up |
+
+When it refuses, it says so before anything is submitted: `success: false` with `rate_limited`, `facilitator_low_on_fees` or `network_unavailable`, and a `Retry-After` header. The buyer hasn't paid. If the connection fails *after* it started settling, it answers 502 without claiming either way, and Penny looks the payment up on-chain.
+
+Check that it's up: `curl https://penny-shops.vercel.app/facilitator/supported`.
+
+## Run your own
+`apps/merchants` contains the same facilitator. `pnpm run setup` makes its keys, and `pnpm demo` serves it at `http://localhost:8787/facilitator`. You then pay the network fees yourself: see [costs](costs-and-pricing.md).

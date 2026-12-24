@@ -14,10 +14,15 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Live demo on Vercel: <https://penny-wallet-app.vercel.app> and <https://penny-shops.vercel.app>.
 - "Night ledger" design with bundled Space Grotesk and JetBrains Mono fonts.
 - MIT licence, Code of Conduct and contributing guide.
+- `stellar-pay`: a command line that lets scripts and agents pay, under an on-chain limit of 1 USDC a day.
+- Backup passkey with a recovery link, and a list of every passkey and device on the wallet, with a way to remove them.
+- Any testnet x402 shop can use Penny's facilitator; seller guide and example shop.
+- Measured costs, pricing ideas and the list of blockers before real money.
 - Checks on pull requests in every component repo, and a private form for security and conduct reports.
 
 ### Fixed
 
+- A wallet name over about 24 letters made the browser refuse the passkey; the limit is now 24 bytes.
 - The demo faucet refills itself instead of running out after a few visitors.
 - Someone who opens a pay link without a wallet returns to it after creating one, with test funds; "Not enough money" offers test funds too.
 - Switching wallets: Penny uses and lists only the current wallet's devices, and can't revoke another wallet's rule by mistake.

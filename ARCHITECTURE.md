@@ -322,6 +322,8 @@ Only the browser implementation is built until the CLI starts.
 ### 6.9 WalletService (wraps smart-account-kit; PWA only for admin)
 `create(name)`, `connect()`, `balance(asset)`, `listDevices()`, `addDevice(pk, label, cap, period)`, `revokeDevice(id)`, `setCap(id, cap)`, `capUsage(id)`. Admin methods need the passkey, so they exist only in the PWA build. Other surfaces use read methods (`balance`, `capUsage`, `listDevices`).
 
+`addBackupPasskey()` gives a second passkey its own `Default` rule and returns the recovery link's contents; `removeAccess(ruleId)` removes any rule except the passkey in use (D36). `Penny.access()` lists every rule on the wallet from the chain, without a passkey.
+
 ---
 
 ## 7. Data models
@@ -480,6 +482,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes settled a
 ### 8.1 PWA (`apps/web`, P0): the only place with the passkey
 - **Routes:** `/onboard` (create or connect), `/` (balance, cap meters, recent payments), `/pay?url=` (payment link), `/approve` (pairing for other surfaces), `/devices` (list, revoke, change caps), `/history`, `/settings`.
 - **Onboarding:** includes a short warning that losing every passkey means losing access, with "Add a backup passkey" offered (W6, P1; E16).
+- **Access and recovery (D36):** Settings lists every passkey and device on the wallet, adds a backup passkey, shows its recovery link again, and removes any entry except the passkey in use. `/onboard` opens a recovery link.
 - **`/pay?url=<encoded>`:** fetch the URL → 402 → core pipeline with the PWA approver → show the paid content returned by the merchant. Demo merchants return content directly in the paid response.
 - **Error display (O7):** the full `PennyErrorCode` set is internal; the UI maps it to 5 messages: *Not enough money*, *Limit reached*, *This site can't be paid with Penny*, *Payment expired, try again*, *Something went wrong (details)*.
 
@@ -506,7 +509,8 @@ Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, wh
 
 ### 8.3 CLI (`apps/cli`, P1)
 - `stellar-pay login [--print]`: generate a device key and pair through the PWA (§6.7). Default cap 1 USDC/day.
-- `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max`; the on-chain cap still applies.
+- `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
+- Runs from source through `tsx`; state in two 0600 files (D35).
 - `stellar-pay balance | limits | history`.
 - Installed as an executable named `stellar-pay`, so `stellar pay …` works if the Stellar CLI resolves `stellar-<name>` plugins on PATH **[VERIFY plugin convention]**.
 
@@ -522,6 +526,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `GET /drain` | x402 | 0.09 USDC, repeating | Demo page that tries to pay in a loop, to show the site budget and rate limit stopping it |
 | `POST /faucet` | none | none | Sends 2 test USDC to a C-address; rate-limited |
 | `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, 2 XLM fee ceiling, 20/min |
+| `GET /facilitator/supported`, `POST /facilitator/verify`, `/settle` | x402 facilitator API | none | The same facilitator, open to any testnet shop: 20 settlements and 120 checks a minute, 1,000 XLM reserve (D34) |
 | `GET /health` | none | none | Checks RPC, facilitator, relayer, faucet balance and merchant trustlines (B12) |
 | `GET /` | none | none | Index page with links, "Pay with Penny" payment links and QR codes |
 
@@ -597,6 +602,9 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 | Compromised extension, PWA or CLI device key | Loss bounded by that device's cap per period; revoke from the PWA |
 | Malicious pairing link registers an attacker's key | 6-character matching code shown on the device and in the PWA; on-chain verification after the callback |
 | Double charge on retry (B11) | Sign once per request; retries resend the same payload; the auth nonce blocks a second settlement |
+| Main passkey lost or stolen | A backup passkey with its own owner rule removes it (D36). A stolen backup is just as powerful, and the screen says so |
+| A recovery link to someone else's wallet | Refused if its passkey created a wallet of its own; the screen says to use only links you saved. Left over: a real backup passkey put on an attacker's wallet |
+| Strangers spend the facilitator's fees | Shared per-minute limits read from the chain, a reserve kept for our own shops, testnet only (D34) |
 | Replay of a signed auth entry | Soroban auth nonces plus short expiry (≤ 120 s) |
 | Spoofed merchant text in the approval sheet | Show `displayDomain`, the full origin and `payTo`; merchant `description` styled as untrusted |
 | Look-alike domains (E13) | Registrable domain shown prominently; punycode for internationalized names |
@@ -698,6 +706,10 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D31 | Every device record names its wallet |
 | D32 | A payment with no transaction hash is found by its signature's nonce |
 | D33 | The faucet refills itself on the testnet DEX |
+| D34 | Our facilitator is open to any testnet shop |
+| D35 | The command line runs from source with a file store |
+| D36 | A backup passkey has an owner rule of its own, plus a recovery link |
+| D37 | Agents and developers come first |
 
 ---
 

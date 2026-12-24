@@ -7,6 +7,7 @@
 
 ## What it is
 - A wallet that pays **HTTP 402** requests on **Stellar testnet** in **USDC**: **x402** in the MVP; **MPP charge is P1** (D22, gate G1).
+- **For developers whose agents and scripts pay** (D37): a budget the agent can't exceed. People paying in a browser come second.
 - Surfaces: **PWA** (P0, primary, holds the passkey) · **MV3 extension** (P0) · **CLI** `stellar-pay` (P1) · SDK/provider (P2, don't build).
 
 ## Non-negotiable rules
@@ -40,6 +41,8 @@
 ## On-chain model
 - One smart account (C-address) per user.
 - Rule `owner`: `Default` context, **passkey** signer. Admin only (add/revoke devices, change caps).
+- Rule `owner:backup` (optional, D36): a second passkey, alone in its own rule. Never add it to rule 0: that would need both.
+- Rule IDs are never reused and the contract's count is of live rules: list with `Penny.access()`, don't loop to the count.
 - Rule `dev:<id>` per surface: `CallContract(USDC SAC)`, **Ed25519 device key**, **spending-limit policy** (5 USDC/day web and extension, 1 USDC/day CLI) [+ site-budget policy, P1].
 - Revoke = remove the `dev:<id>` rule (passkey, in the PWA).
 - Signature expiry: `min(merchant timeout, 120 s)`, converted to ledgers from recent close times.
@@ -82,9 +85,9 @@
 - **PWA**: `/onboard`, `/`, `/pay?url=`, `/approve` (pairing), `/devices`, `/history`, `/settings`.
 - **Pairing**: device shows a 6-char code → PWA `/approve` shows the same code → passkey adds the rule → callback (extension: `externally_connectable`; CLI: loopback; `--print`: paste) → device **verifies on-chain**.
 - **Extension**: background worker owns core and keys; page-load **GET** 402 → re-fetch, parse, decide, sign once → **single-use DNR header rule → reload**. One approval window per origin; mute after 3 rejections; badge for unpayable items; off in incognito; reconcile in-flight receipts on startup.
-- **CLI (P1)**: `login [--print]`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`.
+- **CLI (built, D35)**: `login [--print]`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`. Content on stdout, messages on stderr, exit 3 = refused, 4 = may be paid.
 - **Merchants** (:8787) also runs **our own x402 facilitator** in-process (D23: official scheme, fee ceiling 5M stroops, allows only our policy's `spending_limit_enforced` event).
-- **Merchants routes**: `/article` x402 0.05 · `/ai/answer` MPP 0.02 (P1, D22) · `/files` x402 0.25 · `/drain` (P1) · `POST /faucet` 2 USDC · `POST /relay` · `GET /health`.
+- **Merchants routes**: `/article` x402 0.05 · `/ai/answer` MPP 0.02 (P1, D22) · `/files` x402 0.25 · `/drain` (P1) · `POST /faucet` 2 USDC · `POST /relay` · `/facilitator/*` (open to other testnet shops, D34) · `GET /health`.
 
 ## Known traps
 - `bigint` breaks `JSON.stringify` and `chrome.runtime` messages: always `AmountStr` at boundaries.

@@ -10,9 +10,18 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@penny/core": "workspace:*"
+    "@penny/core": "workspace:*",
+    "commander": "^15.1.0",
+    "open": "^11.0.4",
+    "qrcode-terminal": "^0.12.0",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
   },
   "bin": {
-    "stellar-pay": "dist/index.js"
+    "stellar-pay": "bin/stellar-pay.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "vitest": "^5.1.2"
   }
 }

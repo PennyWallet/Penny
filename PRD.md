@@ -11,7 +11,7 @@
 
 More and more of the web is answering requests with **HTTP 402 Payment Required**. These are paid articles, paid APIs, AI endpoints and downloads, and they use two open protocols that went live on Stellar in 2026: **x402** and **MPP** (Machine Payments Protocol). Today, paying those requests mostly happens in code or a terminal. An ordinary person in a browser or on a phone has no simple, safe way to say "yes, pay 5 cents."
 
-**Penny is a wallet for paying 402 requests.** One payment core, used in these places:
+**Penny is a wallet for paying 402 requests, built first for developers whose scripts and AI agents do the paying** (D37): each agent gets a key and a daily budget it can't exceed, because the chain enforces it. One payment core, used in these places:
 
 | Surface | Priority | For | Role |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Penny becomes the **micropayment layer of the web**, for both people and agents.
 | **Developer Chen**: builds an app with paid features | Accept micropayments without building a wallet | Demo merchant code to copy now; the SDK later (P2) |
 | **Merchant Eli**: publishes content or APIs | Buyers who can actually pay | A growing base of wallets that pay 402s natively |
 
-**Primary persona for the hackathon: Ada and Bayo.** The project is meant for ordinary people, not only developers.
+**Primary persona: Dami, then Chen and Eli** (changed 2026-12-23 by the user, D37). They have the problem today and can pay for a solution. Ada and Bayo stay supported by the web app and extension, and matter more once there are shops for them. *(Until 2026-12-23 the primary persona was Ada and Bayo.)*
 
 ## 5. Goals and non-goals
 
@@ -64,6 +64,7 @@ Penny becomes the **micropayment layer of the web**, for both people and agents.
 - Mainnet and real money (testnet only; the smart-account kits are unaudited)
 - Fiat on/off-ramps, KYC
 - MPP **session** (streaming) mode
+- Real prices or revenue: `docs/costs-and-pricing.md` has measured costs and untested pricing ideas
 - The SDK and in-page provider (P2), in-page or non-GET payments in the extension
 - iOS/Android native apps (the PWA covers mobile)
 - Syncing site settings and history across surfaces
@@ -153,6 +154,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 | M4 | "Drain" demo page that tries to pay 0.09 USDC in a loop, to show the site budget and rate limit stopping it | P1 |
 | M5 | Testnet faucet endpoint: 2 USDC per claim, one claim per 10 minutes per wallet | P0 |
 | M6 | `pnpm run setup` works on a **freshly reset testnet**: keys, funding, USDC trustlines for merchants, contract checks, TTL extension | P0 |
+| M8 | Any testnet shop can settle Penny payments through our facilitator, with shared limits, a seller guide and an example shop (D34) | P1 |
 | M7 | Health check at start-up naming any external service that's down (RPC, facilitator, relayer, faucet balance) | P0 |
 
 ## 8. Key user flows
