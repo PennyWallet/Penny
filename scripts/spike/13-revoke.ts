@@ -57,7 +57,7 @@ const wallet = createPasskeyWallet({
       },
     },
   },
-  config: { usdcSac: USDC_SAC, ed25519Verifier: KIT.ed25519Verifier, spendingLimitPolicy: KIT.spendingLimitPolicy },
+  config: { usdcSac: USDC_SAC, ...KIT },
   now: () => Date.now(),
 });
 const { device, tx } = await wallet.revokeDevice(deviceId);
