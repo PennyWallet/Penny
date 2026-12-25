@@ -23,7 +23,7 @@ import {
 import { Command, InvalidArgumentError } from 'commander';
 import qrcode from 'qrcode-terminal';
 import { createApprover } from './approver.js';
-import { loadConfig } from './config.js';
+import { loadConfig, loginCommand } from './config.js';
 import { configDir, createFileStorage } from './file-store.js';
 import { createLogin } from './login.js';
 import { startPairingServer } from './pairing-server.js';
@@ -74,8 +74,10 @@ const program = new Command('stellar-pay')
   .exitOverride((e) => process.exit(e.exitCode === 0 ? 0 : 2))
   .showHelpAfterError('Run stellar-pay --help to see how.');
 
+const isLocal = () => program.opts<{ local?: boolean }>().local === true;
+
 function app() {
-  const config = loadConfig(process.env, program.opts<{ local?: boolean }>().local === true);
+  const config = loadConfig(process.env, isLocal());
   const storage = createFileStorage(configDir(process.env), {
     secret: process.env['PENNY_DEVICE_SECRET'] || undefined,
   });
@@ -92,7 +94,10 @@ async function paired(
   const wallet = await platform.store.wallet.get();
   const device = await activeDevice(platform.store, 'cli');
   if (wallet === undefined || device === undefined)
-    throw new PennyError('DEVICE_REVOKED', 'This terminal is not paired. Run: stellar-pay login');
+    throw new PennyError(
+      'DEVICE_REVOKED',
+      `This terminal is not paired. Run: ${loginCommand(isLocal())}`,
+    );
   return { wallet, device };
 }
 
@@ -134,7 +139,7 @@ program
       steps(url);
       qrcode.generate(url, { small: true }, say);
       if (!interactive()) {
-        say('Then run: stellar-pay login --wallet <address> --rule <number>');
+        say(`Then run: ${loginCommand(isLocal())} --wallet <address> --rule <number>`);
         return;
       }
       const wallet = await question('Wallet shown by the web app: ');
@@ -336,7 +341,7 @@ try {
   if (!(e instanceof PennyError)) throw e;
   say(
     e.code === 'DEVICE_REVOKED' && !e.message.includes('login')
-      ? 'This terminal was removed from the wallet. Pair it again: stellar-pay login'
+      ? `This terminal was removed from the wallet. Pair it again: ${loginCommand(isLocal())}`
       : e.message,
   );
   process.exitCode = REFUSED.has(e.code) ? 3 : 1;

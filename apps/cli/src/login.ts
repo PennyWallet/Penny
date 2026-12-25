@@ -58,7 +58,10 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
     async finish(input: unknown): Promise<DeviceKey> {
       const pending = await storage.pending.get();
       if (pending === undefined)
-        throw new PennyError('INVALID_REQUEST', 'No pairing is waiting. Run: stellar-pay login');
+        throw new PennyError(
+          'INVALID_REQUEST',
+          'No pairing is waiting. Start again with login, without --wallet and --rule',
+        );
       const parsed = callbackSchema.safeParse(input);
       const check = await penny.pairing.verify(input, pending.publicKey);
       if (!parsed.success || !check.ok)
