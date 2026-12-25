@@ -123,8 +123,8 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | x402 payments | **Real**: the official `@x402/stellar` scheme, settled by the demo's own facilitator running in the merchants server |
 | Fees | Paid by the demo server (`/relay` sponsors wallet transactions; the facilitator pays settlement). You never need XLM |
 | USDC | **Testnet USDC** from Circle's testnet issuer, bought on the testnet DEX by `setup` and handed out by the demo faucet. It has no value |
-| Merchants | **Demo shops** run locally (articles and a file). No real publisher |
-| MPP (Machine Payments Protocol) charges | **Real**, from the command line, web app and extension, **at shops set up like ours**. A shop on Stellar's official MPP package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet. The official `mppx` library handles the messages and our facilitator checks and settles the transfer ([Decision D38](Decision.md)). Not on the live demo yet |
+| Merchants | **Demo shops**, on the live site and run locally (articles, answers and a file). No real publisher |
+| MPP (Machine Payments Protocol) charges | **Real**, from the command line, web app and extension, **at shops set up like ours**. A shop on Stellar's official MPP package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet. The official `mppx` library handles the messages and our facilitator checks and settles the transfer ([Decision D38](Decision.md)). Live on the demo shops since 2026-12-25 |
 | The answers sold at `/ai/answer` | **Written in advance.** No AI model runs, and every response says so |
 | On-chain per-site budget, mobile app | **Not built** (planned, see `ROADMAP.md`) |
 | Opening your wallet from a second browser | **Yes, with a link or QR code** from Settings in the first browser (Decision D26). The new browser checks the wallet on-chain and asks for your passkey; a forged link is refused (testnet run 2026-12-22). The kit's indexer route is built too, but the shared testnet indexer has no deploy records for new wallets right now ([R5.14](ROADMAP.md)) |
@@ -148,6 +148,7 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | Penny pays an MPP charge; sending the same payment again was refused | `2694e75eda2afd5573a2dab8a095d6b1a0610d8fc79d8ef2fbe4533000695caa` |
 | A payment over the daily limit, forced past simulation, **fails on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | The same key, under the limit, succeeds (control) | `9f06e6481fcf9be858936961825554a7dac9480b1289f43277a418d4d55019ea` |
+| `stellar-pay` pays the live site: an MPP answer, then an x402 article | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df`, `01a312c9353b82f8b05e882a728b5cb430d4ca35e60c0c5ec55cb1d0df06623b` |
 | Wallet deployed with fees paid by `/relay` | `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a` |
 | Integration run: wallet, then 0.10/day rule, faucet, article, revoke | `3020b00dd594ebc9a1859346c281f6979f69a71de01f735d4d6d46738b6fa378`, `15f6bc44f3e5b052197b80fef21168094bad2189ca1233aed1d1d89a8a7ce36e`, `f95dee0b74f1584de0fba8f0935f69da5138ad314ab58f6a8365dec5c0c5e544`, `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, `0b7408402df2f41f29c68779d671ca49dee6826b50285802d5a24d6ee47a7dd9` |
 | A device revoked, then its payment refused as "disconnected" | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |

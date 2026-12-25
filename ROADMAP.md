@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 4 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 3 / 8 | 27 / 30 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **89 / 94** | **35 / 43** | |
+| 9. Submission | Dec 28–29 | 3 / 8 | 28 / 31 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **89 / 94** | **36 / 44** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -282,6 +282,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.36** `P1` **(User asked, 2026-12-25)** The web app's first page speaks to agent developers (D37) and no longer says daily limits can be lowered, which isn't built (R8.04) · Done when: merged and checked at desktop and phone size · Evidence: Penny-web PR 22; not on the live site until the next redeploy
 - [x] **R9.37** `P1` **(User asked, 2026-12-25)** README compares Penny with similar projects and documents `stellar pay` as a Stellar CLI plugin · Done when: both in the README, and a payment made through the plugin · Evidence: tx `4d2c722f…5e4a` (spike notes 2026-12-25)
 - [x] **R9.38** `P1` **(User asked, 2026-12-25)** Fix the review's launch blockers: site limits re-checked in one locked step right before signing; a shop's refusal stays `unknown` until the chain answers; caller headers stay off redirected sites; `/ai/answer` answers 502 when settling throws · Done when: merged, a testnet run passes, and `Decision.md` D39, `ARCHITECTURE.md` and `FLOW.md` describe it · Evidence: `packages/core/src/pipeline/fetch.test.ts` (30 at once, two tabs, kept payments, redirects), `apps/cli/src/redirects.test.ts`, `ai.test.ts`; full testnet run passed 2026-12-25 (x402 `ebd5cde697237ca31e80ce3b8c5ad6f061eff161757b4522b14194671de458ca`, MPP `78f8521e8bfa95df89528d6113a685b74111470216d667caf56d4eafa68e141a`); in a test Chromium, 4 tabs at once made 1 automatic payment and 3 questions; Decision D39
+- [x] **R9.39** `P1` **(User asked, 2026-12-25)** Put the review fixes and MPP on the live site: add `MPP_SECRET_KEY` to the shops on Vercel, redeploy the shops and web app · Done when: the live shop is paid over MPP · Evidence: both deployments ready at hub `ea368d7`; `stellar-pay` paid the live `/ai/answer` `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df` and article `01a312c9353b82f8b05e882a728b5cb430d4ca35e60c0c5ec55cb1d0df06623b` from a script-made wallet
 
 ---
 
@@ -307,6 +308,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-25 | Claude (as Teescom) | R9.39 (new, done) | Audited against the hackathon's rules from a clean clone (all checks and the testnet run passed); then, with the user's OK, redeployed both live sites with the review fixes and MPP, and paid the live shop from the terminal |
 | 2026-12-25 | Claude (as Teescom) | R9.38 (done) | Review fixes documented (D39), proven on testnet and in a browser with four tabs, and merged; the live sites still run older code |
 | 2026-12-25 | Claude (as Teescom) | R9.38 (new, in progress) | Pre-launch review: fixes for site-limit races, false refusals and leaked headers written and unit-tested; docs, testnet run and merge left |
 | 2026-12-25 | Claude (as Teescom) | R3.06, R4.04, R6.09 (done) | The user said "Build it". Penny pays MPP charges from the script, terminal, extension and web app, through the same limits and sign-once code as x402 (D38). The testnet run now pays MPP twice and checks that a used credential is refused. Limit: only shops that accept smart accounts, today ours. Not on the live demo: that needs the new secret on Vercel and a redeploy, both the user's call |
