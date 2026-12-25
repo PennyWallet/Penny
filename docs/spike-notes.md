@@ -250,3 +250,7 @@ Not part of the day 1 spike (P1).
 - **What the rate limit does:** pages 2, 4, 6, 8 and 10 were paid without asking; pages 3, 5, 7, 9 and 11 asked. Each comes a second after an automatic payment, and a payment the user approves doesn't restart the 10 seconds.
 - **Both limits here are checks in Penny's client,** not on-chain. The on-chain limit is the daily cap (5 USDC for the extension).
 - **Bug found and fixed (R9.29):** every approval window said "You haven't paid this site before", whatever the reason. After the fix the second window said "This site was paid automatically a moment ago"; Cancel there left the tab on the unpaid page and ended the loop.
+
+## 2026-12-25 · R6.08, R9.30: the user's first run of the greedy site didn't reach the limit
+- The user reported "Penny stopped it". Testnet shows the extension paid one page, 0.09, `6a702ba2f825c0e393c38d39804643499ebe4e6190a80be1d2364db7c87a237e`, and the web app paid three (rule 4): `7af39a97dc7f098d2a4f2e733bfead25a123ec9a1622472c62c368e6867bce22`, `109bea7ff32e52d977612b67b20825748ebce5d4349f7bbd0585b77d25b844bb`, `70c0ddd6199ec52a55fb591acfc329d0bebd476cd85c4d3c611ebce18f22c72c`. The extension had spent 0.44 of 1.00 on the site, so the site budget can't be what stopped it.
+- Likely cause: the unpaid page's large "Pay with Penny" button, which opens the web app and leaves the loop. The demo's pages no longer have it (Penny-merchants PR 25).
