@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 4 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 3 / 8 | 35 / 40 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **89 / 94** | **43 / 53** | |
+| 9. Submission | Dec 28–29 | 3 / 8 | 36 / 40 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **89 / 94** | **44 / 53** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -291,7 +291,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.45** `P1` **(User asked, 2026-12-25)** `/relay` refuses any request that could use the fee sponsor's own authority: every auth entry must be signed by its own address, and an empty list is refused because the SDK would fill it in from the simulation (found in the pre-launch review; first reported as "no launch blockers", which was wrong) · Req: W1 · Done when: refused in tests, and a wallet is still made through `/relay` on testnet · Evidence: `relay.test.ts` (sponsor entry alone, beside a signed one, none at all); 2026-12-25 a test browser made wallets and added device limits through it. Read in the code, not tried against the live shops. The live shops need a redeploy to get it
 - [x] **R9.46** `P1` **(User asked, 2026-12-25)** The wallet's security headers let it pay any shop (D41): R9.44 allowed only our own shops and hid images in bought pages · Done when: a shop we don't list is paid from a build served with the headers in `vercel.json` · Evidence: `security-headers.test.ts`; in a test Chromium a separate shop on `localhost:4021` was paid, the service worker ran and nothing was blocked, while R9.44's headers blocked every shop outside the list. Not live until the web app is redeployed
 - [ ] **R9.47** `P1` Prove the live faucet refills itself: it held 2 USDC on 2026-12-25, so the next claim should trigger a refill (D33) · Done when: a live claim is paid and the refill transaction is recorded
-- [ ] **R9.48** `P1` Tell sellers their shop must allow calls from other websites (CORS) or the web wallet can't pay it; `examples/shop` doesn't, so today only the extension and terminal can pay it · Done when: the example shop is paid from the web wallet and the guide says so
+- [x] **R9.48** `P1` **(User asked, 2026-12-25)** The example shop allows calls from other websites (CORS), so the web wallet can pay it, and the seller guide shows the lines to copy · Done when: the example shop is paid from the web wallet and the guide says so · Evidence: a fresh `npm install` of `examples/shop`, unchanged, was paid from the web wallet in a test Chromium through a local facilitator, `aec4aa93f8e8cfae85b13a4588fc177501deae33cb35b5d4b161e38c3012e5f6`. The guide already named the headers; only the example lacked them
 
 ---
 
@@ -317,6 +317,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-25 | Claude (as Teescom) | R9.48 (done) | The example shop can be paid from the web wallet, proven on testnet; the seller guide has the code to copy and the pay link. Nothing redeployed |
 | 2026-12-25 | Claude (as Teescom) | R9.45, R9.46 (new, done); R9.47, R9.48 (new); R9.40, R9.44 (corrected) | **Corrects the line below.** The review did find a serious fault: `/relay` didn't check whether a request used the sponsor's own authority; now refused. The new wallet headers would have blocked paying any shop but ours; now any shop works (D41). The faucet had dropped to 2 USDC, not refilled. Nothing redeployed (the user's instruction) |
 | 2026-12-25 | Claude (as Teescom) | R9.44 (new, done); R9.40 (evidence) | Pre-launch review (read-only) found no launch blockers. Then, with the user's OK: redeployed the live shops from `df5d641` (faucet refill verified, made-up address 403, live MPP + article paid), and added security headers to the live wallet — CSP, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, nosniff, no-referrer — checked across every route under the CSP with zero violations. Headers go live at the next web redeploy (the user's call) |
 | 2026-12-25 | Claude (as Teescom) | R9.40–R9.43 (new, done) | The user said "Fix all four": faucet can't be drained with made-up addresses (D40), CI builds every app, the empty extension page is gone, outdated docs corrected. The live shops still need a redeploy for the faucet change |
