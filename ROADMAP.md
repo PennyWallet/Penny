@@ -62,9 +62,9 @@ The repo is **100% ready** when all of these are true:
 | 5. PWA | Dec 24–25 | 16 / 16 | 0 / 0 | ✅ Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); installs and opens standalone on iOS (R5.11); night ledger restyle (R5.16); `/pay` works on desktop and phone (R5.06); live wallet made with a real passkey (R5.03, R5.13) |
 | 6. Extension | Dec 26 | 8 / 8 | 0 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
-| 8. P1 extras | Dec 24 | n/a | 3 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
+| 8. P1 extras | Dec 24 | n/a | 4 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
 | 9. Submission | Dec 28–29 | 3 / 8 | 26 / 29 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **89 / 94** | **30 / 42** | |
+| **Total** | | **89 / 94** | **31 / 42** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -234,7 +234,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R8.03** `P1` **(User asked, 2026-12-23)** Backup passkey · Req: W6 · Done when: second passkey can revoke a device · Evidence: proven on testnet with software passkeys (added `f1ca4130…7210`, backup removed a device `99e37c0c…af52` and the main passkey `081bfb73…f238`); recovery link; Settings lists and removes access; Penny-core #31, Penny-web #20; D36. By hand (user, 2026-12-24): a real backup passkey opened the wallet in another browser
 - [ ] **R8.04** `P1` Change a device's cap · Req: L5 · Done when: new cap enforced on-chain
 - [ ] **R8.05** `P1` Trusted-sites list in settings · Req: H4 · Done when: removing trust makes the next payment ask
-- [ ] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked
+- [x] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked · Evidence: no upstream release yet, but a charge settled another way, through `mppx` and our own facilitator: `cc02ba01…e92b` (`scripts/spike/14-mpp-charge.ts`, spike notes 2026-12-25)
 - [ ] **R8.06** `P1` Optional demo video (2–3 min) · Done when: linked in README
 - [x] **R8.08** `P1` **(User asked, 2026-12-23; the seller half of R10.09, moved up from P2)** Any testnet shop can use our facilitator, with shared limits, a seller guide and an example shop · Req: M8 · Done when: a shop outside our server is paid (tx hash) · Evidence: `397ee887…a66a` (example shop with its own install, our own machine); `facilitator.test.ts`; Penny-merchants #23; D34. Live since the 2026-12-24 deploy: `db6647f8…51ee` was settled by the live facilitator
 
@@ -306,6 +306,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-25 | Claude (as Teescom) | R8.07 (done) | The user asked for MPP. The official Stellar MPP library still refuses our wallets, but a charge settled on testnet with `mppx` for the messages and our facilitator for the payment. The adapter and shop route (R3.06, R4.04, R6.09) can start |
 | 2026-12-25 | Claude (as Teescom) | R9.34–R9.37 (new, done) | Audit against the hackathon's rules, first five findings fixed: no more MPP claims, a plain clone fetches its missing parts, the home page and README lead with agents, similar projects are named, and `stellar pay` paid on testnet |
 | 2026-12-25 | Claude (as Teescom) | R9.10 (evidence); R9.02 (progress) | Live web app redeployed from `ebfeef6` (user OK) and its pages checked. The last open spike question is answered: `stellar pay` works as a Stellar CLI plugin |
 | 2026-12-25 | Claude (as Teescom) | R9.03 (done); R9.33 (new, done) | F1–F7 run through the real pages of a fresh copy with a simulated passkey. One balance glitch and two wording mistakes fixed |

@@ -310,3 +310,10 @@ Not part of the day 1 spike (P1).
 
 ## 2026-12-25 · R9.35: a clone without `--recurse-submodules`
 - Before: `pnpm install` stopped at `ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`. Now the first install fetches the four component repos and asks for a second `pnpm install`, which works. pnpm lists the workspace before our script runs, so one install can't do both. A copy without git history (like a ZIP) stops with the clone command.
+
+## 2026-12-25 · R8.07: an MPP charge settles from the smart account
+- **Upstream is still blocked:** `@stellar/mpp` 0.7.1 (2026-07-02) is the newest release, with a `^15.1.0` SDK peer range, and stellar/stellar-mpp-sdk#90 (contract-account payers) is open. SDK 17 support is on its `main` only.
+- **What works instead** (`scripts/spike/14-mpp-charge.ts`): `mppx` 0.6.31 writes and reads the challenge, credential and receipt, with `@stellar/mpp`'s own charge schema. The official x402 Stellar client builds the transfer, the device key signs its auth entry, and the server's `verify` settles the transaction through our facilitator (D23). MPP's sponsored pull mode and x402 "exact" carry the same thing, so nothing is hand-encoded.
+- **Paid:** 0.02 USDC, `cc02ba01e3b78cede1526494f2e36ef3bda665483d66a605b19eed605c10e92b`, 8.9 s, balance 11.07 to 11.05. The body and `Payment-Receipt` came back with a 200.
+- **Refused, balance unchanged:** the same credential a second time (`simulation_failed`: the signature is used up); a challenge for a cheaper page (refused by `mppx`); a cheaper transaction under the right challenge (`wrong_amount`).
+- **Limit:** this needs a server like ours. A stock `@stellar/mpp` server still refuses a smart-account payer.

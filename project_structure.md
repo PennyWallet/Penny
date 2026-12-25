@@ -385,6 +385,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
    ├─ 11-onboard.ts               # R5.03/R5.04: core createPasskeyWallet deploys through the demo's /relay, reconnects, adds the web device rule
    ├─ 12-add-device.ts            # R5.06: adds a 1 USDC/day rule for a key generated elsewhere (the PWA's IndexedDB), with the spike soft passkey
    ├─ 13-revoke.ts                # R5.08: core revokeDevice removes a device rule on testnet with the spike passkey
+   ├─ 14-mpp-charge.ts            # R8.07: MPP charge from the smart account: mppx messages, our facilitator settles
    ├─ 08-health.ts                # R4.08: GET /health on the real app against testnet (one check made to fail on purpose)
    ├─ 07-faucet.ts                # R4.06: claims 2 USDC from the real faucet route on testnet, then shows the 429
    ├─ 06-article.ts               # R4.03, R4.05: pays a route (default /article/hello-paid-web) on the real merchants app on testnet
