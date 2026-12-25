@@ -248,7 +248,7 @@ Accepted · 2026-12-21 · *Decided by the user ("Our own in merchants", R2.13)*
 Accepted · 2026-12-21 · *Agent decision under the user's standing "follow your recommendation", same pattern the user chose in D23; revisit with the user*
 - **Context:** W1 (P0) needs wallet deploys and admin changes with sponsored fees, and the design sent them to OpenZeppelin Relayer / Channels through `/relay`. The SDF relayer proxy timed out during the spike, there is no OZ Channels key (R2.12), and the Channels docs (1.3 and 1.10, read 2026-12-21) don't document a hosted testnet endpoint, its auth header or its body format (spike notes, R4.07). Onboarding (R5.03) was blocked on it.
 - **Choice:** `POST /relay` in `apps/merchants` sponsors the transaction itself. smart-account-kit, configured with only `relayerUrl`, posts `{func, auth}`; the server makes its own friendbot-funded key (`RELAY_SPONSOR_SECRET`, written by setup) the transaction source and fee payer, simulates with the caller's signed auth entries, signs, submits, waits, and answers in the Channels response shape the kit reads.
-- **Abuse limits:** only two host functions, a deploy of `ACCOUNT_WASM_HASH` or a call into a contract running it (checked on-chain); `{xdr}` (fee-bumping arbitrary signed transactions) refused; 2 XLM fee ceiling per transaction; one submission at a time; 20 per minute globally; CORS to the PWA origin. `/health` checks the sponsor's XLM.
+- **Abuse limits:** only two host functions, a deploy of `ACCOUNT_WASM_HASH` or a call into a contract running it (checked on-chain); every auth entry must be signed by its own address, so the sponsor pays but never authorizes anything (R9.45); `{xdr}` (fee-bumping arbitrary signed transactions) refused; 2 XLM fee ceiling per transaction; one submission at a time; 20 per minute globally; CORS to the PWA origin. `/health` checks the sponsor's XLM.
 - **Why:** keeps "the user never pays fees" true with no shared service in the path, like D23. The kit's auth-entry deploy route only needs a fee payer; the kit signs its shared deployer's auth entry itself, and our sponsor never funds, pays for or signs as that deployer (Constraints.md §3.2).
 - **Evidence:** a kit with only `relayerUrl` deployed a passkey wallet through `/relay` (`eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a`, fee 0.087 XLM) and added a device rule with the passkey (`73f7bd08702bc287857b55d81330347a783aef7556aec9262f6277fe7fe1e5ae`, fee 0.306 XLM). Run: `scripts/spike/10-relay.ts`.
 - **Rejected:** an OZ Channels proxy (no key, endpoint undocumented); a per-browser friendbot-funded deployer key (puts a fee-paying secret in the browser and calls friendbot, an endpoint not in config, from the PWA).
@@ -376,6 +376,12 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D41. The wallet's security headers restrict scripts and framing, not which shops it can call (2026-12-25, R9.46, asked by the user)
+- **Context:** R9.44 added a Content-Security-Policy whose `connect-src` listed only our own services. Penny pays any shop, and the terminal waits for its pairing answer on this machine, so that list would have broken both.
+- **Choice:** scripts only from the wallet itself, no framing by anyone, no plugins. Calls may go to any `https:` address and to `localhost` / `127.0.0.1`. Images, fonts, styles and media may come from any `https:` address, because a bought page is shown in a sandboxed frame that inherits the policy.
+- **Trade-off:** the policy doesn't stop a script that somehow ran inside the wallet from sending data out. It is there to stop such a script from running, and to stop other sites from framing the wallet.
+- **Rejected:** *a list of allowed shops* (the web wallet could then pay only shops we know).
 
 ## D40. The faucet pays only real Penny wallets, 30 claims an hour in all (2026-12-25, R9.40, approved by the user)
 - **Context:** the limit was per wallet, and a made-up address counts as a new wallet, so a script could empty the faucet (reproduced with a fake chain in the pre-launch review). Each refill (D33) would then burn its test XLM too.
