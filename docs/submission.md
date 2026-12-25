@@ -51,6 +51,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 | Device key pays an article through x402 | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Over-limit payment fails **on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | A script pays with `stellar-pay --yes`, no prompt | `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
+| `stellar-pay` pays an MPP charge on the live demo | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df` |
 | A separate shop is paid through our facilitator | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
 | A backup passkey removes a lost main passkey | `081bfb735d3390140ecf36f3c281121c830de8868880ad6f9c37bede44ebf238` |
 | Device revoked, its next payment refused | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |
@@ -72,7 +73,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 ## Honest limits
 - **Testnet only**, built on unaudited contracts and kits.
 - **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites and the per-site budget are checks in Penny's client.
-- **MPP works only at shops set up like ours.** Stellar's official MPP package refuses smart-account wallets, so our shop uses the general MPP library and our own facilitator (D38). It isn't on the live demo yet. The answers our MPP shop sells are written in advance; no AI model runs.
+- **MPP works only at shops set up like ours.** Stellar's official MPP package refuses smart-account wallets, so our shop uses the general MPP library and our own facilitator (D38). It's on the live demo. The answers our MPP shop sells are written in advance; no AI model runs.
 - **Not built yet:** an on-chain per-site budget.
 - **Recovery:** a real backup passkey opened the wallet in a second browser; removing the lost passkey with it was proven on testnet with software passkeys. It needs a recovery link the user has saved.
 - **Costs:** a payment cost us 0.005 to 0.035 XLM in fees on different days, so with real money we'd set prices at 10 cents or more for now. Numbers and open questions: `docs/costs-and-pricing.md`.
