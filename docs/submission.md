@@ -52,10 +52,8 @@ In the extension the tab reloads with the payment attached, so the page you're l
 | Chrome extension paired by passkey and paid an article in the tab | `8c4fc7fd01b551b80f3deb518c53914748654594db5b007f9868eb0e8bebc540` |
 | Chrome extension pays a trusted site without asking | `36d233c5710aa06f2262f9a96ef1a7d9d02bb67be559d59d46634e88a77ecb76` |
 | Chrome extension pays 0.25, above the auto-pay limit, after asking | `10c38dde3ba5e55fe9243ffd4bea86b3a6ebd6f725ffbc5540c33e811a775b60` |
-| A site that keeps charging is stopped at 0.99 of 1.00 USDC (scripted test browser); last payment before the refusal | `2111826f041d456973080807eca45895c260fb65bdc56bdd5d7c4f8b3a44b919` |
+| A site that keeps charging is stopped at the 1 USDC site limit; last payment before the refusal | `7e566082fa2d302aee63c748a820e8ec66d1d3d2984669e1146b24e9b9713bac` |
 | Full scripted run on fresh keys: create, add device, fund, pay, over-limit refused, revoke, refused, pair | article `e1531d23c6cd9bb4f3097b9020438ec3f57ee1747daaa8492314ffd85cf49ffd` |
-
-TODO before submitting: if the user runs the greedy-site demo by hand in Chrome (R6.08), use that hash instead.
 
 ## Shared testnet contracts used
 | | Contract |
