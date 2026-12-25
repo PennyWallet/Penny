@@ -165,7 +165,7 @@ sequenceDiagram
   E->>E: parse, validate, build PaymentRequest
   E->>C: read balance and cap usage (cached 15 s)
   E->>E: decide() → auto, or open approval window and wait
-  E->>E: enqueue, reserve amount, save receipt as signing
+  E->>E: enqueue, reserve amount, check the site's limits again, save receipt as signing
   E->>E: device key signs auth entry once, save signed payload
   E->>E: add single-use DNR rule with payment header for this URL
   E->>T: reload
@@ -180,7 +180,9 @@ sequenceDiagram
 ```
 
 **Failure branches**
-- Step 14 returns a 402 with a different price → receipt `failed: price_changed` → ask again with the new price (never re-sign silently).
+- Step 14 returns a 402 with a different price → receipt `unknown` with reason `PRICE_CHANGED` → ask again with the new price (never re-sign silently).
+- Any other refusal after sending → receipt `unknown` with the reason: the site still holds a payment it could use, so the chain decides (D39).
+- The URL redirected to another site → the caller's own headers are not sent there (D39).
 - Settlement succeeds but the site returns 5xx → receipt `paid_not_delivered`.
 - No response after sending → receipt `unknown` → reconcile by transaction hash, or by the signature's nonce when there is none (D32); any retry resends the **same** signed payload.
 - The policy rejects (over cap) → map to `OVER_CAP`; the money didn't move.
@@ -280,8 +282,7 @@ stateDiagram-v2
   signing --> failed: signing error
   submitted --> settled: 2xx + tx hash
   submitted --> paid_not_delivered: settled but merchant error
-  submitted --> failed: rejected on-chain, or price changed
-  submitted --> unknown: no response
+  submitted --> unknown: no response, or the site refused it
   unknown --> settled: tx hash or nonce found on-chain
   unknown --> failed: not found after expiry
   settled --> [*]

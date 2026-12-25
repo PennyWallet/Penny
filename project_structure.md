@@ -102,6 +102,7 @@ packages/core/
 │  │  └─ payment-queue.test.ts
 │  ├─ pipeline/
 │  │  ├─ fetch.ts                 # penny.fetch: 402 → parse → decide → approve → queue → sign → retry
+│  │  ├─ redirect.ts              # which caller headers may follow a redirect to another site (D39)
 │  │  ├─ retry.ts                 # resend the stored signed payload; never re-signs
 │  │  ├─ site-rules.ts            # trust, rejection/mute and auto-pay timestamp updates (pure)
 │  │  └─ fetch.test.ts
@@ -338,6 +339,8 @@ apps/cli/
    ├─ index.ts                    # commander: login [--print], pay, balance, limits, history; exit codes
    ├─ config.ts                   # public settings from .env.example, live origins, --local; never reads .env
    ├─ platform.ts                 # Node Platform, with a time limit on every request
+   ├─ redirects.ts                # follows redirects itself, so API keys stay with the site they were meant for (D39)
+   ├─ redirects.test.ts
    ├─ file-store.ts               # Store and key vault in ~/.config/penny/ (0600), atomic writes, lock
    ├─ login.ts                    # pairing: start, link, finish (checked on-chain)
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>

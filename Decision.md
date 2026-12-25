@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D38 |
+| Architecture and security patterns | D1–D39 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -376,6 +376,17 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D39. Site limits are claimed at signing time, and only the chain can say "not paid" (2026-12-25, approved by the user the same day)
+- **Context:** a pre-launch review reproduced three faults with fake shops. (1) 30 requests at once from a trusted site were all judged on the same old numbers: 22 were paid without asking, past the 1 USDC site budget and the 10-second rule. (2) A site could keep a signed payment and answer 402; Penny recorded `failed`, which doesn't count toward the site's budget. (3) After a redirect to another site, the paid request carried the caller's `Authorization` and other headers there.
+- **Choice:**
+  - When a payment's turn comes in the queue, `decide()` runs again on the site's current rule and receipts, and the receipt is saved in the same step. If the answer became "ask", Penny asks before signing. The user's approval outranks a mute but raises no limit. In the PWA the step runs under a Web Lock (`Platform.exclusive`), because tabs share one database but not one queue. The extension has one worker and the CLI a file lock.
+  - After a signed payment is sent, a refusal leaves the receipt `unknown` with the reason. It counts toward the site's budget until the chain shows it settled, or its signature expired unused (D32).
+  - After a redirect to another origin only `Accept` and `Accept-Language` go along, and a request that isn't GET or HEAD is refused. The CLI follows redirects itself, because the built-in `fetch` forwards custom headers.
+- **Why:** `decide()` keeps its order and conditions; it is asked again when the answer matters. A site's word can't free up its own budget.
+- **Trade-offs:** a payment refused honestly shows "Checking" for about 2 minutes. If a site refuses and then asks a new price, approving it can pay twice, because the first signature is still valid; both count toward the budget. Browsers hide redirects, so in the PWA the first request still takes along whatever the browser sends.
+- **Rejected:** *holding a lock for the whole payment* (one hung site would block every tab); *waiting for the signature to expire before re-asking* (2 minutes of nothing).
+- **Revisit if:** the site budget moves on-chain (D18).
 
 ## D38. MPP charge through `mppx` and our facilitator (2026-12-25, approved by the user the same day)
 - **Context:** D22 left MPP out because `@stellar/mpp` 0.7.1 fails on our SDK and refuses contract-account payers. No newer release exists and stellar/stellar-mpp-sdk#90 is still open. Its charge *schema* loads fine, and so does `mppx`, the official MPP library underneath it.
