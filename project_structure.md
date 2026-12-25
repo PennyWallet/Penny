@@ -186,7 +186,7 @@ apps/web/
 ├─ index.html
 ├─ vite.config.ts                 # injects PUBLIC config only (.env.example < .env < process env); vite-plugin-pwa (R5.11)
 ├─ public/                        # penny-mark.svg; icon-192.png, icon-512.png, apple-touch-icon.png (R5.11, drawn from the mark)
-├─ vercel.json                    # Vercel project (D25): Vite output, every route falls back to index.html
+├─ vercel.json                    # Vercel project (D25): Vite output, every route falls back to index.html, security headers (D41)
 └─ src/
    ├─ main.tsx                    # config check, Query client, AppContext, <App>
    ├─ App.tsx                     # route table → screens, inside <Shell>
@@ -202,6 +202,7 @@ apps/web/
    │  ├─ *.test.ts                # next to each helper (paid-receipt, paid-content, router, …)
    │  ├─ paid-content.ts          # what /pay shows: HTML in a sandboxed iframe, text, or a download (safe filename)
    │  ├─ settings-form.ts         # Settings form checks: decimals → base units, 0 < budget ≤ cap, 0 ≤ auto-pay ≤ cap
+   │  ├─ security-headers.test.ts # checks the CSP in vercel.json (D41)
    │  ├─ pairing-callback.ts      # /approve answer: extension ID or loopback URL only, sent with chrome.runtime or POST (T23)
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
    ├─ components/

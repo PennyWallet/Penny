@@ -531,7 +531,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `GET /drain` | none | none | Free page that explains the greedy-site demo and starts it |
 | `GET /drain/:n` | x402 | 0.09 USDC | A paid page that opens the next one a second later. The rate limit makes Penny ask, and the site budget refuses page 12 from a fresh day. Ends at page 15 for any wallet |
 | `POST /faucet` | none | none | Sends 2 test USDC to a deployed Penny wallet; limited per wallet and per hour (D40) |
-| `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, 2 XLM fee ceiling, 20/min |
+| `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, each auth entry signed by its own address, 2 XLM fee ceiling, 20/min |
 | `GET /facilitator/supported`, `POST /facilitator/verify`, `/settle` | x402 facilitator API | none | The same facilitator, open to any testnet shop: 20 settlements and 120 checks a minute, 1,000 XLM reserve (D34) |
 | `GET /health` | none | none | Checks RPC, facilitator, relayer, faucet balance and merchant trustlines (B12) |
 | `GET /` | none | none | Index page with links, "Pay with Penny" payment links and QR codes |
@@ -611,6 +611,8 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 | Main passkey lost or stolen | A backup passkey with its own owner rule removes it (D36). A stolen backup is just as powerful, and the screen says so |
 | A recovery link to someone else's wallet | Refused if its passkey created a wallet of its own; the screen says to use only links you saved. Left over: a real backup passkey put on an attacker's wallet |
 | Strangers spend the facilitator's fees | Shared per-minute limits read from the chain, a reserve kept for our own shops, testnet only (D34) |
+| A request that uses the `/relay` sponsor's own authority | Refused: every auth entry must be signed by its own address (R9.45) |
+| Another site framing the wallet, or injected scripts | Security headers in `apps/web/vercel.json` (D41) |
 | Replay of a signed auth entry | Soroban auth nonces plus short expiry (≤ 120 s) |
 | Spoofed merchant text in the approval sheet | Show `displayDomain`, the full origin and `payTo`; merchant `description` styled as untrusted |
 | Look-alike domains (E13) | Registrable domain shown prominently; punycode for internationalized names |
@@ -719,6 +721,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D38 | MPP charge through `mppx` and our facilitator |
 | D39 | Site limits are claimed at signing time, and only the chain can say "not paid" |
 | D40 | The faucet pays only real Penny wallets, 30 claims an hour in all |
+| D41 | The wallet's security headers restrict scripts and framing, not which shops it can call |
 
 ---
 
