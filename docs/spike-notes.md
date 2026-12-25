@@ -270,3 +270,7 @@ Not part of the day 1 spike (P1).
 - The user was asked to create a wallet on `penny-wallet-app.vercel.app` from a phone on mobile data, fund it and pay an article from `penny-shops.vercel.app`, and reported "It paid". Testnet shows one new wallet going through every step in 85 seconds: created `76e74cd2aa4bd64354dd4b5599bdc620ccbbc269bcd937d1964eee64aaeff515` (08:12:19 UTC), device rule `c9e01baa6c69125517b7a2931d85962ff0d973264bd4f9b040393cbc9ebaf6fb` (08:12:34), 2 test USDC `0cd8fa7acac1d338a42db28e318f628f435e412df1622daa56ee762c8b590d4a` (08:13:09), article paid, 0.05, `37d776b4ec87049f4b96fbf8c7ffaca9de9b98362990569f35c40e90622f69b3` (08:13:44). Wallet `CBYA53HKKU2NTCEVPNH4D5O3WUBR3YMALLUSE3WPR5JGHPXVOLZD6JBC`.
 - The chain doesn't show which device was used; "phone" is from the request the user was answering.
 - Not tried there: the 0.25 file, and scanning a QR code.
+
+## 2026-12-25 · R5.13, R4.09: a QR code and the 0.25 file, by hand
+- The user was sent the live index page's QR code for `paid-web-sample.csv` as a picture, to scan with a phone, and reported "The file paid". Testnet: 0.25 USDC from the same live wallet (`CBYA53HK…6JBC`) to the files shop at 08:21:34 UTC, `f411ebe42f5fe2606ceeaf2afaccb84ac5c9ce824041bf0b17fc8f7e1a846ce1`.
+- The user didn't say whether the approval sheet appeared; 0.25 is above the 0.10 auto-pay limit, where Penny always asks.

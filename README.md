@@ -134,6 +134,8 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | `stellar-pay` pairs, then pays an article with no prompt | `bc88a7a4380268916088228f41753dbd3ef9585b1c24ba61b966b46d7b837d86`, `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
 | A separate shop is paid through our facilitator | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
 | A backup passkey is added, then removes the main one | `f1ca41307019e75982088b623795c949bb44d42352d12662d9c044e96e9b7210`, `081bfb735d3390140ecf36f3c281121c830de8868880ad6f9c37bede44ebf238` |
+| By hand on the live site: an article paid 85 seconds after creating the wallet, then the 0.25 file from a QR code | `37d776b4ec87049f4b96fbf8c7ffaca9de9b98362990569f35c40e90622f69b3`, `f411ebe42f5fe2606ceeaf2afaccb84ac5c9ce824041bf0b17fc8f7e1a846ce1` |
+| The extension pays a trusted site without asking, and stops a greedy site at 1 USDC (last payment before the refusal) | `36d233c5710aa06f2262f9a96ef1a7d9d02bb67be559d59d46634e88a77ecb76`, `7e566082fa2d302aee63c748a820e8ec66d1d3d2984669e1146b24e9b9713bac` |
 | The extension pays an article in Chrome, after pairing with a passkey | `8c4fc7fd01b551b80f3deb518c53914748654594db5b007f9868eb0e8bebc540` |
 
 More, with what each one showed: [`docs/spike-notes.md`](docs/spike-notes.md).
