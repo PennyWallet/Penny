@@ -310,7 +310,8 @@ apps/merchants/
    │  ├─ qr.ts                    # R4.09: a pay link as inline SVG QR code for the index page (T28)
    │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page; formatUsdc, payLink; paidCors (PWA origin only, GET, x402 headers)
    │  ├─ theme.ts                 # shared CSS for the demo shops: tokens, type, buttons, keyframes, reduced motion (R5.15)
-   │  ├─ drain.ts                 # GET /drain : repeating 0.09 USDC demo (M4) [P1]
+   │  ├─ drain.ts                 # GET /drain : free start page; GET /drain/:n : x402, 0.09 USDC, each opens the next (M4, R4.11)
+   │  ├─ drain.test.ts
    │  ├─ faucet.ts                # POST /faucet : 2 USDC to a C-address via the USDC contract, 1 claim / 10 min / wallet (in memory + on-chain history, D29), refills itself when low (D33), CORS: PWA only (M5)
    │  ├─ faucet.test.ts
    │  ├─ relay.ts                 # POST /relay : our own fee sponsor for the kit (D24); sponsor key server-side only

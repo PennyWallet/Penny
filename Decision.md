@@ -489,6 +489,13 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *a hand-made QR encoder* (error-prone); *a QR image service* (an endpoint outside config).
 - **Revisit if:** never needed beyond the demo.
 
+## T29. The greedy-site demo moves on with a meta refresh and ends at page 15
+Accepted · 2026-12-25 · R4.11
+- **Why:** the paid pages carry no script (the web app shows paid HTML in a sandboxed frame with scripts off), and `<meta refresh>` needs none. The extension pays only page loads, so each charge is a new page, as a real site would do it. The start page is free, so nobody is charged by opening the link.
+- **Why an end:** Penny refuses page 12 at the latest, but the shops are public and another client may have no limits. Page 15 stops for everyone.
+- **Rejected:** *a script that fetches in a loop* (the extension ignores in-page requests by design); *a separate origin with its own budget* (a new host permission for one demo). So the demo shares the shops' 1 USDC a day, and the start page says so.
+- **Revisit if:** the site budget changes.
+
 ## T27. The kit's testnet indexer is a configured endpoint, so a wallet opens in any browser (2026-12-22, R5.14, chosen by the user)
 - **Context:** in a browser with no local record of the wallet, `smart-account-kit` 0.11 derives the wallet's address from the passkey's credential ID, then refuses to connect unless its indexer returns exactly one complete "birth claim" for that address (`WalletProvenanceError` otherwise). That check stops a look-alike contract at the derived address from passing as your wallet. Penny had the indexer off (`indexerUrl: false`), so a wallet only opened in the browser that created it.
 - **Choice:** `INDEXER_URL` (the kit's default testnet indexer, Mercury's `smart-account-indexer`) is a required public key in core's config and `.env.example`, in both build-time allowlists, and passed to the kit by `createPasskeyKit`. Only the PWA creates a kit, so only the PWA calls it.

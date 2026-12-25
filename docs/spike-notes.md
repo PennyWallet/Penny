@@ -243,3 +243,10 @@ Not part of the day 1 spike (P1).
 
 ## 2026-12-25 · R6.08: auto-pay by hand in Chrome
 - The user opened an article on the demo shop and reported "It paid by itself". Testnet shows one new payment from the wallet, 0.05 at 06:52:39 UTC, transaction `36d233c5710aa06f2262f9a96ef1a7d9d02bb67be559d59d46634e88a77ecb76`. The extension signed it (rule 5). The site was already trusted from an earlier approval; which one isn't known.
+
+## 2026-12-25 · R4.11, R6.08: a greedy site, stopped by the extension
+- **How:** the built extension in a test Chromium (software passkey, the script pressed Pay each time it was asked) opened `http://localhost:8787/drain` and started the demo. Wallet `CBKN7CKYKJBFWRCVJJOS56HSVP44SUAFOUCNLMHCDHYYWS747JEMPNIY`, 2.00 USDC, extension rule 1 `a976d91c8ef599ae834029bac7f61a6828120e2e7a7e59e19024b7156bd0a582`.
+- **Result:** 11 pages paid, 0.09 each, 0.99 in all, in about two minutes. Page 12 was refused with no window: "Limit reached. Nothing was paid." The balance stayed 1.01. The last four payments: `5234c95d060081e05b2ddbb83927188ce6e171b9630be8edf02cc74b2680c062`, `dcfd0fa9248ea02216e375af64c4142da01811e95a86b2a9a0c1661f8a9e6479`, `981e9205307aa338193cf6e5c04c2a426a55b851a8ec4a4c03de5684a70678ef`, `2111826f041d456973080807eca45895c260fb65bdc56bdd5d7c4f8b3a44b919` (not in order).
+- **What the rate limit does:** pages 2, 4, 6, 8 and 10 were paid without asking; pages 3, 5, 7, 9 and 11 asked. Each comes a second after an automatic payment, and a payment the user approves doesn't restart the 10 seconds.
+- **Both limits here are checks in Penny's client,** not on-chain. The on-chain limit is the daily cap (5 USDC for the extension).
+- **Bug found and fixed (R9.29):** every approval window said "You haven't paid this site before", whatever the reason. After the fix the second window said "This site was paid automatically a moment ago"; Cancel there left the tab on the unpaid page and ended the loop.
