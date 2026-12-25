@@ -28,7 +28,7 @@ import {
   TESTNET_PASSPHRASE,
   type Approver,
   type Platform,
-  type SpendingLimitData,
+  type RpcAndKit,
 } from '../../packages/core/src/index.js';
 import { parseServerEnv } from '../../apps/merchants/src/env.js';
 import { createApp } from '../../apps/merchants/src/server.js';
@@ -118,8 +118,12 @@ try {
     reader: rpcChainReader({
       io: {
         rpc: server,
-        spendingLimit: (id) =>
-          spendingLimitData(KIT.spendingLimitPolicy, id, contractId, funder.publicKey()) as unknown as Promise<SpendingLimitData>,
+        // Core reads the ledger from here since R7.07; typed from RpcAndKit, so it compiles before and after.
+        spendingLimit: async (id) =>
+          ({
+            ...(await spendingLimitData(KIT.spendingLimitPolicy, id, contractId, funder.publicKey())),
+            ledger: (await server.getLatestLedger()).sequence,
+          }) as unknown as Awaited<ReturnType<RpcAndKit['spendingLimit']>>,
       },
       usdc: { code: 'USDC', issuer: config.usdcIssuer, contract: config.usdcSac },
       networkPassphrase: TESTNET_PASSPHRASE,
