@@ -2,7 +2,7 @@
 
 For anyone who runs an HTTP server and wants to charge for a page or an API call, in USDC on **Stellar testnet**. You use the official x402 packages. The one Penny-specific part is the facilitator's address.
 
-**Working example:** [`examples/shop/shop.mjs`](../examples/shop/shop.mjs), about 40 lines, tested as a separate project with its own install (payment `db6647f83bf1b64007ca9e1639494aa775972b4b9600d78af34acbae399751ee`, settled by the live facilitator).
+**Working example:** [`examples/shop/shop.mjs`](../examples/shop/shop.mjs), about 50 lines, tested as a separate project with its own install (payment `db6647f83bf1b64007ca9e1639494aa775972b4b9600d78af34acbae399751ee`, settled by the live facilitator).
 
 ## Why the facilitator matters
 A facilitator checks a payment and puts it on the chain for you. The standard Stellar ones refuse Penny today, for two reasons:
@@ -30,7 +30,23 @@ new HTTPFacilitatorClient({ url: 'https://penny-shops.vercel.app/facilitator' })
 Any x402 wallet can still pay you: the facilitator accepts ordinary Stellar accounts too.
 
 ### Paying from the web app
-The web app runs in a browser, so your shop must allow it to read the answer. Allow the origin `https://penny-wallet-app.vercel.app` for `GET`, allow the request header `PAYMENT-SIGNATURE`, and expose `PAYMENT-REQUIRED` and `PAYMENT-RESPONSE`. The command line and the extension don't need this.
+The web app runs in a browser, and browsers hide your shop's answer from other websites unless you allow it (CORS). Without this the web app says "Failed to fetch" and nothing is paid. The example already does it. In your own Hono shop, add this **before** the paywall:
+
+```js
+import { cors } from 'hono/cors';
+
+app.use(
+  cors({
+    origin: '*',
+    allowHeaders: ['PAYMENT-SIGNATURE'],
+    exposeHeaders: ['PAYMENT-REQUIRED', 'PAYMENT-RESPONSE'],
+  }),
+);
+```
+
+`'*'` lets any web wallet pay you; it is safe here because the shop uses no cookies or logins. If yours does, allow only `https://penny-wallet-app.vercel.app`. The command line and the extension don't need this.
+
+To send a buyer to the web app, link to `https://penny-wallet-app.vercel.app/pay?url=` followed by your page's address, encoded with `encodeURIComponent`. Your shop must be on `https`.
 
 ## Limits
 | | |

@@ -5,6 +5,7 @@ import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server';
 import { paymentMiddleware } from '@x402/hono';
 import { ExactStellarScheme } from '@x402/stellar/exact/server';
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 
 const payTo = process.env.PAY_TO;
 if (!payTo) {
@@ -19,6 +20,14 @@ const facilitator = new HTTPFacilitatorClient({
 const server = new x402ResourceServer(facilitator).register(network, new ExactStellarScheme());
 
 const app = new Hono();
+// Lets web wallets (any site) read the price, send the payment and read the receipt. Keep it before the paywall.
+app.use(
+  cors({
+    origin: '*',
+    allowHeaders: ['PAYMENT-SIGNATURE'],
+    exposeHeaders: ['PAYMENT-REQUIRED', 'PAYMENT-RESPONSE'],
+  }),
+);
 app.use(
   paymentMiddleware(
     {
