@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D40 |
+| Architecture and security patterns | D1–D42 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -376,6 +376,16 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D42. The shops server repeats dropped calls to the chain, and never reports an unknown result as failed (2026-12-25, R9.49, asked by the user)
+- **Context:** a full testnet run from a fresh clone failed 2 times out of 3. Once a call to the shared testnet RPC dropped while the facilitator checked a payment. Once `/relay` said removing a device had failed although it had landed (`89925635950c56b374de54bc5b50af3944efabb1a46b6b24b3eef8e93aa5e2e5`); it logged no cause.
+- **Cause found:** with logging added, the next failure read "Account not found" for a fee account that exists. The Stellar SDK turns any dropped account lookup into that message, so code around a call can't tell a drop from a real answer. The x402 library makes the same lookup itself.
+- **Choice:** the shops server wraps its own `fetch` (`rpc-fetch.ts`). Reads from the configured RPC and Horizon time out after 8 s and are tried 3 times when the connection drops or the service is overloaded. It covers our code, the SDK, the x402 library and `/rpc`. Sends are never repeated there.
+- **Sends:** `/relay` and the faucet sign once and may resend only that same transaction (`chain-calls.ts`). The network accepts a hash once, so it can't pay twice. If a send dropped, the chain decides whether it landed.
+- **Unknown stays unknown:** with no final answer, `/relay` says the change may still go through. Unexpected errors are logged with their name and network code, never the request.
+- **Not changed:** Penny's own rule to sign once and resend the stored payment, and anything in `packages/core`.
+- **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
+- **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
 
 ## D41. The wallet's security headers restrict scripts and framing, not which shops it can call (2026-12-25, R9.46, asked by the user)
 - **Context:** R9.44 added a Content-Security-Policy whose `connect-src` listed only our own services. Penny pays any shop, and the terminal waits for its pairing answer on this machine, so that list would have broken both.

@@ -27,7 +27,7 @@ The agent has its own key and its own daily limit. **The chain enforces the limi
 
 ## Who it's for
 - **Developers whose agents and scripts buy things**, and who want a ceiling the software can't get past.
-- **Sellers of APIs and content** who want buyers that can pay a 402. [Accept Penny](docs/accept-penny.md) in your own shop by changing one URL.
+- **Sellers of APIs and content** who want buyers that can pay a 402. [Accept Penny](docs/accept-penny.md) in your own shop by changing one URL, plus a few lines if you want to be paid from the web app.
 - **People** who would rather pay for one article than take a sixth subscription, in the web app or the extension.
 
 ### Similar projects
@@ -111,7 +111,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | `pnpm test` | Unit tests for every package (no network) |
 | `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
 | `pnpm build` | Production builds of the web app, the extension (local and live) and the shops. CI runs it on every pull request |
-| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey |
+| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey. Takes 4 to 5 minutes and needs a steady connection |
 
 ## What's real and what isn't
 | | Status |
@@ -127,7 +127,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | Merchants | **Demo shops**, on the live site and run locally (articles, answers and a file). No real publisher |
 | MPP (Machine Payments Protocol) charges | **Real**, from the command line, web app and extension, **at shops set up like ours**. A shop on Stellar's official MPP package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet. The official `mppx` library handles the messages and our facilitator checks and settles the transfer ([Decision D38](Decision.md)). Live on the demo shops since 2026-12-25 |
 | The answers sold at `/ai/answer` | **Written in advance.** No AI model runs, and every response says so |
-| On-chain per-site budget, mobile app | **Not built** (planned, see `ROADMAP.md`) |
+| On-chain per-site budget, mobile app | **Not built** (planned, see `ROADMAP.md`). `contracts/site-budget` is an empty placeholder |
 | Opening your wallet from a second browser | **Yes, with a link or QR code** from Settings in the first browser (Decision D26). The new browser checks the wallet on-chain and asks for your passkey; a forged link is refused (testnet run 2026-12-22). The kit's indexer route is built too, but the shared testnet indexer has no deploy records for new wallets right now ([R5.14](ROADMAP.md)) |
 | Paying other people's x402 sites | **Only if they use a facilitator that allows the spending-limit event, such as ours**, which any testnet shop can use ([guide](docs/accept-penny.md)). We've proven it with a separate shop of our own; no outside seller uses it yet. Stellar's own demo refuses (`invalid_exact_stellar_payload_event_not_transfer`): the daily cap is enforced on-chain, so a payment also emits `spending_limit_enforced`, which the standard facilitator rejects. Our demo facilitator allows that one event (D23). Details: `docs/spike-notes.md` ([R9.11](ROADMAP.md)) |
 
@@ -154,7 +154,8 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | Integration run: wallet, then 0.10/day rule, faucet, article, revoke | `3020b00dd594ebc9a1859346c281f6979f69a71de01f735d4d6d46738b6fa378`, `15f6bc44f3e5b052197b80fef21168094bad2189ca1233aed1d1d89a8a7ce36e`, `f95dee0b74f1584de0fba8f0935f69da5138ad314ab58f6a8365dec5c0c5e544`, `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, `0b7408402df2f41f29c68779d671ca49dee6826b50285802d5a24d6ee47a7dd9` |
 | A device revoked, then its payment refused as "disconnected" | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |
 | `stellar-pay` pairs, then pays an article with no prompt | `bc88a7a4380268916088228f41753dbd3ef9585b1c24ba61b966b46d7b837d86`, `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
-| A separate shop is paid through our facilitator | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
+| A separate shop is paid through our facilitator, from a script | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
+| The example shop is paid from the web app (a local run) | `aec4aa93f8e8cfae85b13a4588fc177501deae33cb35b5d4b161e38c3012e5f6` |
 | A backup passkey is added, then removes the main one | `f1ca41307019e75982088b623795c949bb44d42352d12662d9c044e96e9b7210`, `081bfb735d3390140ecf36f3c281121c830de8868880ad6f9c37bede44ebf238` |
 | By hand on the live site: an article paid 85 seconds after creating the wallet, then the 0.25 file from a QR code | `37d776b4ec87049f4b96fbf8c7ffaca9de9b98362990569f35c40e90622f69b3`, `f411ebe42f5fe2606ceeaf2afaccb84ac5c9ce824041bf0b17fc8f7e1a846ce1` |
 | The extension pays a trusted site without asking, and stops a greedy site at 1 USDC (last payment before the refusal) | `36d233c5710aa06f2262f9a96ef1a7d9d02bb67be559d59d46634e88a77ecb76`, `7e566082fa2d302aee63c748a820e8ec66d1d3d2984669e1146b24e9b9713bac` |
@@ -179,7 +180,7 @@ page ──402──▶ Penny core: parse → check asset by contract ID → dec
                            → retry with the payment header ──▶ facilitator settles on Stellar
 ```
 - Every surface uses the same `@penny/core`: protocol parsing, the payment decision, signing and receipts. The apps only draw screens.
-- Each payment is signed **once**, after approval, and the signed payload is saved before it's sent. A retry resends it rather than signing again, so a flaky network can't charge you twice.
+- Each payment is signed **once**, after approval, and the signed payload is saved before it's sent. A retry resends it rather than signing again, so a flaky network can't charge you twice. When a result is unknown, Penny says so and checks the chain.
 - One case can still charge twice: a shop refuses your payment, then asks a new price, and you approve it. The shop could use the first payment too, until it expires (up to 2 minutes). Penny counts both toward the site's budget and checks the chain. On the command line, `--yes` approves the new price by itself when it's within `--max`.
 - In browsers, device keys are non-extractable WebCrypto keys in the browser's own storage; the command line keeps its key in a file only you can read. The passkey is used only in the web app, to create the wallet and to add or revoke devices.
 

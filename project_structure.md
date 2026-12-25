@@ -296,6 +296,10 @@ apps/merchants/
    ├─ env.test.ts
    ├─ account-activity.ts         # D29: an account's recent operations from Horizon, the limits' shared memory
    ├─ account-activity.test.ts
+   ├─ rpc-fetch.ts                # D42: repeats dropped reads from the RPC and Horizon under every library; never a send
+   ├─ rpc-fetch.test.ts
+   ├─ chain-calls.ts              # D42: sends one signed transaction and waits for it, for /relay and the faucet
+   ├─ chain-calls.test.ts
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance
    ├─ facilitator.test.ts         # the tolerance on the recorded simulation: policy event passes, any other extra event fails
    ├─ routes/

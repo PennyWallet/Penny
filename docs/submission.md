@@ -29,7 +29,7 @@ When a page answers 402, Penny:
 
 In the extension the tab reloads with the payment attached, so the page you're looking at is the one that opens. Fees are sponsored, so you only ever see the price.
 
-**For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a 40-line example shop.
+**For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a small example shop.
 
 **Compared with what exists:** Stellar Agent Wallet already offers agents on-chain caps and x402, and stellar-agent-pay is a CLI plugin with locally checked limits. Penny does one job: you set it up in a web page with a passkey, and one wallet then pays from the terminal, the web app and the browser, each with its own on-chain limit. It also runs a facilitator that accepts such wallets, which the standard one refuses. The [README](https://github.com/PennyWallet/Penny#similar-projects) has the comparison.
 

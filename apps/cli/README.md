@@ -2,7 +2,7 @@
 
 Lets a script or an AI agent pay x402 and MPP pages on **Stellar testnet**, up to **1 USDC a day**. The chain enforces that limit, not this program, and you can switch the terminal off from the web app.
 
-From the hub's folder, after `pnpm install`:
+You need a Penny wallet first: make one in the [web app](https://penny-wallet-app.vercel.app) and choose **Get test funds**. Then, from the hub's folder after `pnpm install`:
 
 ```bash
 node apps/cli/bin/stellar-pay.mjs login
@@ -26,5 +26,7 @@ ln -s "$PWD/apps/cli/bin/stellar-pay.mjs" ~/.local/bin/stellar-pay
 **For scripts:** the content goes to stdout and every message to stderr. Exit codes: `0` done, `1` error, `2` wrong usage, `3` refused and nothing paid, `4` paid but not delivered, or not confirmed yet. After a `4`, check `history` before paying again.
 
 **The key** is in `~/.config/penny/device.json`, readable only by you, but **not encrypted**. Whoever copies it can spend up to the daily limit until you remove the device. `PENNY_CONFIG_DIR` moves the folder, `PENNY_DEVICE_SECRET` supplies the key from a secret store.
+
+**No list of approved shops yet:** with `--yes` it pays any address you give it, up to `--max`. It isn't on npm.
 
 `--local` uses the shops and web app from `pnpm demo` instead of the live ones.
