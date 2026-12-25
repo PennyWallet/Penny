@@ -30,6 +30,16 @@ The agent has its own key and its own daily limit. **The chain enforces the limi
 - **Sellers of APIs and content** who want buyers that can pay a 402. [Accept Penny](docs/accept-penny.md) in your own shop by changing one URL.
 - **People** who would rather pay for one article than take a sixth subscription, in the web app or the extension.
 
+### Similar projects
+Agent wallets with limits already exist on Stellar. This is what their own docs said on 2026-12-25; we haven't tested them.
+
+| | What it offers | How Penny differs |
+|---|---|---|
+| [Stellar Agent Wallet](https://github.com/Soneso/stellar-agent-wallet) | A command line and MCP server for agents: payments, swaps, x402 and MPP, approvals, and smart accounts where an agent's own key has an on-chain cap. It does far more than Penny, and has a mainnet mode | Penny does one job, paying a 402. You set it up in a web page, and the same wallet pays in the browser as well as the terminal |
+| [stellar-agent-pay](https://github.com/JosueBrenes/stellar-agent-pay) | A Stellar CLI plugin that pays x402 under a local policy: per request, per site, per day, and an allowlist | Penny's daily limit is enforced by the chain, so it still holds if the program or its key is stolen. Penny has no allowlist: with `--yes`, the terminal pays any site up to its price ceiling |
+
+Penny also runs the [seller's side](docs/accept-penny.md): a facilitator that accepts payments from wallets with an on-chain limit, which the standard one refuses today.
+
 What it costs to run, who might pay for it, and what's missing before real money: [`docs/costs-and-pricing.md`](docs/costs-and-pricing.md).
 
 ## Live demo (Stellar testnet)
@@ -64,7 +74,7 @@ pnpm demo
   It prints only public addresses and transaction hashes, takes a minute or two, and is safe to run again.
 - **`pnpm demo`** checks what a payment needs (RPC, the x402 facilitator, the faucet's balance, the merchants' trustlines, the fee sponsor) and says which one is down. It then starts the demo shops at <http://localhost:8787>, the Penny web app at <http://localhost:5173>, and builds the extension.
 
-Already cloned without `--recurse-submodules`? Run `git submodule update --init --recursive`.
+Cloned without `--recurse-submodules`? The first `pnpm install` fetches the missing parts, then asks you to run it again. A ZIP download won't work, because it leaves those parts out.
 
 ### Try it in the web app
 1. Open <http://localhost:5173>, choose **Create a wallet**, type a name for the passkey, choose **Create wallet with a passkey**, and confirm. Then allow this browser its daily limit. The fees are paid for you.
@@ -77,6 +87,14 @@ Already cloned without `--recurse-submodules`? Run `git submodule update --init 
 2. Pair this terminal: `node apps/cli/bin/stellar-pay.mjs --local login`. Check that the code matches the one in the web app, then approve with your passkey.
 3. Pay: `node apps/cli/bin/stellar-pay.mjs --local pay http://localhost:8787/article/hello-paid-web --yes`. The article goes to stdout; the price and transaction go to stderr.
 4. Try something too expensive: the 0.25 USDC files are refused with exit code 3, because `--yes` stops at 0.10 unless you pass `--max`.
+
+**As a Stellar CLI plugin:** the Stellar CLI runs any program on your PATH named `stellar-<name>`. Link ours once, from Penny's folder, into any folder on your PATH:
+
+```bash
+ln -s "$PWD/apps/cli/bin/stellar-pay.mjs" ~/.local/bin/stellar-pay
+```
+
+Then `stellar pay pay <url> --yes` works, and so do `stellar pay login` and `stellar pay balance`.
 
 Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](apps/cli/README.md).
 

@@ -10,7 +10,7 @@ Penny
 Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402 requests in USDC, with a daily limit per agent enforced by the chain.
 
 ## Links
-- Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`)
+- Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`; a plain clone fetches the rest on the first `pnpm install`)
 - Live demo (testnet): https://penny-wallet-app.vercel.app
 - How to run: the "How to run" section of the README
 - Demo video: TODO (optional, R8.06)
@@ -30,6 +30,10 @@ When a page answers 402, Penny:
 In the extension the tab reloads with the payment attached, so the page you're looking at is the one that opens. Fees are sponsored, so you only ever see the price.
 
 **For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a 40-line example shop.
+
+**Compared with what exists:** Stellar Agent Wallet already offers agents on-chain caps and x402, and stellar-agent-pay is a CLI plugin with locally checked limits. Penny does one job: you set it up in a web page with a passkey, and one wallet then pays from the terminal, the web app and the browser, each with its own on-chain limit. It also runs a facilitator that accepts such wallets, which the standard one refuses. The [README](https://github.com/PennyWallet/Penny#similar-projects) has the comparison.
+
+**In the Stellar CLI:** with `stellar-pay` on your PATH, `stellar pay pay <url> --yes` works as a plugin (paid on testnet: `4d2c722f28908a621f3fd2836e578c1c258fb9cced25e26e724a42c268915e4a`).
 
 ## How it uses Stellar
 - **Smart accounts** (OpenZeppelin stellar-accounts v0.8.0 via `smart-account-kit` 0.11): one contract per user, with the passkey under the default rule and one rule per device.

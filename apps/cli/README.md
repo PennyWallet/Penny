@@ -17,6 +17,12 @@ node apps/cli/bin/stellar-pay.mjs pay https://penny-shops.vercel.app/article/hel
 | `pay <url> --yes [--max 0.10]` | Never asks. Refuses anything above `--max` (0.10 USDC unless you say otherwise) |
 | `balance` · `limits` · `history` | Add `--json` for scripts |
 
+**As a Stellar CLI plugin:** put a link named `stellar-pay` in a folder on your PATH, and `stellar pay <command>` runs it:
+
+```bash
+ln -s "$PWD/apps/cli/bin/stellar-pay.mjs" ~/.local/bin/stellar-pay
+```
+
 **For scripts:** the content goes to stdout and every message to stderr. Exit codes: `0` done, `1` error, `2` wrong usage, `3` refused and nothing paid, `4` paid but not delivered, or not confirmed yet. After a `4`, check `history` before paying again.
 
 **The key** is in `~/.config/penny/device.json`, readable only by you, but **not encrypted**. Whoever copies it can spend up to the daily limit until you remove the device. `PENNY_CONFIG_DIR` moves the folder, `PENNY_DEVICE_SECRET` supplies the key from a secret store.
