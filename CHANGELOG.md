@@ -25,6 +25,9 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 
 ### Fixed
 
+- Many requests at once from a trusted site could pass the site's daily budget and the 10-second rule; both are now checked again right before signing, across tabs too.
+- A payment a site says it refused is now "Checking" until the chain shows what happened, and counts toward that site's budget meanwhile.
+- After a redirect to another site, Penny no longer sends that site the caller's login or API key.
 - A wallet name over about 24 letters made the browser refuse the passkey; the limit is now 24 bytes.
 - The demo faucet refills itself instead of running out after a few visitors.
 - Someone who opens a pay link without a wallet returns to it after creating one, with test funds; "Not enough money" offers test funds too.

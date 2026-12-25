@@ -7,6 +7,7 @@
 import { createSecretKeyStore, type Platform } from '@penny/core';
 import open from 'open';
 import type { FileStorage } from './file-store.js';
+import { fetchFollowing } from './redirects.js';
 
 export function nodePlatform(storage: FileStorage): Platform {
   return {
@@ -26,7 +27,7 @@ export function nodePlatform(storage: FileStorage): Platform {
       ),
     // A script must never hang on a dead site. After signing, a timeout counts as "result unknown", never "failed".
     fetch: (input, init) =>
-      fetch(input, {
+      fetchFollowing(input instanceof Request ? input.url : String(input), {
         ...init,
         signal: AbortSignal.any([
           AbortSignal.timeout(120_000),

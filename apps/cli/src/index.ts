@@ -239,9 +239,11 @@ program
         } catch (e) {
           const r = await newest();
           if (r?.status === 'unknown') {
-            say(
-              `No answer after sending ${formatUsdc(r.amount)} USDC. It may still go through: check "stellar-pay history" before paying again.`,
-            );
+            const what =
+              e instanceof PennyError && e.code !== 'NETWORK_ERROR'
+                ? `${r.displayDomain} says the payment of ${formatUsdc(r.amount)} USDC didn't go through, but it could still take it for up to 2 minutes`
+                : `No answer after sending ${formatUsdc(r.amount)} USDC. It may still go through`;
+            say(`${what}: check "stellar-pay history" before paying again.`);
             process.exitCode = 4;
             return;
           }

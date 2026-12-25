@@ -179,11 +179,15 @@ decide(req, ctx)  → deny(reason) | ask(reason) | auto            (§6.3)
    ▼
 PaymentQueue.enqueue(deviceId, req)   — one payment in flight per device; reserve amount (CH4)
    ▼
+its turn: re-read site rule + receipts, decide() again, persist Receipt — one step, locked across tabs (D39)
+   ├─ now 'ask' → Approver UI, then queue again     ├─ now 'deny' → stop, nothing signed
+   ▼
 persist Receipt{status:'signing'}  →  Signer.sign(req)  →  persist SignedPayment on the receipt   (B8, CH7)
    ▼
 adapter.buildRetry(req, signed) → fetch(url, retryInit)
    ├─ 2xx                 → parseReceipt → status 'settled' → release reservation, refresh cap usage (E4)
-   ├─ 402 w/ new price     → status 'failed:price_changed' → re-ask with the new request; never silently pay more (E10)
+   ├─ 402 w/ new price     → status 'unknown' (price_changed) → re-ask with the new request; never silently pay more (E10)
+   ├─ any other refusal    → status 'unknown' → the chain decides; the site's word is no proof (D39)
    ├─ settled but non-2xx  → status 'paid_not_delivered' (E11)
    └─ network error after send → status 'unknown' → reconcile by tx hash or signature nonce (D32); retries resend the SAME signed payload (CH7)
 ```
@@ -314,6 +318,7 @@ interface Platform {
   logger: Logger;             // never keys, signatures or full auth entries
   now(): number;
   openUrl(url: string): void; // open the PWA for pairing
+  exclusive?<T>(name: string, work: () => Promise<T>): Promise<T>; // one tab at a time (PWA: Web Locks, D39)
   fetch: typeof fetch;
 }
 ```
@@ -712,6 +717,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D36 | A backup passkey has an owner rule of its own, plus a recovery link |
 | D37 | Agents and developers come first |
 | D38 | MPP charge through `mppx` and our facilitator |
+| D39 | Site limits are claimed at signing time, and only the chain can say "not paid" |
 
 ---
 
