@@ -512,7 +512,7 @@ Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, wh
 - `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
 - Runs from source through `tsx`; state in two 0600 files (D35).
 - `stellar-pay balance | limits | history`.
-- Installed as an executable named `stellar-pay`, so `stellar pay …` works if the Stellar CLI resolves `stellar-<name>` plugins on PATH **[VERIFY plugin convention]**.
+- Installed as an executable named `stellar-pay`, so `stellar pay …` works too: the Stellar CLI runs any `stellar-<name>` program on PATH (checked with CLI 28.1.0, spike notes 2026-12-25).
 
 ### 8.4 P2 (not in the MVP repo): SDK and `window.stellarPay`
 A `payFetch()` helper for apps and an injected provider for in-page payments. Deferred because they need cross-origin security work (E8, E15) and a messaging bridge. Kept in the roadmap.

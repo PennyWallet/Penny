@@ -297,3 +297,10 @@ Not part of the day 1 spike (P1).
 - F1 wallet created and funded; F2 the same code in both windows, extension connected; F3 article after asking, `b3cd9bc60ee442bdf65af8ec9906371fbcda9c91effbfb7da05abf5e99c04dfa`; F4 second article with no window, `5b4a5de99bbd860d79f41f6073e382b58bd431c77a004c1866018c381968f9ff`; F5 the 0.25 file after asking, `d96532cd763e2ea7416b7ed8dfb45d4ed321271630fc9bf11bf53a20bfd2e28b`; F7 extension revoked in **Devices**, next article stayed at 402, nothing was paid and the popup says it was disconnected. 128 s in all.
 - F6: the greedy site was refused at page 12 after 0.99 of 1.00 USDC (balance 2.00 to 1.01), in a second profile whose wallet was made by the script. Over the daily limit: `pnpm test:integration` on the same copy, refused on-chain.
 - Found and fixed: the README didn't say the passkey needs a name; "+2.00 USDC arrived" stood next to a 0.00 balance for 402 and 432 ms (after the fix the new balance shows with it, two runs); the Devices page misnamed the extension's connect button.
+
+## 2026-12-25 · V6 answered: `stellar pay` works as a Stellar CLI plugin
+- With a link named `stellar-pay` to `apps/cli/bin/stellar-pay.mjs` on PATH, Stellar CLI 28.1.0 lists `pay` in `stellar plugin ls`. `stellar pay --help` shows our help, and `stellar pay --local balance` on an unpaired terminal prints our message and passes on exit code 3.
+- No payment was made this way, and it wasn't tried with CLI 30.0.1.
+
+## 2026-12-25 · R9.10: live web app redeployed from `ebfeef6`
+- Seven pages answer 200, the new bundle has today's fixes and only live addresses, with no secret-shaped or mainnet strings. The home, create-wallet and devices pages and the shops page were opened in a test Chromium: they render, and the only browser error is the shops' missing `favicon.ico`. No wallet was created and nothing was paid.
