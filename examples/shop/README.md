@@ -7,7 +7,7 @@ npm install
 PAY_TO=G...your-testnet-address npm start
 ```
 
-`PAY_TO` needs a USDC trustline. How it works, limits and paying it: [`docs/accept-penny.md`](../../docs/accept-penny.md).
+`PAY_TO` needs a USDC trustline. For how it works, its limits and how to pay it, see [`docs/accept-penny.md`](../../docs/accept-penny.md).
 
 | Variable | Default |
 |---|---|

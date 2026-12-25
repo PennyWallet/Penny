@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 4 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 3 / 8 | 42 / 44 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **89 / 94** | **50 / 57** | |
+| 9. Submission | Dec 28–29 | 3 / 8 | 43 / 45 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **89 / 94** | **51 / 58** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -296,6 +296,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.50** `P1` **(User asked, 2026-12-25)** `pnpm lint` passes after `pnpm build` (it checked the generated shops bundle: 306 errors), and `contracts/site-budget` and the submission text say what is true · Evidence: `eslint.config.js` ignores `.vercel` (the user's OK); build then lint exits 0; `contracts/site-budget/README.md` says it is a placeholder
 - [x] **R9.51** `P1` **(User asked, 2026-12-25)** README in all five repos matches the code · Evidence: Penny-core#36, Penny-web#27 and #28, Penny-extension#18, Penny-merchants#32; labels, routes, limits and links checked against the code
 - [x] **R9.52** `P1` Repeat the full testnet run after R9.49 with nothing dropped on purpose, beside a monitor of four unrelated services · Done when: `pnpm test:integration` passes all 23 steps twice in a row · Evidence: two in a row passed on 2026-12-25 (revokes `76fd05eb58bd97c6594208941f2bdc016a23a6d5f7f07084b155615e1c6348cf` and the next run's). During the second, the whole connection went down for about a minute (Google and GitHub too) and the run still passed. Before these, two runs stopped at the revoke step in longer outages, and `/relay` said "It may still go through"; it no longer says "failed"
+- [x] **R9.53** `P1` **(User asked, 2026-12-25)** The READMEs read plainly: less bold, no repeated claims, every fact kept · Evidence: eight READMEs edited in the hub and all four component repos; a script compared numbers, links, code and headings with the previous versions and found none lost. The fixture READMEs were left alone (recorded evidence)
 
 ---
 
@@ -321,6 +322,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-25 | Claude (as Teescom) | R9.53 (new, done) | The user asked for plainer wording in every README: eight edited across the five repos, no facts changed |
 | 2026-12-25 | Claude (as Teescom) | R9.22, R9.47 (done); R9.45, R9.46, R9.49 (evidence) | The user said "Redeploy both": live shops and web app redeployed from `0e8b5d0`. A new wallet was made and paid with x402 and MPP on the live sites; the live faucet refilled itself for the first time |
 | 2026-12-25 | Claude (as Teescom) | R9.49–R9.52 (new, done) | The user said "Fix all three" after an audit against the hackathon page: dropped testnet calls are repeated safely (D42), lint passes after a build, two outdated docs corrected. Then "update all the Repo README". Nothing redeployed |
 | 2026-12-25 | Claude (as Teescom) | R9.48 (done) | The example shop can be paid from the web wallet, proven on testnet; the seller guide has the code to copy and the pay link. Nothing redeployed |
