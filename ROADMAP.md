@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 0 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 7 / 8 | 0 / 0 | 🟡 Integration green (R7.02); security pass done (R7.05); speed measured but over target (R7.04 → R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 3 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 2 / 8 | 18 / 22 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
-| **Total** | | **83 / 94** | **22 / 35** | |
+| 9. Submission | Dec 28–29 | 2 / 8 | 19 / 23 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel (R9.10, check left); fresh-clone test, freeze and submission left |
+| **Total** | | **83 / 94** | **23 / 36** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -274,6 +274,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.28** `P1` Toolbar icon for the extension: the manifest has none, so Chrome shows a grey letter P. The user took the web app for the extension during the Chrome checks · Done when: the Penny mark shows in Chrome's toolbar · Progress: icons at 16, 32, 48 and 128 px in `apps/extension/public/icon/`; the built manifest lists them and nothing else changed · Evidence: Penny-extension PR 11; the user reloaded the extension in Chrome and reported "icon ok" (2026-12-25)
 - [x] **R9.29** `P1` Bug: the extension's approval window always said "You haven't paid this site before", whatever the reason, because the worker sent a sentence where the window expects a code. Found in the drain run · Done when: the window gives the real reason · Evidence: Penny-extension PR 12; `approvals.test.ts` (4 cases that fail without the fix); seen in the test Chromium: "This site was paid automatically a moment ago"
 - [x] **R9.30** `P1` The greedy-site demo's unpaid pages offered "Pay with Penny", which opens the web app and ends the loop before any limit · Done when: those pages only tell the visitor to answer the extension · Evidence: Penny-merchants PR 25; `drain.test.ts`; the loop still asks and stops in the test Chromium
+- [x] **R9.31** `P1` Bug: in the live extension build every approval ended at once, so nothing could be approved; the build carried React's development mode · Done when: the live build pays on the live shop · Evidence: Penny-extension PR 13; `approvals.test.ts`; on testnet `8ddd62f7…5347` and `5700e573…138f` (spike notes 2026-12-25). Left for R9.03: pairing it through the live web app by hand
 
 ---
 
@@ -299,6 +300,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-25 | Claude (as Teescom) | R9.31 (new, done); R9.10 (progress) | Shops redeployed with the greedy-site page (user OK). The live check found the live extension build couldn't approve payments; fixed and paid on the live shop |
 | 2026-12-25 | Claude (as Teescom) | R6.08 (done) | The user ran the greedy site in Chrome: the extension paid six pages, then refused at the site limit. Every P0 extension task is done |
 | 2026-12-25 | Claude (as Teescom) | R9.30 (new, done); R6.08 (progress) | The user's greedy-site run was paid mostly by the web app, so the limit wasn't reached; took the web app button off those pages |
 | 2026-12-25 | Claude (as Teescom) | R4.11, R9.29 (done; R9.29 new); R6.08 (progress) | Greedy-site demo at `/drain` (user asked for it): Penny paid 0.99 USDC, then refused. The run showed the approval window always gave the same reason; fixed |
