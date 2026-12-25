@@ -104,7 +104,7 @@
 - ~~WebCrypto key~~ **Answered: yes**, via the kit's `AuthDigestSigner` callback. The kit's storage must be persisted (IndexedDB) or `connectWallet` throws `WalletProvenanceError`.
 - ~~Header names~~ **Answered:** x402 v2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE`.
 - ~~DNR header injection~~ **Answered: works** with the merchants: the user's Chrome run paid the article through a single-use header rule + reload (`8c4fc7fd…c540`); no viewer fallback needed.
-- Stellar CLI `stellar-<name>` plugin resolution (P1).
+- ~~Stellar CLI `stellar-<name>` plugin resolution~~ **Answered: works** (CLI 28.1.0): with `stellar-pay` on PATH, `stellar pay …` runs it.
 
 ## Commands
 - `pnpm run setup` → works on an empty testnet: keys, friendbot, trustlines, faucet USDC, contract checks, TTLs, `.env`
