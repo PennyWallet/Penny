@@ -110,6 +110,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 |---|---|
 | `pnpm test` | Unit tests for every package (no network) |
 | `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
+| `pnpm build` | Production builds of the web app, the extension (local and live) and the shops. CI runs it on every pull request |
 | `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey |
 
 ## What's real and what isn't
@@ -122,7 +123,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | Auto-pay limit (0.10), trusted sites (30 days), ask again within 10 s, mute after 3 rejections, 1 USDC per site per day | **In Penny's client** (same checks in every surface), not on-chain |
 | x402 payments | **Real**: the official `@x402/stellar` scheme, settled by the demo's own facilitator running in the merchants server |
 | Fees | Paid by the demo server (`/relay` sponsors wallet transactions; the facilitator pays settlement). You never need XLM |
-| USDC | **Testnet USDC** from Circle's testnet issuer, bought on the testnet DEX by `setup` and handed out by the demo faucet. It has no value |
+| USDC | **Testnet USDC** from Circle's testnet issuer, bought on the testnet DEX by `setup` and handed out by the demo faucet, to Penny wallets only: 2 USDC each, at most 30 claims an hour for everyone together. It has no value |
 | Merchants | **Demo shops**, on the live site and run locally (articles, answers and a file). No real publisher |
 | MPP (Machine Payments Protocol) charges | **Real**, from the command line, web app and extension, **at shops set up like ours**. A shop on Stellar's official MPP package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet. The official `mppx` library handles the messages and our facilitator checks and settles the transfer ([Decision D38](Decision.md)). Live on the demo shops since 2026-12-25 |
 | The answers sold at `/ai/answer` | **Written in advance.** No AI model runs, and every response says so |
@@ -179,6 +180,7 @@ page ──402──▶ Penny core: parse → check asset by contract ID → dec
 ```
 - Every surface uses the same `@penny/core`: protocol parsing, the payment decision, signing and receipts. The apps only draw screens.
 - Each payment is signed **once**, after approval, and the signed payload is saved before it's sent. A retry resends it rather than signing again, so a flaky network can't charge you twice.
+- One case can still charge twice: a shop refuses your payment, then asks a new price, and you approve it. The shop could use the first payment too, until it expires (up to 2 minutes). Penny counts both toward the site's budget and checks the chain. On the command line, `--yes` approves the new price by itself when it's within `--max`.
 - In browsers, device keys are non-extractable WebCrypto keys in the browser's own storage; the command line keeps its key in a file only you can read. The passkey is used only in the web app, to create the wallet and to add or revoke devices.
 
 Details: [`ARCHITECTURE.md`](ARCHITECTURE.md) (design), [`FLOW.md`](FLOW.md) (how keys, approvals and payments move), [`Decision.md`](Decision.md) (why each choice), [`docs/security-pass.md`](docs/security-pass.md) (checks against our own rules).

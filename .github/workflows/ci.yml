@@ -25,6 +25,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # After lint and tests: they shouldn't look at build output. Proves the web app, extension and shops bundle (R9.41).
+      - run: pnpm build
       # `if … then exit 1`, not `! grep`: bash -e ignores a failing `!` command, so a match never failed (X5).
       - name: Constraints greps
         run: |

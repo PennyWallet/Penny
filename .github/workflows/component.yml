@@ -40,6 +40,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # After lint and tests: they shouldn't look at build output. Proves the web app, extension and shops bundle (R9.41).
+      - run: pnpm build
       # Pinned release, verified against the published checksums, like the hub's ci.yml (Decision X1).
       - name: Secret scan (gitleaks CLI)
         env:

@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D39 |
+| Architecture and security patterns | D1–D40 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -376,6 +376,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D40. The faucet pays only real Penny wallets, 30 claims an hour in all (2026-12-25, R9.40, approved by the user)
+- **Context:** the limit was per wallet, and a made-up address counts as a new wallet, so a script could empty the faucet (reproduced with a fake chain in the pre-launch review). Each refill (D33) would then burn its test XLM too.
+- **Choice:** before paying, the faucet reads the address's contract entry and pays only if it runs the pinned account WASM. All wallets together get at most 30 claims in any 60 minutes, counted from the faucet's own on-chain payments and this instance's memory (D29).
+- **Why these:** a real wallet costs a `/relay` transaction, which is already limited to 20 a minute. 30 an hour is well above real use, and a full day of it costs about 700 of the faucet's 10,000 or so test XLM.
+- **Trade-offs:** someone who makes 30 wallets an hour can still keep others waiting; they get a clear message and a time. Instances can overshoot by a claim or two, because Horizon lags a few seconds. Someone else's contract that copies the same WASM is accepted.
+- **Rejected:** *limits by IP address* (whole offices share one, and it's easy to change); *a captcha* (a new service, and scripts are Penny's users).
+- **Revisit if:** real visitors see "paid its limit for this hour".
 
 ## D39. Site limits are claimed at signing time, and only the chain can say "not paid" (2026-12-25, approved by the user the same day)
 - **Context:** a pre-launch review reproduced three faults with fake shops. (1) 30 requests at once from a trusted site were all judged on the same old numbers: 22 were paid without asking, past the 1 USDC site budget and the 10-second rule. (2) A site could keep a signed payment and answer 402; Penny recorded `failed`, which doesn't count toward the site's budget. (3) After a redirect to another site, the paid request carried the caller's `Authorization` and other headers there.

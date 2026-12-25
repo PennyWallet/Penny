@@ -67,6 +67,7 @@ Use **pnpm** only (no npm or yarn). Node 22.13+ (pnpm 11 needs it).
 | Unit tests (all) | `pnpm test` |
 | Unit tests (one package) | `pnpm --filter @penny/core test` |
 | Testnet integration run (needs `.env`) | `pnpm test:integration` |
+| Production builds (web app, extension, shops) | `pnpm build` |
 | Type check | `pnpm typecheck` |
 | Lint and format | `pnpm lint` · `pnpm format` |
 | Pay from the terminal (after `login`; add `--local` for `pnpm demo`) | `node apps/cli/bin/stellar-pay.mjs pay <url> --yes` |

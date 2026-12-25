@@ -25,6 +25,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 
 ### Fixed
 
+- The demo faucet pays only real Penny wallets, at most 30 claims an hour in all, so made-up addresses can't empty it.
 - Many requests at once from a trusted site could pass the site's daily budget and the 10-second rule; both are now checked again right before signing, across tabs too.
 - A payment a site says it refused is now "Checking" until the chain shows what happened, and counts toward that site's budget meanwhile.
 - After a redirect to another site, Penny no longer sends that site the caller's login or API key.
