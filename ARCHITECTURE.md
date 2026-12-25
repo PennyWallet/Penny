@@ -239,7 +239,7 @@ Checks in order; the first match wins.
 | 12 | otherwise | `auto` |
 
 - `ctx.reserved` = sum of amounts queued or in flight for this device (CH4).
-- `capRemaining` comes from the on-chain policy read (cached 15 s): the policy's `spending_history` entries with `ledger_sequence + period_ledgers >= currentLedger` (rolling window, boundary counted), not `cached_total_spent`. If usage can't be read (B9), it's estimated from local receipts and the UI labels it "estimated." The chain has the final say either way.
+- `capRemaining` comes from the on-chain policy read (cached 15 s): the policy's `spending_history` entries with `ledger_sequence + period_ledgers >= currentLedger` (rolling window, boundary counted), not `cached_total_spent`. `currentLedger` is the ledger that same read was answered at, so it needs no second call (R7.07). If usage can't be read (B9), it's estimated from local receipts and the UI labels it "estimated." The chain has the final say either way.
 - `siteSpentToday` comes from local receipts for that origin.
 - `ask` is never auto-approved. The approval sheet offers a checkbox "Trust this site for 30 days."
 - After **3 rejections** from one origin within an hour, the site is muted for 1 hour (no popups; extension badge only).
