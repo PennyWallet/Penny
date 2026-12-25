@@ -43,6 +43,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 | | Evidence |
 |---|---|
 | Passkey wallet created, fees sponsored | `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a` |
+| On the live site, by hand: new wallet, test funds, article paid, in 85 seconds | `37d776b4ec87049f4b96fbf8c7ffaca9de9b98362990569f35c40e90622f69b3` |
 | Device key pays an article through x402 | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Over-limit payment fails **on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | A script pays with `stellar-pay --yes`, no prompt | `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
