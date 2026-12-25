@@ -67,7 +67,7 @@ pnpm demo
 Already cloned without `--recurse-submodules`? Run `git submodule update --init --recursive`.
 
 ### Try it in the web app
-1. Open <http://localhost:5173>, choose **Create wallet**, and confirm with your passkey. The fees are paid for you.
+1. Open <http://localhost:5173>, choose **Create a wallet**, then **Create wallet with a passkey**, and confirm. The fees are paid for you.
 2. Choose **Get test funds**. The demo faucet sends 2 testnet USDC.
 3. Open <http://localhost:8787> and pick an article or file. Its **Pay with Penny** link opens the web app's payment sheet; approve, and the content opens.
 4. In **Devices**, you can see the web app's own limit and revoke a device.
@@ -92,7 +92,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 |---|---|
 | `pnpm test` | Unit tests for every package (no network) |
 | `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
-| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.10 USDC/day limit, pays the article, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey |
+| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey |
 
 ## What's real and what isn't
 | | Status |

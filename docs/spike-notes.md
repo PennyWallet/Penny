@@ -284,3 +284,10 @@ Not part of the day 1 spike (P1).
 - Transactions after the fix: `7a6035adc54ad9b63f9707e4d231d62445b9eafa01e842cceff1087917dae75e`, `b80084e9abf69e1543f675208f878b664d72839f5454fe0ba3082c1c228612f7`, `f7c6d6a5a3781d171452c960efdbaf0ae7cce6681a626d7d71a9fb0c0775b5a5`, `4b7041e4bf8be92eb4490fb186e479a1adec099b80636ce44c881b3c37721f25`.
 - `pnpm test:integration` with the change: all steps passed, including the over-the-limit and removed-device refusals on-chain. Wallet `CCV2KRWBHCXGK5AYLZ5KDFXJAQY4ZDJ7MILSVIZA47BJMRGWFQFZCH54`.
 - **Not done, needs the user's OK:** the two ledger reads for the signature's expiry (about 1.3–2 s) could run earlier, alongside the other checks. That touches the signing flow (Constraints §3.1).
+
+## 2026-12-25 · R9.03: a fresh copy, from the README only
+- New folder on the same Mac (not a clean machine: pnpm's download cache and Node were already there). Clone of `cbd65c8` with submodules 9 s, `pnpm install` 6 s, `pnpm run setup` with new keys 62 s, `pnpm demo` up in 6 s with `/health` all ok. `pnpm test`, `pnpm typecheck` and `pnpm lint` pass; the tree stays clean.
+- `pnpm test:integration` against it: all steps passed. Wallet `CDXDW6GBXNXOWQ6HF2TD4RE5FSYLGS2MD5Z6QOPWSN7KNSI5J3VOMJQI`, article `a89795506fbb9a0c684bf0c6bd84056743d82504818f393bead7d032dfb7f1ab`, over the limit and removed device refused on-chain.
+- Its extension build in a test Chromium (software passkey; the script stood in for the approve page) paired and made three payments: approved, automatic (`942961ce80b969f2e6ee4cb287b3cc5e0b9b35d7555834a512ee47047f1c687e`) and the 0.25 file (`18528ac495835cfc623e6b1ddd39b509e968cb15c7de5fe52a3be47256a9a01f`).
+- **Wrong in what a newcomer reads, fixed:** the README's button name for creating a wallet and the integration run's daily limit (0.20, not 0.10); and an unpaired terminal used with `--local` was told to run `stellar-pay login`, which pairs with the live site (R9.32).
+- Not done in this copy: F1-F7 by hand with a real passkey in Chrome.

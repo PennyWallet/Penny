@@ -16,6 +16,10 @@ const LIVE = {
   RELAYER_URL: 'https://penny-shops.vercel.app/relay',
 };
 
+/** What to type to pair. Without `--local` it would pair with the live site instead of the local one. */
+export const loginCommand = (local: boolean): string =>
+  local ? 'stellar-pay --local login' : 'stellar-pay login';
+
 export function loadConfig(env: NodeJS.ProcessEnv, local: boolean): PennyConfig {
   const example = parseEnv(readFileSync(new URL('../../../.env.example', import.meta.url), 'utf8'));
   const values: Record<string, string | undefined> = { ...example, ...(local ? {} : LIVE) };

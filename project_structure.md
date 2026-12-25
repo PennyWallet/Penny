@@ -340,7 +340,7 @@ apps/cli/
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
    ├─ approver.ts                 # TTY prompts; --yes / --max
    ├─ qrcode-terminal.d.ts        # types the package lacks
-   └─ approver.test.ts, file-store.test.ts, login.test.ts
+   └─ approver.test.ts, config.test.ts, file-store.test.ts, login.test.ts
 ```
 
 ---
