@@ -18,6 +18,8 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Backup passkey with a recovery link, and a list of every passkey and device on the wallet, with a way to remove them.
 - Any testnet x402 shop can use Penny's facilitator; seller guide and example shop.
 - Measured costs, pricing ideas and the list of blockers before real money.
+- `stellar pay` works as a Stellar CLI plugin when `stellar-pay` is on the PATH.
+- A clone without its submodules fetches them on the first `pnpm install`.
 - Checks on pull requests in every component repo, and a private form for security and conduct reports.
 
 ### Fixed

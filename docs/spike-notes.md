@@ -304,3 +304,9 @@ Not part of the day 1 spike (P1).
 
 ## 2026-12-25 · R9.10: live web app redeployed from `ebfeef6`
 - Seven pages answer 200, the new bundle has today's fixes and only live addresses, with no secret-shaped or mainnet strings. The home, create-wallet and devices pages and the shops page were opened in a test Chromium: they render, and the only browser error is the shops' missing `favicon.ico`. No wallet was created and nothing was paid.
+
+## 2026-12-25 · R8.02, R9.37: a payment through `stellar pay`
+- A copy of the integration run that starts the terminal with `stellar pay …` (Stellar CLI 28.1.0, `stellar-pay` linked on PATH) instead of our program directly: paired by `0ed523c6507a6fe0ceb3cabfd692cdd3207ddb2deaa75b124a03075d5de333ce`, paid the article with `--yes` in `4d2c722f28908a621f3fd2836e578c1c258fb9cced25e26e724a42c268915e4a`, and passed on exit code 3 for a price above `--max`. The whole run passed. The passkey was a software one.
+
+## 2026-12-25 · R9.35: a clone without `--recurse-submodules`
+- Before: `pnpm install` stopped at `ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`. Now the first install fetches the four component repos and asks for a second `pnpm install`, which works. pnpm lists the workspace before our script runs, so one install can't do both. A copy without git history (like a ZIP) stops with the clone command.

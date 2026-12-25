@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 0 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 3 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 3 / 8 | 22 / 25 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **89 / 94** | **26 / 38** | |
+| 9. Submission | Dec 28–29 | 3 / 8 | 26 / 29 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **89 / 94** | **30 / 42** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -277,6 +277,10 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.31** `P1` Bug: in the live extension build every approval ended at once, so nothing could be approved; the build carried React's development mode · Done when: the live build pays on the live shop · Evidence: Penny-extension PR 13; `approvals.test.ts`; on testnet `8ddd62f7…5347` and `5700e573…138f` (spike notes 2026-12-25). Left for R9.03: pairing it through the live web app by hand
 - [x] **R9.32** `P1` Bug: with `--local`, an unpaired terminal was told to run `stellar-pay login`, which pairs with the live site · Done when: the hint keeps `--local` · Evidence: `apps/cli/src/config.test.ts`; run by hand both ways 2026-12-25
 - [x] **R9.33** `P1` Bug: after **Get test funds** the wallet page said the money arrived next to the old balance · Done when: both show together · Evidence: Penny-web PR 21; measured before (0.4 s gap, twice) and after (no gap, twice), spike notes 2026-12-25
+- [x] **R9.34** `P1` **(User asked, 2026-12-25)** Public texts claimed MPP payments, which aren't built (component READMEs, organization profile, GitHub descriptions) · Done when: they say x402 only · Evidence: Penny-core PR 33, Penny-web PR 22, Penny-extension PR 14, Penny-merchants PR 26, the profile repo's PR
+- [x] **R9.35** `P1` **(User asked, 2026-12-25)** A clone without submodules failed with an unclear error · Done when: the first install fetches them and says what to do · Evidence: `scripts/ensure-submodules.mjs`; tried on fresh clones and a copy without git (spike notes 2026-12-25)
+- [x] **R9.36** `P1` **(User asked, 2026-12-25)** The web app's first page speaks to agent developers (D37) and no longer says daily limits can be lowered, which isn't built (R8.04) · Done when: merged and checked at desktop and phone size · Evidence: Penny-web PR 22; not on the live site until the next redeploy
+- [x] **R9.37** `P1` **(User asked, 2026-12-25)** README compares Penny with similar projects and documents `stellar pay` as a Stellar CLI plugin · Done when: both in the README, and a payment made through the plugin · Evidence: tx `4d2c722f…5e4a` (spike notes 2026-12-25)
 
 ---
 
@@ -302,6 +306,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-25 | Claude (as Teescom) | R9.34–R9.37 (new, done) | Audit against the hackathon's rules, first five findings fixed: no more MPP claims, a plain clone fetches its missing parts, the home page and README lead with agents, similar projects are named, and `stellar pay` paid on testnet |
 | 2026-12-25 | Claude (as Teescom) | R9.10 (evidence); R9.02 (progress) | Live web app redeployed from `ebfeef6` (user OK) and its pages checked. The last open spike question is answered: `stellar pay` works as a Stellar CLI plugin |
 | 2026-12-25 | Claude (as Teescom) | R9.03 (done); R9.33 (new, done) | F1–F7 run through the real pages of a fresh copy with a simulated passkey. One balance glitch and two wording mistakes fixed |
 | 2026-12-25 | Claude (as Teescom) | R9.03 (progress); R9.32 (new, done) | A fresh copy set up from the README pays on testnet. Two README details and the terminal's pairing hint fixed. The steps by hand are left |

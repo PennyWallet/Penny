@@ -377,6 +377,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 │  └─ contract-exists.test.ts
 ├─ demo.ts                        # [P0] `pnpm demo [--env f] [--no-extension]`: starts merchants, prints /health, builds the extension, starts the PWA, prints URLs
 ├─ integration.ts                 # [P0] scripted testnet run (pnpm test:integration): wallet, device, faucet, x402, over-cap and revoked refused on-chain; prints tx hashes
+├─ ensure-submodules.mjs          # runs before `pnpm install`: fetches the component repos if the clone lacks them (plain JS, nothing installed yet)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)
    ├─ 09-pennyfetch.ts            # R3.18: createPenny().fetch pays the real article route on testnet (core key store, decide, sign once)
