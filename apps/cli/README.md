@@ -1,6 +1,6 @@
 # stellar-pay
 
-Lets a script or an AI agent pay x402 pages on **Stellar testnet**, up to **1 USDC a day**. The chain enforces that limit, not this program, and you can switch the terminal off from the web app.
+Lets a script or an AI agent pay x402 and MPP pages on **Stellar testnet**, up to **1 USDC a day**. The chain enforces that limit, not this program, and you can switch the terminal off from the web app.
 
 From the hub's folder, after `pnpm install`:
 

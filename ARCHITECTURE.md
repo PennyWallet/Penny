@@ -70,7 +70,7 @@
 | Smart accounts | `smart-account-kit` **0.11.x**; account WASM `stellar-accounts v0.8.0` (`c514d35e…`); v0.8.0 spending-limit policy | Testnet IDs are in the kit's `docs/deployments-stellar-accounts-0.8-*.md` |
 | Fee sponsoring | **Our own sponsor at `/relay` in `apps/merchants`** (D24): the kit's `{func, auth}` submitted with a server-held fee key; deploys of the account WASM and calls into it only | Sponsor key stays server-side |
 | x402 | `@x402/stellar` plus the x402 v2 client and server packages; facilitator: **our own, in `apps/merchants`** (official scheme, raised fee ceiling, policy event allowed; D23) | |
-| MPP | `@stellar/mpp`, `mppx` | Charge intent, **pull** mode, sponsored path |
+| MPP | `mppx`, and `@stellar/mpp`'s charge schema (D38) | Charge intent, **pull** mode, sponsored path |
 | Network | Stellar **testnet**, Protocol 30, RPC `https://soroban-testnet.stellar.org` | |
 | Asset | Testnet **USDC** SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` | Issuer `GBBD47IF…FLA5` |
 | PWA | **Vite + React 19 + TypeScript**, `vite-plugin-pwa`, Tailwind, TanStack Query | |
@@ -130,7 +130,7 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - **Revoke** = remove the `dev:<id>` rule, signed by the passkey in the PWA.
 - **No passkey payment path** (CH2). Payments over the cap are denied; the user raises the cap in the PWA.
 - **[VERIFY]** Spending-limit policy semantics: period unit (ledgers or seconds), whether usage is readable (for the cap meter, B9), and that it counts a SAC `transfer` inside auth entries submitted by a third party. **Answered 2026-12-21 (spike notes V2):** period in ledgers (17280 = 1 day, rolling); usage readable via `get_spending_limit_data`; counts facilitator-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
-- **[VERIFY]** The facilitator and MPP server accept a **C-address payer** with smart-account signatures (B1), and resource fees are simulated correctly (B2). **Answered 2026-12-21 (spike notes V1):** x402 yes, but the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). MPP 0.7.1 no; MPP moved to P1 (D22).
+- **[VERIFY]** The facilitator and MPP server accept a **C-address payer** with smart-account signatures (B1), and resource fees are simulated correctly (B2). **Answered 2026-12-21 (spike notes V1):** x402 yes, but the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). MPP 0.7.1 no; MPP moved to P1 (D22), then built without it (D38).
 - **Fallback ladder if B1/B2 fail:** (1) device rules use `Delegated(G-address)` signers; (2) if that also fails, each device key becomes a plain G-account "pocket" funded with a small float from the smart account, so the float size is the limit. The README must say which one shipped.
 
 ### 5.2 What a payment looks like on-chain
@@ -206,9 +206,9 @@ interface ProtocolAdapter {
 
 | | x402 (v2) | MPP (charge, pull) |
 |---|---|---|
-| Detect | 402 plus x402 payment requirements (v2 `PAYMENT-REQUIRED` header; v1 JSON body as fallback; verified in spike notes V4) | 402 plus `WWW-Authenticate: Payment …` challenge **[VERIFY with `mppx`]** |
-| Select option | First `accepts[]` entry where network = `stellar:testnet`, asset contract = USDC SAC, scheme = `exact` | Challenge where the method is Stellar charge and currency = USDC SAC |
-| Sign | Soroban auth entry for `transfer` | Soroban auth entries (pull mode); server rebuilds and sponsors |
+| Detect | 402 plus x402 payment requirements (v2 `PAYMENT-REQUIRED` header; v1 JSON body as fallback; verified in spike notes V4) | 402 plus `WWW-Authenticate: Payment …` challenge (verified in spike notes, R8.07) |
+| Select option | First `accepts[]` entry where network = `stellar:testnet`, asset contract = USDC SAC, scheme = `exact` | Stellar `charge` challenge on testnet, currency = USDC SAC, `feePayer: true`, accepts a signed transaction (D38) |
+| Sign | Soroban auth entry for `transfer` | Same auth entry (pull mode); the server's facilitator rebuilds, sponsors and settles it (D38) |
 | Retry | Payment payload header | `Authorization: Payment …` credential |
 | Receipt | Settlement response header → transaction hash | `Payment-Receipt` → reference / transaction hash |
 | No match | `NO_COMPATIBLE_OPTION`, listing the networks and assets offered (E7) | same |
@@ -472,7 +472,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes settled a
 **Source of truth:** balance, device rules, caps and cap usage come **from the chain**. Receipts, site rules and settings are **local per surface**. No server database.
 
 ### 7.3 Merchant server (in memory)
-- `invoices`: `nonce → { amount, payTo, expiresAt, paid }`, for MPP replay protection if `@stellar/mpp` doesn't already handle it.
+- No MPP invoice store: offers are signed with `MPP_SECRET_KEY`, and a used credential fails on-chain because its nonce is spent (D38).
 - `faucetClaims`: `walletAddress → lastClaimAt`; **2 USDC per claim**, one claim per 10 minutes per wallet (B13). Also checked against the faucet's own payments on-chain, which every server instance shares (D29); `/relay`'s 20 per minute works the same way.
 
 ---
@@ -521,7 +521,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | Route | Protocol | Price | Content |
 |---|---|---|---|
 | `GET /article/:slug` | x402 (Penny's facilitator in merchants, D23) | 0.05 USDC | HTML article (auto-pays once the site is trusted) |
-| `GET /ai/answer?q=` | MPP charge (pull, sponsored) | 0.02 USDC | JSON answer (canned or a small model; labeled in the README) |
+| `GET /ai/answer?q=` | MPP charge (pull, sponsored) | 0.02 USDC | JSON answer (a page for browsers), written in advance and labelled in every response |
 | `GET /files/:id` | x402 | 0.25 USDC | File download (over the auto-pay limit, so it always asks) |
 | `GET /drain` | none | none | Free page that explains the greedy-site demo and starts it |
 | `GET /drain/:n` | x402 | 0.09 USDC | A paid page that opens the next one a second later. The rate limit makes Penny ask, and the site budget refuses page 12 from a fresh day. Ends at page 15 for any wallet |
@@ -711,6 +711,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D35 | The command line runs from source with a file store |
 | D36 | A backup passkey has an owner rule of its own, plus a recovery link |
 | D37 | Agents and developers come first |
+| D38 | MPP charge through `mppx` and our facilitator |
 
 ---
 

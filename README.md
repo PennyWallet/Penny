@@ -4,7 +4,7 @@
 > **Unaudited.** The smart-account contracts and kits Penny builds on are new and haven't been audited.
 > Built for Stellar Hacks: Full Orbit. Progress, with evidence for every finished task: [`ROADMAP.md`](ROADMAP.md).
 
-An API or a website asks for a few cents with an HTTP **402 Payment Required** response ([x402](https://www.x402.org)). Penny pays it in **USDC on Stellar**: from a script or AI agent, a web app or a browser extension.
+An API or a website asks for a few cents with an HTTP **402 Payment Required** response ([x402](https://www.x402.org), or an [MPP](https://mpp.dev) charge). Penny pays it in **USDC on Stellar**: from a script or AI agent, a web app or a browser extension.
 
 ```bash
 stellar-pay pay https://penny-shops.vercel.app/article/hello-paid-web --yes
@@ -110,7 +110,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 |---|---|
 | `pnpm test` | Unit tests for every package (no network) |
 | `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
-| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey |
+| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey |
 
 ## What's real and what isn't
 | | Status |
@@ -124,7 +124,8 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | Fees | Paid by the demo server (`/relay` sponsors wallet transactions; the facilitator pays settlement). You never need XLM |
 | USDC | **Testnet USDC** from Circle's testnet issuer, bought on the testnet DEX by `setup` and handed out by the demo faucet. It has no value |
 | Merchants | **Demo shops** run locally (articles and a file). No real publisher |
-| MPP (Machine Payments Protocol) and the AI-answer shop | **Not built.** Moved to P1 after the day 1 spike (the MPP library didn't work with our SDK version or smart-account payers; [Decision D22](Decision.md)) |
+| MPP (Machine Payments Protocol) charges | **Real**, from the command line, web app and extension, **at shops set up like ours**. A shop on Stellar's official MPP package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet. The official `mppx` library handles the messages and our facilitator checks and settles the transfer ([Decision D38](Decision.md)). Not on the live demo yet |
+| The answers sold at `/ai/answer` | **Written in advance.** No AI model runs, and every response says so |
 | On-chain per-site budget, mobile app | **Not built** (planned, see `ROADMAP.md`) |
 | Opening your wallet from a second browser | **Yes, with a link or QR code** from Settings in the first browser (Decision D26). The new browser checks the wallet on-chain and asks for your passkey; a forged link is refused (testnet run 2026-12-22). The kit's indexer route is built too, but the shared testnet indexer has no deploy records for new wallets right now ([R5.14](ROADMAP.md)) |
 | Paying other people's x402 sites | **Only if they use a facilitator that allows the spending-limit event, such as ours**, which any testnet shop can use ([guide](docs/accept-penny.md)). We've proven it with a separate shop of our own; no outside seller uses it yet. Stellar's own demo refuses (`invalid_exact_stellar_payload_event_not_transfer`): the daily cap is enforced on-chain, so a payment also emits `spending_limit_enforced`, which the standard facilitator rejects. Our demo facilitator allows that one event (D23). Details: `docs/spike-notes.md` ([R9.11](ROADMAP.md)) |
@@ -144,6 +145,7 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 |---|---|
 | A device key pays an article through our facilitator | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Penny's own pipeline pays the article | `899d8dd6b227745443eda02219d9a25b85f080f179ae7290c366517956dcb80e` |
+| Penny pays an MPP charge; sending the same payment again was refused | `2694e75eda2afd5573a2dab8a095d6b1a0610d8fc79d8ef2fbe4533000695caa` |
 | A payment over the daily limit, forced past simulation, **fails on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | The same key, under the limit, succeeds (control) | `9f06e6481fcf9be858936961825554a7dac9480b1289f43277a418d4d55019ea` |
 | Wallet deployed with fees paid by `/relay` | `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a` |
@@ -192,7 +194,7 @@ The code is split across five repos, joined here as git submodules into one pnpm
 | [PennyWallet/Penny-core](https://github.com/PennyWallet/Penny-core) | `packages/` | `@penny/core` (protocols, decisions, signing, wallet) and `@penny/ui` |
 | [PennyWallet/Penny-web](https://github.com/PennyWallet/Penny-web) | `apps/web/` | The web app (PWA) |
 | [PennyWallet/Penny-extension](https://github.com/PennyWallet/Penny-extension) | `apps/extension/` | The Chrome extension (MV3) |
-| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo shops, faucet, fee sponsor (`/relay`), x402 facilitator, health check |
+| [PennyWallet/Penny-merchants](https://github.com/PennyWallet/Penny-merchants) | `apps/merchants/` | Demo shops (x402 and MPP), faucet, fee sponsor (`/relay`), facilitator, health check |
 
 ## Contributing (people and AI agents)
 - People: start with [`CONTRIBUTING.md`](CONTRIBUTING.md) (setup, where to open a pull request, ground rules) and the [Code of Conduct](CODE_OF_CONDUCT.md).

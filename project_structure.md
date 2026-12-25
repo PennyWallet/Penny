@@ -1,7 +1,7 @@
 # Project structure: Penny
 
 > The repository, file by file: what each file is for and what it may depend on.
-> Everything tagged `[P0]` exists, and so does `apps/cli`. The other `[P1]` parts (`contracts/site-budget`, the MPP adapter) are stubs. Create files where this document says they go.
+> Everything tagged `[P0]` exists, and so does `apps/cli`. The other `[P1]` parts (`contracts/site-budget`) are stubs. Create files where this document says they go.
 > If you need a file that isn't listed here, add it to this document in the same change.
 
 **Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `.github/workflows/ci.yml` (calls the hub's `component.yml`, D30) and `.githooks/commit-msg` (requires a roadmap task ID).
@@ -88,7 +88,9 @@ packages/core/
 │  │  ├─ url.ts                   # final-URL parts: origin, resource URL without query (E18), punycode display domain (E13)
 │  │  ├─ x402.ts                  # wraps @x402/stellar; no hand-rolled encoding
 │  │  ├─ x402-payment.ts          # builds the payment with the @x402/stellar client via the signing session
-│  │  ├─ mpp.ts                   # wraps @stellar/mpp + mppx (charge, pull)
+│  │  ├─ mpp.ts                   # reads MPP charge offers and receipts with mppx (sponsored pull mode, D38)
+│  │  ├─ mpp-payment.ts           # builds the MPP credential: the same signed transfer, written by mppx (D38)
+│  │  ├─ wallet-signer.ts         # the official Stellar client paying from the smart account through one signing session
 │  │  └─ *.test.ts
 │  ├─ decide/
 │  │  ├─ decide.ts                # pure decide(req, ctx) → Decision (ARCHITECTURE §6.3)
@@ -303,12 +305,13 @@ apps/merchants/
    │  ├─ index.test.tsx
    │  ├─ article.ts               # GET /article/:slug : x402, 0.05 USDC (M1); 404 before the paywall; escaped HTML
    │  ├─ article.test.ts
-   │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2, P1 per D22); canned answers, labeled
+   │  ├─ ai.ts                    # GET /ai/answer : MPP charge, 0.02 USDC (M2, D38); answers written in advance, labelled
+   │  ├─ ai.test.ts
    │  ├─ files.ts                 # GET /files/:id : x402, 0.25 USDC (M3); allowlisted types, attachment, 404 before the paywall
    │  ├─ files.test.ts
    │  ├─ qr.test.ts, relay.test.ts, rpc.test.ts
    │  ├─ qr.ts                    # R4.09: a pay link as inline SVG QR code for the index page (T28)
-   │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page; formatUsdc, payLink; paidCors (PWA origin only, GET, x402 headers)
+   │  ├─ paywall.ts               # shared x402 paywall: official middleware, priced by our USDC contract ID, our facilitator; our own 402 page (x402 and MPP); formatUsdc, payLink; paidCors (PWA origin only, GET, x402 and MPP headers)
    │  ├─ theme.ts                 # shared CSS for the demo shops: tokens, type, buttons, keyframes, reduced motion (R5.15)
    │  ├─ drain.ts                 # GET /drain : free start page; GET /drain/:n : x402, 0.09 USDC, each opens the next (M4, R4.11)
    │  ├─ drain.test.ts
