@@ -523,7 +523,8 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `GET /article/:slug` | x402 (Penny's facilitator in merchants, D23) | 0.05 USDC | HTML article (auto-pays once the site is trusted) |
 | `GET /ai/answer?q=` | MPP charge (pull, sponsored) | 0.02 USDC | JSON answer (canned or a small model; labeled in the README) |
 | `GET /files/:id` | x402 | 0.25 USDC | File download (over the auto-pay limit, so it always asks) |
-| `GET /drain` | x402 | 0.09 USDC, repeating | Demo page that tries to pay in a loop, to show the site budget and rate limit stopping it |
+| `GET /drain` | none | none | Free page that explains the greedy-site demo and starts it |
+| `GET /drain/:n` | x402 | 0.09 USDC | A paid page that opens the next one a second later. The rate limit makes Penny ask, and the site budget refuses page 12 from a fresh day. Ends at page 15 for any wallet |
 | `POST /faucet` | none | none | Sends 2 test USDC to a C-address; rate-limited |
 | `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, 2 XLM fee ceiling, 20/min |
 | `GET /facilitator/supported`, `POST /facilitator/verify`, `/settle` | x402 facilitator API | none | The same facilitator, open to any testnet shop: 20 settlements and 120 checks a minute, 1,000 XLM reserve (D34) |
@@ -669,7 +670,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D32**); library choices are **T1–T28**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D32**); library choices are **T1–T29**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|

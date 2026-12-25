@@ -85,6 +85,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 2. Click the Penny icon, then **Connect to your Penny wallet**. Check that the 6-character code in the small window matches the one the web app shows, then approve with your passkey. The extension checks on-chain that its key was really added.
 3. Open an article on <http://localhost:8787>. The page answers 402, Penny asks, you approve, and the tab reloads with the article.
 4. To let Penny pay on other sites, open the popup there and choose **Let Penny pay on this site**. The extension only sees the demo shops until you do.
+5. See a greedy site get stopped: open <http://localhost:8787/drain>. Every page takes 0.09 USDC and opens the next one. Penny asks when payments come too fast and refuses once the site reaches 1 USDC in a day. Do this last: the articles and files are on the same site, so Penny won't pay them until 24 hours have passed. These two limits are checks in Penny, not on-chain.
 
 ### Checks
 | Command | What it does |
