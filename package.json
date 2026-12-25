@@ -13,6 +13,7 @@
     "pnpm:devPreinstall": "node scripts/ensure-submodules.mjs",
     "setup": "tsx scripts/setup.ts",
     "demo": "tsx scripts/demo.ts",
+    "build": "pnpm --filter @penny/web build && pnpm --filter @penny/extension build && pnpm --filter @penny/extension build:live && pnpm --filter @penny/merchants exec node vercel-build.mjs",
     "test": "pnpm -r test",
     "test:integration": "tsx scripts/integration.ts",
     "typecheck": "pnpm -r typecheck",

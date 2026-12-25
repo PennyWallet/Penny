@@ -3,7 +3,7 @@
 > What and why: `PRD.md`. Short version for agents: `ARCHITECTURE_ESSENTIALS.md`. File-by-file layout: `project_structure.md`. Why each choice: `Decision.md`. Data flows: `FLOW.md`. Off-limits: `Constraints.md`. Tasks and status: `ROADMAP.md`.
 > **Roadmap rule:** every contribution (any commit, PR or agent turn that changes a file) must update `ROADMAP.md` in the same change: task status, evidence, new tasks, progress counts and one update-log line. See `ROADMAP.md` → "The roadmap rule".
 > Status: design for the hackathon MVP (testnet). Revised 2026-12-21 to apply the pre-mortem changes in §16 (CH1–CH11).
-> Items marked **[VERIFY]** are assumptions to confirm in the day 1 spike.
+> Items that were marked [VERIFY] have been answered; each says how, with the evidence in `docs/spike-notes.md`.
 
 ---
 
@@ -129,8 +129,8 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - Default caps: **5 USDC/day** for the PWA and extension, **1 USDC/day** for the CLI.
 - **Revoke** = remove the `dev:<id>` rule, signed by the passkey in the PWA.
 - **No passkey payment path** (CH2). Payments over the cap are denied; the user raises the cap in the PWA.
-- **[VERIFY]** Spending-limit policy semantics: period unit (ledgers or seconds), whether usage is readable (for the cap meter, B9), and that it counts a SAC `transfer` inside auth entries submitted by a third party. **Answered 2026-12-21 (spike notes V2):** period in ledgers (17280 = 1 day, rolling); usage readable via `get_spending_limit_data`; counts facilitator-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
-- **[VERIFY]** The facilitator and MPP server accept a **C-address payer** with smart-account signatures (B1), and resource fees are simulated correctly (B2). **Answered 2026-12-21 (spike notes V1):** x402 yes, but the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). MPP 0.7.1 no; MPP moved to P1 (D22), then built without it (D38).
+- Spending-limit policy, as tested on testnet (2026-12-21, spike notes V2): period in ledgers (17280 = 1 day, rolling); usage readable via `get_spending_limit_data`; counts facilitator-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
+- **C-address payers** (B1, B2), as tested on testnet (2026-12-21, spike notes V1): x402 accepts them, but the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). MPP 0.7.1 no; MPP moved to P1 (D22), then built without it (D38).
 - **Fallback ladder if B1/B2 fail:** (1) device rules use `Delegated(G-address)` signers; (2) if that also fails, each device key becomes a plain G-account "pocket" funded with a small float from the smart account, so the float size is the limit. The README must say which one shipped.
 
 ### 5.2 What a payment looks like on-chain
@@ -276,7 +276,7 @@ interface SigningSession {
 
 | Surface | Device key storage |
 |---|---|
-| PWA | WebCrypto **Ed25519 non-extractable** `CryptoKey` in IndexedDB, wired into the kit through a sign callback **[VERIFY, B10]**. Fallback: raw key in IndexedDB, stated in the README; the on-chain cap limits the damage. |
+| PWA | WebCrypto **Ed25519 non-extractable** `CryptoKey` in IndexedDB, wired into the kit through the kit's sign callback (B10, confirmed on testnet). The on-chain cap limits the damage if it's misused. |
 | Extension | Same, in the extension's IndexedDB, used only by the background service worker |
 | CLI (P1) | Ed25519 secret in `~/.config/penny/device.json`, `chmod 600`; env override `PENNY_DEVICE_SECRET` for agents |
 
@@ -478,7 +478,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes settled a
 
 ### 7.3 Merchant server (in memory)
 - No MPP invoice store: offers are signed with `MPP_SECRET_KEY`, and a used credential fails on-chain because its nonce is spent (D38).
-- `faucetClaims`: `walletAddress → lastClaimAt`; **2 USDC per claim**, one claim per 10 minutes per wallet (B13). Also checked against the faucet's own payments on-chain, which every server instance shares (D29); `/relay`'s 20 per minute works the same way.
+- `faucetClaims`: `walletAddress → lastClaimAt`; **2 USDC per claim**, one claim per 10 minutes per wallet (B13). Also checked against the faucet's own payments on-chain, which every server instance shares (D29). Only deployed Penny wallets are paid, and everyone together gets 30 claims an hour (D40); `/relay`'s 20 per minute works the same way.
 
 ---
 
@@ -508,7 +508,7 @@ Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `d
 3. Decide → approve if needed → enqueue → sign once.
 4. Install a **`declarativeNetRequest` session rule** that adds the payment header(s) to requests for that exact URL, single-use (removed after the first match or after 30 s).
 5. `chrome.tabs.reload(tabId)`. If the reloaded response is a 402 with a different price, re-ask (E10).
-How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab transport" as its `fetch`; the pipeline's one paid retry becomes the header rule + reload, and the tab's response decides the receipt. **[VERIFY] Answered 2026-12-22 (spike notes V5):** header injection on reload works with our merchants. The user's Chrome run paid the article this way (`8c4fc7fd…c540`), so the `viewer.html` fallback isn't needed. Keep it in mind for merchants that vary responses by other headers.
+How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab transport" as its `fetch`; the pipeline's one paid retry becomes the header rule + reload, and the tab's response decides the receipt. Confirmed 2026-12-22 (spike notes V5): header injection on reload works with our merchants. The user's Chrome run paid the article this way (`8c4fc7fd…c540`), so the planned `viewer.html` fallback wasn't needed and its empty page was removed (R9.42). Keep it in mind for merchants that vary responses by other headers.
 
 Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, which aren't supported yet."
 
@@ -530,7 +530,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `GET /files/:id` | x402 | 0.25 USDC | File download (over the auto-pay limit, so it always asks) |
 | `GET /drain` | none | none | Free page that explains the greedy-site demo and starts it |
 | `GET /drain/:n` | x402 | 0.09 USDC | A paid page that opens the next one a second later. The rate limit makes Penny ask, and the site budget refuses page 12 from a fresh day. Ends at page 15 for any wallet |
-| `POST /faucet` | none | none | Sends 2 test USDC to a C-address; rate-limited |
+| `POST /faucet` | none | none | Sends 2 test USDC to a deployed Penny wallet; limited per wallet and per hour (D40) |
 | `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, 2 XLM fee ceiling, 20/min |
 | `GET /facilitator/supported`, `POST /facilitator/verify`, `/settle` | x402 facilitator API | none | The same facilitator, open to any testnet shop: 20 settlements and 120 checks a minute, 1,000 XLM reserve (D34) |
 | `GET /health` | none | none | Checks RPC, facilitator, relayer, faucet balance and merchant trustlines (B12) |
@@ -718,6 +718,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D37 | Agents and developers come first |
 | D38 | MPP charge through `mppx` and our facilitator |
 | D39 | Site limits are claimed at signing time, and only the chain can say "not paid" |
+| D40 | The faucet pays only real Penny wallets, 30 claims an hour in all |
 
 ---
 

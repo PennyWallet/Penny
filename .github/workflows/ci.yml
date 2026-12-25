@@ -57,3 +57,6 @@ jobs:
             "$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --exit-code 1 "$repo"
             echo "::endgroup::"
           done
+      # Last on purpose: the checks above read our source, and bundles contain the Stellar SDK's own mainnet defaults.
+      # Proves the web app, extension and shops build (R9.41).
+      - run: pnpm build

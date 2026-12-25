@@ -262,14 +262,10 @@ apps/extension/
    │  ├─ index.html
    │  ├─ main.tsx
    │  └─ App.tsx                  # approval window (<ApprovalSheet>); one per origin
-   ├─ pair/
-   │  ├─ index.html
-   │  ├─ main.tsx
-   │  └─ App.tsx                  # pairing window: this extension's 6-character code while the PWA asks for the passkey
-   └─ viewer/
+   └─ pair/
       ├─ index.html
       ├─ main.tsx
-      └─ App.tsx                  # fallback: show paid content from a background fetch (sandboxed)
+      └─ App.tsx                  # pairing window: this extension's 6-character code while the PWA asks for the passkey
 ```
 
 No content script and no `window.stellarPay` in the MVP (P2).
