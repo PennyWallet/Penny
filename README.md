@@ -67,7 +67,7 @@ pnpm demo
 Already cloned without `--recurse-submodules`? Run `git submodule update --init --recursive`.
 
 ### Try it in the web app
-1. Open <http://localhost:5173>, choose **Create a wallet**, then **Create wallet with a passkey**, and confirm. The fees are paid for you.
+1. Open <http://localhost:5173>, choose **Create a wallet**, type a name for the passkey, choose **Create wallet with a passkey**, and confirm. Then allow this browser its daily limit. The fees are paid for you.
 2. Choose **Get test funds**. The demo faucet sends 2 testnet USDC.
 3. Open <http://localhost:8787> and pick an article or file. Its **Pay with Penny** link opens the web app's payment sheet; approve, and the content opens.
 4. In **Devices**, you can see the web app's own limit and revoke a device.
