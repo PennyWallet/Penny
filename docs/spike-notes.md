@@ -317,3 +317,9 @@ Not part of the day 1 spike (P1).
 - **Paid:** 0.02 USDC, `cc02ba01e3b78cede1526494f2e36ef3bda665483d66a605b19eed605c10e92b`, 8.9 s, balance 11.07 to 11.05. The body and `Payment-Receipt` came back with a 200.
 - **Refused, balance unchanged:** the same credential a second time (`simulation_failed`: the signature is used up); a challenge for a cheaper page (refused by `mppx`); a cheaper transaction under the right challenge (`wrong_amount`).
 - **Limit:** this needs a server like ours. A stock `@stellar/mpp` server still refuses a smart-account payer.
+
+## 2026-12-25 · R9.49, R9.52: what a dropped connection does to Penny
+- **The Stellar SDK hides drops:** `rpc.Server.getAccount` (17.4.0) answers `Account not found` for any error, a dropped connection included. Don't treat that message as proof.
+- **Before the fix:** 2 of 3 full runs from a fresh clone failed. In one, `/relay` reported a revoke as failed that had landed (`89925635950c56b374de54bc5b50af3944efabb1a46b6b24b3eef8e93aa5e2e5`).
+- **After:** all 23 steps passed with 32 reads dropped on purpose, then twice in a row normally. In the last run the test machine lost its whole connection for about a minute, Google and GitHub included, while a transaction was being confirmed, and the run still passed.
+- **Still true:** in an outage longer than the wait, `/relay` can't know the result. It says the change may still go through.

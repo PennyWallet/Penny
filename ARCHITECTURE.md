@@ -612,6 +612,7 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 | A recovery link to someone else's wallet | Refused if its passkey created a wallet of its own; the screen says to use only links you saved. Left over: a real backup passkey put on an attacker's wallet |
 | Strangers spend the facilitator's fees | Shared per-minute limits read from the chain, a reserve kept for our own shops, testnet only (D34) |
 | A request that uses the `/relay` sponsor's own authority | Refused: every auth entry must be signed by its own address (R9.45) |
+| The shared testnet RPC drops a call | The shops server repeats reads, and never signs again; an unknown result is never called failed (D42) |
 | Another site framing the wallet, or injected scripts | Security headers in `apps/web/vercel.json` (D41) |
 | Replay of a signed auth entry | Soroban auth nonces plus short expiry (≤ 120 s) |
 | Spoofed merchant text in the approval sheet | Show `displayDomain`, the full origin and `payTo`; merchant `description` styled as untrusted |
@@ -722,6 +723,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D39 | Site limits are claimed at signing time, and only the chain can say "not paid" |
 | D40 | The faucet pays only real Penny wallets, 30 claims an hour in all |
 | D41 | The wallet's security headers restrict scripts and framing, not which shops it can call |
+| D42 | The shops server repeats dropped calls to the chain, and never reports an unknown result as failed |
 
 ---
 

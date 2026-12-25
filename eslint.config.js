@@ -9,7 +9,7 @@ const MONEY_DIRS = [
 ];
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/.output/**', '**/.wxt/**', '**/target/**', 'node_modules/**'] },
+  { ignores: ['**/dist/**', '**/.output/**', '**/.wxt/**', '**/.vercel/**', '**/target/**', 'node_modules/**'] },
   ...tseslint.configs.strict,
   {
     rules: {
