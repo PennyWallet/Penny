@@ -1,5 +1,5 @@
 /**
- * stellar-pay: pays x402 pages from a terminal or a script, under a daily limit the chain enforces.
+ * stellar-pay: pays x402 and MPP pages from a terminal or a script, under a daily limit the chain enforces.
  * stdout carries only the bought content or the asked-for data; everything said to the user goes to stderr.
  * Exit codes: 0 done · 1 error · 2 wrong usage · 3 refused, nothing paid · 4 paid, but the content didn't arrive
  * (or the result isn't known yet).
@@ -69,7 +69,7 @@ const usdc = (text: string) => {
 const collect = (value: string, all: string[]) => [...all, value];
 
 const program = new Command('stellar-pay')
-  .description('Pay x402 pages on Stellar testnet, up to a daily limit enforced on-chain.')
+  .description('Pay x402 and MPP pages on Stellar testnet, up to a daily limit enforced on-chain.')
   .option('--local', 'use the wallet and shops started by `pnpm demo` instead of the live site')
   .exitOverride((e) => process.exit(e.exitCode === 0 ? 0 : 2))
   .showHelpAfterError('Run stellar-pay --help to see how.');

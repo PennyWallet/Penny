@@ -72,7 +72,8 @@ In the extension the tab reloads with the payment attached, so the page you're l
 ## Honest limits
 - **Testnet only**, built on unaudited contracts and kits.
 - **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites and the per-site budget are checks in Penny's client.
-- **Not built yet:** MPP (moved to after the hackathon, because the MPP library didn't support our SDK version or smart-account payers) and an on-chain per-site budget.
+- **MPP works only at shops set up like ours.** Stellar's official MPP package refuses smart-account wallets, so our shop uses the general MPP library and our own facilitator (D38). It isn't on the live demo yet. The answers our MPP shop sells are written in advance; no AI model runs.
+- **Not built yet:** an on-chain per-site budget.
 - **Recovery:** a real backup passkey opened the wallet in a second browser; removing the lost passkey with it was proven on testnet with software passkeys. It needs a recovery link the user has saved.
 - **Costs:** a payment cost us 0.005 to 0.035 XLM in fees on different days, so with real money we'd set prices at 10 cents or more for now. Numbers and open questions: `docs/costs-and-pricing.md`.
 - **Speed:** a payment takes about 9–15 s on testnet (our target was 5 s), mostly waiting for the ledger before the content is released.

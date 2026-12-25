@@ -9,6 +9,7 @@
  * 3. Claim 2 test USDC from the faucet                             → faucet tx
  * 4. Pay the x402 article (0.05) through Penny's normal pipeline   → payment tx
  * 4a. Pay it again, but lose the site's answer                       → found on-chain by nonce, never re-sent (R9.24)
+ * 4c. Pay the MPP answer (0.02): same pipeline, other protocol (R4.04); a replay of its credential is refused
  * 4b. Optional (`--third-party <url>`): pay another site's x402 page; reported, not counted (R9.11)
  * 5. Over the cap: the file (0.25) is refused ON-CHAIN. The client is given a lying chain reader that says the
  *    whole cap is free, so `decide()` lets it through; only the wallet's spending-limit policy stops it.
@@ -21,7 +22,7 @@
  * 8b. Optional (`--other-shop <url>`): it pays a separate shop that uses our public facilitator (R10.09)
  * 9. A backup passkey: works alone from an empty profile, removes a device and the lost main passkey (R8.03)
  *
- * MPP is P1 (D22) and not run here. Node has no WebAuthn, so the passkey is a software authenticator running
+ * Node has no WebAuthn, so the passkey is a software authenticator running
  * the kit's real passkey code path (verified on-chain by the real WebAuthn verifier); the PWA uses the
  * browser's. Steps 5 and 6 are the only payments that skip a client check, on purpose (Constraints.md §3.2).
  * A refused payment never reaches a transaction: the auth check fails in simulation, so there is no failed
@@ -72,8 +73,9 @@ import { healthReport } from './lib/health-report.js';
 import { SoftPasskey } from './lib/soft-passkey.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CAP = 2_000_000n; // 0.20 USDC/day: room for the 0.05 article three times, not for the 0.25 file
+const CAP = 2_000_000n; // 0.20 USDC/day: room for the small payments below, not for the 0.25 file
 const ARTICLE = '/article/hello-paid-web';
+const ANSWER = '/ai/answer?q=What+is+MPP';
 const FILE = '/files/paid-web-sample.csv';
 
 /** `--third-party <url>`: also pay someone else's x402 page (R9.11). Reported, never counted as a step. */
@@ -373,6 +375,31 @@ async function main(): Promise<void> {
     `was ${lost?.status ?? '?'} with no hash · now ${foundAgain?.status ?? 'still unknown'} · tx ${foundAgain?.txHash ?? '?'}`,
   );
 
+  // 4c. The same pipeline over MPP (R4.04), then the same credential sent again: the shop must refuse it and
+  //     no more money may move.
+  const answerUrl = new URL(ANSWER, config.merchantsOrigin).toString();
+  let credential = '';
+  platform.fetch = (input, init) => {
+    credential = new Headers(init?.headers).get('Authorization') ?? credential;
+    return answering(input, init);
+  };
+  const beforeMpp = await balance();
+  const mppRes = await penny.fetch(answerUrl, undefined, { approver: approveAll, surface: 'web' });
+  platform.fetch = answering;
+  const [mppPaid] = await penny.receipts.list({ limit: 1 });
+  const replay = await fetch(answerUrl, { headers: { Authorization: credential } });
+  const spent = beforeMpp - (await balance());
+  record(
+    'pay MPP answer',
+    mppRes.status === 200 &&
+      mppPaid?.protocol === 'mpp' &&
+      mppPaid.status === 'settled' &&
+      credential.startsWith('Payment ') &&
+      replay.status === 402 &&
+      spent === mppPaid.amount,
+    `${formatUsdc(spent)} USDC · tx ${mppPaid?.txHash ?? '?'} · same credential again: ${replay.status}`,
+  );
+
   // 4b. Optional: someone else's x402 page, through the same pipeline (R9.11). Its facilitator decides
   // whether a smart-account payer is accepted; the result is reported, never counted as a step.
   if (thirdPartyUrl !== undefined) {
@@ -542,12 +569,19 @@ async function main(): Promise<void> {
       paidRun.code === 0 && cliTx !== undefined && paidRun.out.length > 500,
       `0.05 USDC · tx ${cliTx ?? '?'} · ${paidRun.out.length} characters on stdout${paidRun.code === 0 ? '' : ` · ${paidRun.err}`}`,
     );
+    const mppRun = await cli('pay', new URL(ANSWER, config.merchantsOrigin).toString(), '--yes');
+    const mppTx = /tx\/([0-9a-f]{64})/.exec(mppRun.err)?.[1];
+    record(
+      'terminal pays MPP',
+      mppRun.code === 0 && mppTx !== undefined && mppRun.out.includes('"question":"What is MPP?"'),
+      `0.02 USDC · tx ${mppTx ?? '?'}${mppRun.code === 0 ? '' : ` · ${mppRun.err}`}`,
+    );
     const tooDear = await cli('pay', new URL(FILE, config.merchantsOrigin).toString(), '--yes');
     const limits = await cli('limits', '--json');
     const left = z.object({ remaining: z.string() }).safeParse(JSON.parse(limits.out || '{}'));
     record(
       'terminal refuses a price above --max',
-      tooDear.code === 3 && tooDear.out === '' && left.data?.remaining === '0.95',
+      tooDear.code === 3 && tooDear.out === '' && left.data?.remaining === '0.93',
       `exit ${tooDear.code} · ${left.data?.remaining ?? '?'} USDC left of 1.00 on-chain`,
     );
 

@@ -1,7 +1,7 @@
 /**
  * `pnpm run setup`: builds everything from an EMPTY testnet (ARCHITECTURE.md §5.5). Every step is idempotent:
  * 1. Check Node; refuse anything but testnet.
- * 2. Keys for the facilitator, faucet and three merchants (kept from an existing .env unless --fresh).
+ * 2. Keys for the facilitator, faucet and three merchants, and the MPP offer secret (kept from an existing .env unless --fresh).
  * 3. Friendbot XLM for each account.
  * 4. USDC trustlines for every G-address that receives USDC (faucet, merchants).
  * 5. Fund the faucet with testnet USDC bought on the testnet DEX with friendbot XLM (spike R2.10).
@@ -12,6 +12,7 @@
  * Usage: pnpm run setup [--fresh] [--out <path>]
  * Roadmap: R4.01 · Req: M6 · Design: ARCHITECTURE.md §5.5, Decision.md T20
  */
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -141,11 +142,12 @@ async function main(): Promise<void> {
   step('Keys');
   const generated: EnvMap = {};
   for (const a of ACCOUNTS) generated[a.key] = Keypair.random().secret();
+  generated['MPP_SECRET_KEY'] = randomBytes(32).toString('hex');
   const env = mergeEnv({
     template,
     existing,
     generated,
-    secretKeys: ACCOUNTS.map((a) => a.key),
+    secretKeys: [...ACCOUNTS.map((a) => a.key), 'MPP_SECRET_KEY'],
     fresh: args.fresh,
   });
   const keys = ACCOUNTS.map((a) => ({ ...a, kp: Keypair.fromSecret(env[a.key] ?? '') }));

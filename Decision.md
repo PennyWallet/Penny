@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D37 |
+| Architecture and security patterns | D1–D38 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -231,6 +231,7 @@ Accepted · 2026-12-21 · *Decided by the user at gate G1 ("MPP to P1, x402 only
 - **Rejected:** a delegated-G or pocket-float fallback for MPP (weakens the on-chain-limit story, more setup); waiting for upstream (no release date).
 - **Consequences:** `@stellar/mpp` and `mppx` stay installed under X2 for now, but no P0 code imports them. The README must say MPP is not supported in the MVP.
 - **Revisit when:** `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (#90); then do R8.07.
+- **Update 2026-12-25:** superseded by D38: MPP charge ships without waiting for that release.
 
 ## D23. Run our own x402 facilitator inside `apps/merchants`
 Accepted · 2026-12-21 · *Decided by the user ("Our own in merchants", R2.13)*
@@ -375,6 +376,16 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Rejected:** *TypeScript 7* (breaks lint); *Hono 5* (breaks `@x402/hono`); *letting pnpm install two SDK copies*.
 - **Revisit if:** typescript-eslint supports TS 7; `@x402/hono` supports Hono 5.
 
+
+## D38. MPP charge through `mppx` and our facilitator (2026-12-25, approved by the user the same day)
+- **Context:** D22 left MPP out because `@stellar/mpp` 0.7.1 fails on our SDK and refuses contract-account payers. No newer release exists and stellar/stellar-mpp-sdk#90 is still open. Its charge *schema* loads fine, and so does `mppx`, the official MPP library underneath it.
+- **Choice:** `mppx` writes and reads every MPP message (offer, credential, receipt). The payment inside is the same signed USDC transfer x402 carries, so the client builds it with the official `@x402/stellar` client and the device key, and the shop's `verify` passes it to our facilitator (D23) at the shop's own price, payee and asset. Only the sponsored pull mode is supported.
+- **Why:** nothing is hand-encoded, and limits, approval, sign-once and reconciliation are the same code for both protocols. Neither `decide()` nor the pipeline changed.
+- **Safety:** the facilitator checks the transaction before paying its fee. A credential works once, because the signature's nonce is spent on-chain, so no replay store is needed. If a transaction was sent but not confirmed, the shop answers 502 instead of a new price, so Penny records "unknown" and looks on-chain rather than reporting "not paid". An offer that expires while the user decides is never signed.
+- **New secret:** `MPP_SECRET_KEY` signs the shop's offers. Setup makes it; without it `/ai/answer` is off (503).
+- **Trade-off:** Penny can pay only MPP shops that accept smart accounts, which today means ours. x402 is tried first at a shop that offers both.
+- **Rejected:** *waiting for upstream* (no date); *a plain account that pays for MPP* (loses the on-chain limit); *patching `@stellar/mpp`* (a private fork of money code).
+- **Revisit if:** `@stellar/mpp` supports SDK 17 and contract payers; then use its client and server.
 
 ## D37. Agents and developers come first (2026-12-24, chosen by the user on 2026-12-23)
 - **Context:** the plan led with readers paying for articles. Few sites charge that way, and a reader has no strong reason to install a wallet for 5 cents. The on-chain daily limit, the one thing cards and API keys don't offer, matters most when software does the spending.

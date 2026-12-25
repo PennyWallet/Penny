@@ -210,6 +210,8 @@ sequenceDiagram
   W-->>U: show answer + "Paid 0.02 USDC"
 ```
 
+The shop hands the transaction to its facilitator, which checks and settles it as for x402 (D38). A refused payment gets a new 402. If the transaction was sent but its result isn't known, the shop answers 502 and Penny keeps the receipt as `unknown` until the chain answers.
+
 **Backup passkey and recovery (R8.03, D36):** Settings makes a second passkey, then the current passkey signs a new rule holding only that one. Penny reads the rule back and shows a recovery link: the handoff facts plus the rule number and a hash. **Data created:** the backup's public record in the kit's storage. In an empty browser the link opens `/onboard`; Penny refuses it if its passkey created another wallet, the kit checks the wallet's creation and the live rule, and the backup passkey confirms. From there Settings can remove the lost passkey and any device. **Sent out:** public keys and rule changes, on-chain. The link never reaches a server.
 
 ### 3.5 Revoking a device
@@ -326,7 +328,7 @@ stateDiagram-v2
 | `/relay` | Stellar testnet RPC | `{func, auth}` from the PWA, sponsor as source | `RELAY_SPONSOR_SECRET` |
 | x402 routes | in-process x402 facilitator (`verify`, `settle`, D23) | The payer's signed payload | Facilitator fee key (`FACILITATOR_SECRET`) |
 | `/facilitator/*` (D34) | the same facilitator | Another shop's payment and requirements; the shop sees our answer, we see its address, the payer, the amount and the time | `FACILITATOR_SECRET` |
-| MPP route | Stellar RPC | Rebuilt transaction (server pays fee) | Merchant key |
+| MPP route (`/ai/answer`, D38) | the same in-process facilitator | The payer's signed transaction | Facilitator fee key (`FACILITATOR_SECRET`); `MPP_SECRET_KEY` signs our offers |
 | `/faucet` | Stellar RPC | USDC transfer to the wallet | `FAUCET_SECRET` |
 
 ---
