@@ -117,7 +117,7 @@ The Stellar SDK and the smart-account kit ship with mainnet defaults. Penny pass
 
 **Endpoints:** Penny calls only the endpoints in its config: Soroban RPC, Horizon testnet, the kit's testnet indexer (only when connecting from a new browser), the demo's relayer and the merchants. If your network can't reach `soroban-testnet.stellar.org`, set `RPC_URL` to another public testnet RPC (for example `https://rpc.ankr.com/stellar_testnet_soroban`) and rerun `pnpm run setup`. Horizon is used by the official `@x402/stellar` client to estimate ledger time while building a payment. Penny doesn't rely on that answer, because it limits the signature's expiry itself ([Decision T26](Decision.md)).
 
-**Speed:** a payment takes about 10–15 s on testnet. Most of that is the merchant's facilitator waiting for the transaction to land in a ledger, since Penny shows the content only after it's settled. The details are in [`docs/spike-notes.md`](docs/spike-notes.md).
+**Speed:** a payment takes about 9–15 s on testnet. Our target was 5 s, and we missed it: 5–10 s of that is the merchant's facilitator waiting for the transaction to land in a ledger, since Penny shows the content only after it's settled. The approval window is ready in about 0.6 s (target 0.5 s). The details are in [`docs/spike-notes.md`](docs/spike-notes.md).
 
 ## On-chain evidence (Stellar testnet)
 Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
