@@ -2,6 +2,8 @@
 
 About 2 minutes 30 seconds, for the DoraHacks submission (R8.06). It uses the live site on Stellar testnet.
 
+**The published video** (1:58) is on the [demo-video release](https://github.com/PennyWallet/Penny/releases/tag/demo-video). It was recorded by script, with a new demo wallet and a simulated passkey. The steps below are for filming a new one by hand.
+
 ## Before you record
 Do this once, about 15 minutes ahead. Run every command from Penny's folder, in one terminal tab that stays open. Paste the commands; a **Run** button may open another tab, which loses the setup.
 
