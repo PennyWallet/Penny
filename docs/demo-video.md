@@ -3,14 +3,22 @@
 About 2 minutes 30 seconds, for the DoraHacks submission (R8.06). It uses the live site on Stellar testnet.
 
 ## Before you record
-Do this once, about 15 minutes ahead. Run every command from Penny's folder, in one terminal window that stays open.
+Do this once, about 15 minutes ahead. Run every command from Penny's folder, in one terminal tab that stays open. Paste the commands; a **Run** button may open another tab, which loses the setup.
 
-1. Check that everything is up: open <https://penny-shops.vercel.app/health>. It should say `"ok":true`.
-2. In Chrome, open the [web app](https://penny-wallet-app.vercel.app). You need a wallet with at least 2 USDC; use **Get test funds** if it has less.
+**Use one Chrome profile for everything.** The wallet, the extension and the terminal's approval must share it.
+
+1. Check that everything is up, from the terminal:
+
+   ```bash
+   curl -s -m 15 https://penny-shops.vercel.app/health
+   ```
+
+   It should start with `{"ok":true`. If it prints nothing, your network can't reach the site; see "If something goes wrong".
+2. In that Chrome profile, open the [web app](https://penny-wallet-app.vercel.app). You need a wallet with at least 1.50 USDC; use **Get test funds** if it has less.
 3. Give the terminal a clean start, so earlier payments and lists don't get in the way:
 
    ```bash
-   export PENNY_CONFIG_DIR="$HOME/penny-demo-1"
+   export PENNY_CONFIG_DIR="$HOME/penny-demo-2"
    ```
 
 4. Make the command short enough to read on screen:
@@ -19,7 +27,7 @@ Do this once, about 15 minutes ahead. Run every command from Penny's folder, in 
    alias stellar-pay="node $PWD/apps/cli/bin/stellar-pay.mjs"
    ```
 
-5. For scene 5, load the live extension and connect it (steps in the [README](../README.md#try-it-in-the-extension), but build it with `pnpm --filter @penny/extension build:live` and load `chrome-mv3-live`). Use a shop page it doesn't already trust.
+5. For scene 5, load the live extension and connect it (steps in the [README](../README.md#try-it-in-the-extension), but build it with `pnpm --filter @penny/extension build:live` and load `chrome-mv3-live`). Both builds look the same in Chrome: under **Details**, **Source** should end in `chrome-mv3-live`. In the popup, **Trust this site** must be off for the shops, or it won't ask.
 6. Open the failed transaction from scene 4 in a spare tab: <https://stellar.expert/explorer/testnet/tx/7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4>.
 7. Make the text big (terminal 20 pt or more, browser zoom 125%), turn on Do Not Disturb, and hide bookmarks, other tabs and anything personal.
 
@@ -39,7 +47,7 @@ Do this once, about 15 minutes ahead. Run every command from Penny's folder, in 
 stellar-pay login
 ```
 
-The web app opens. Show both codes side by side, tick **The code on my device matches**, then choose **Approve with passkey**. Stop on "Paired. This terminal can pay up to 1 USDC a day."
+The web app opens in your Mac's default browser. If that isn't the Chrome profile with the wallet, paste the long link there. Type nothing at the terminal's wallet and rule prompt; it finishes by itself after you approve. Show both codes side by side, tick **The code on my device matches**, then choose **Approve with passkey**. Stop on "Paired. This terminal can pay up to 1 USDC a day."
 
 > "My wallet is a smart account on Stellar, and my passkey controls it. There's no seed phrase. I pair the terminal my agent runs in: the codes match, so I approve with my passkey. The terminal now has its own key, limited to one USDC a day. That limit is stored on-chain, in my wallet."
 
@@ -73,7 +81,7 @@ stellar-pay pay https://penny-shops.vercel.app/files/paid-web-sample.csv --max 0
 > "The same wallet works in the browser. The page asks for five cents, Penny shows me who gets paid, I approve, and the article opens. The extension has its own key and its own limit."
 
 ### 6. Switch the agent off (2:00 to 2:20)
-**Show:** in the web app, open **Devices**, find the terminal, choose **Revoke…**, then **Revoke**, and confirm with your passkey. Back in the terminal, run the command from scene 3 again. It says the terminal was removed from the wallet.
+**Show:** in the web app, open **Devices**, find the terminal, choose **Revoke…**, then **Revoke**, and confirm with your passkey. Back in the terminal, run the command from scene 3 again. It answers `This terminal was removed from the wallet.`
 
 > "And if I stop trusting the agent, I revoke it with my passkey. Its next payment is refused."
 
@@ -87,9 +95,12 @@ stellar-pay pay https://penny-shops.vercel.app/files/paid-web-sample.csv --max 0
 ## If something goes wrong
 | What you see | What to do |
 |---|---|
+| The first check prints nothing, or the sites don't load | Some networks can't reach the address given for `*.vercel.app`. Use a VPN, or the hosts-file line in the [README](../README.md#live-demo-stellar-testnet). Remove that line after filming |
+| The extension opens `localhost` | The local build is loaded. Remove it, then load `chrome-mv3-live` |
+| Penny offers to create a wallet when you pair | You're in a browser or profile without the wallet. Use the one that has it |
 | A payment fails or hangs | Check `/health`. Stellar's shared testnet services sometimes go down; wait and retry |
 | "No answer after sending" | Run `stellar-pay history` before paying again |
-| You need another take of scenes 2 to 6 | The daily limit stays used for 24 hours. Set `PENNY_CONFIG_DIR` to a new folder (`penny-demo-2`), pair again, and get more test funds (once every 10 minutes) |
+| You need another take of scenes 2 to 6 | The daily limit stays used for 24 hours. Set `PENNY_CONFIG_DIR` to a new folder (`penny-demo-3`), pair again, and get more test funds (once every 10 minutes) |
 | The file is refused before the fourth try | The wallet is low on USDC, or this terminal has already paid today |
 
 ## Keep it honest

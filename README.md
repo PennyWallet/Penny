@@ -99,7 +99,7 @@ Then `stellar pay pay <url> --yes` works, and so do `stellar pay login` and `ste
 Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](apps/cli/README.md).
 
 ### Try it in the extension
-1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/.output/chrome-mv3`. Its ID is fixed (`efghkpaamaajflddokelkoifbnekblel`), so the web app knows it.
+1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/.output/chrome-mv3`. (`.output` is a hidden folder; on a Mac, press Command-Shift-G in the file window and paste the full path.) Its ID is fixed (`efghkpaamaajflddokelkoifbnekblel`), so the web app knows it.
 2. Click the Penny icon, then **Connect to your Penny wallet**. Check that the 6-character code in the small window matches the one the web app shows, then approve with your passkey. The extension checks on-chain that its key was really added.
 3. Open an article on <http://localhost:8787>. The page answers 402, Penny asks, you approve, and the tab reloads with the article.
 4. To let Penny pay on other sites, open the popup there and choose **Let Penny pay on this site**. The extension only sees the demo shops until you do.
