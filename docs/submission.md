@@ -83,4 +83,4 @@ In the extension the tab reloads with the payment attached, so the page you're l
 - **Live demo:** https://penny-wallet-app.vercel.app (the wallet, installable as an app on a phone) and https://penny-shops.vercel.app (demo shops, facilitator, faucet and fee relayer), testnet only. The live wallet reads the chain through the shops server's `/rpc` pass-through, because free public testnet RPCs throttle browsers. Everything also runs locally with `pnpm demo`. Testnet USDC has no value.
 
 ## Team
-TODO: names and roles, as the user wants them shown.
+Teescom, solo developer (design, code and testing). https://github.com/Teescom
