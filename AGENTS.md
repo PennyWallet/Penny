@@ -131,6 +131,7 @@ All repos live in the **[PennyWallet](https://github.com/PennyWallet)** GitHub o
 - Commits are signed with the existing SSH signing key (user's choice). They show as "Unverified" on GitHub until that key is added to the Teescom account as a signing key.
 - The pre-commit hook (`.githooks/pre-commit`) runs the roadmap check. Never bypass it.
 - Work on a branch, never directly on `main` (the initial scaffold commit is the only exception). Small, focused commits.
+- GitHub enforces this in all five repos: `main` only takes pull requests whose check has passed, for admins too, with no force-push or deletion. No review is required. Don't turn it off without the user's OK. The required check is `check` in the hub and `check / check` in the components; renaming a CI job means updating that setting.
 - Commit messages: imperative mood, with the roadmap task ID and requirement ID when there is one, e.g. `core: add site budget check to decide() (R3.08, L7)`.
 - Every commit includes its `ROADMAP.md` update. Don't make a separate "update roadmap" commit later.
 - **Don't add AI attribution** (no co-author lines, no "generated with" footers) to commits or PR descriptions.

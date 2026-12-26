@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 4 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 3 / 8 | 51 / 53 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **89 / 94** | **59 / 66** | |
+| 9. Submission | Dec 28–29 | 3 / 8 | 52 / 54 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **89 / 94** | **60 / 67** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -305,6 +305,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.59** `P1` **(User asked, 2026-12-25)** The shops have a tab icon instead of a 404 · Evidence: Penny-merchants#34, `index.test.tsx`. Live since the 2026-12-26 redeploy of `6e5c8ae` (user OK): `/favicon.ico` answers 200
 - [x] **R9.60** `P1` **(User asked, 2026-12-26)** The terminal can be limited to approved shops: `stellar-pay shops`, `add`, `remove`, `off` (D44) · Req: S8 · Done when: an unapproved shop is refused before signing, an approved one is paid, and a script can't widen the list by running the command · Evidence: `shops.test.ts`, `approver.test.ts`, `file-store.test.ts`; a full testnet run passed all 24 steps, with an unapproved shop refused (exit 3) and the approved one then paid (`f1c247f50720b5bb069da5b0fb5f89999e3201a79e780ebf0788a2fbab40daa2`); adding and deleting the list tried in a real terminal session
 - [x] **R9.61** `P1` **(User asked, 2026-12-26)** Pairing checks the daily limit on-chain, amount and period, not only that a limit exists (D45) · Req: L2 · Done when: a rule with another limit is refused on testnet and nothing is saved · Evidence: Penny-core#39, Penny-extension#20, `pairing.test.ts`, `login.test.ts`; a full testnet run passed all 24 steps: the right limit was accepted, one unit more was refused, and the terminal paired (`98c6fa0c017da1169e49f7e8df97b14bf49345bdf80090bb668388dd80c65987`). The extension was tested with unit tests, not by hand
+- [x] **R9.62** `P1` **(User asked, 2026-12-26)** `main` is protected in all five repos: a pull request with a passing check, for admins too, no force-push or deletion, no review needed · Done when: the settings read back from GitHub and a pull request still merges · Evidence: settings read back for all five on 2026-12-26; this change was merged under them. A direct push was not tried
 
 ---
 
@@ -330,6 +331,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-26 | Claude (as Teescom) | R9.62 (new, done) | The user said "Protect them": `main` in the hub and the four component repos now needs a pull request with a passing check |
 | 2026-12-26 | Claude (as Teescom) | R9.61 (new, done) | The user said "Add the check": a paired terminal or extension refuses a rule whose daily limit isn't the one it asked for (D45). Before that, the 13 `pnpm audit` warnings were checked: no way was found for them to affect Penny, no versions changed |
 | 2026-12-26 | Claude (as Teescom) | R9.60 (new, done) | The user said "Add it": `stellar-pay` can be limited to approved shops (PRD S8, D44). The testnet run has one more step, 24 in all |
 | 2026-12-26 | Claude (as Teescom) | R9.54, R9.55, R9.57–R9.59 (evidence) | The user said "Redeploy both": live shops and web app redeployed from `6e5c8ae`. A new wallet was made and paid on the live sites with x402 (`2ee0f64a68e05211646af94e35de8e9de41222c1919523d2a7f8149d23bb5eba`) and MPP (`941a89f1d9078566241ac920ec838d74b0192dc8fc4bd9d58e3a254d57f42455`). The full testnet run passed all 23 steps on the same commit before the redeploy. The `/rpc` limit works live, but loosely |
