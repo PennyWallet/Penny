@@ -295,7 +295,7 @@ open PWA /approve#pk=…&label=…&surface=…&cap=…&cb=…
                                                kit.addContextRule(dev:<id>, signer=pk, policies)
                                                send { contractId, ruleId } to cb
 receive callback                          ←
-verify ON-CHAIN that rule <ruleId> on <contractId> has signer pk   (never trust the callback alone)
+verify ON-CHAIN that rule <ruleId> on <contractId> has signer pk and the cap   (never trust the callback alone)
 store DeviceKey + WalletRecord
 ```
 
@@ -307,7 +307,7 @@ store DeviceKey + WalletRecord
 
 The matching code stops a malicious link from registering an attacker's key: the user only approves if the code on the device matches the code in the PWA. The PWA also refuses a link whose `cb` isn't an extension ID or a loopback URL, and a cap above the surface's default (T23); devices read the rule over RPC (`get_context_rule` by simulation).
 
-`verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
+`verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A paired device also gives the limit it asked for: the policy must hold exactly that amount over one day (D45). A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
 
 ### 6.8 Platform abstraction
 
@@ -727,6 +727,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D42 | The shops server repeats dropped calls to the chain, and never reports an unknown result as failed |
 | D43 | A request limit per visitor on `/relay` and `/rpc`, on the live site only |
 | D44 | Approved shops are checked in the terminal's approver, and only a person can widen the list |
+| D45 | A paired device checks its daily limit on-chain, not only that it has one |
 
 ---
 

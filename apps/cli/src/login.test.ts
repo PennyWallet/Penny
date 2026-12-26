@@ -7,7 +7,12 @@
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createPenny, parseApproveFragment, type OnChainRule } from '@penny/core';
+import {
+  createPenny,
+  DAILY_LIMIT_LEDGERS,
+  parseApproveFragment,
+  type OnChainRule,
+} from '@penny/core';
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from './config.js';
 import { createFileStorage } from './file-store.js';
@@ -18,12 +23,15 @@ import { nodePlatform } from './platform.js';
 const WALLET = 'CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F';
 const config = loadConfig({}, false);
 
-async function setup(rule: () => OnChainRule | undefined) {
+async function setup(rule: () => OnChainRule | undefined, limit = () => 10_000_000n) {
   const storage = createFileStorage(await mkdtemp(join(tmpdir(), 'penny-cli-')));
   const platform = nodePlatform(storage);
   const chain = {
     listRules: () => Promise.resolve([]),
-    rules: { getRule: () => Promise.resolve(rule()) },
+    rules: {
+      getRule: () => Promise.resolve(rule()),
+      getLimit: () => Promise.resolve({ amount: limit(), periodLedgers: DAILY_LIMIT_LEDGERS }),
+    },
   };
   const penny = createPenny(platform, config, chain as never);
   let n = 0;
@@ -96,6 +104,23 @@ describe('login', () => {
     expect(await platform.store.wallet.get()).toBeUndefined();
     rule = goodRule(keyBytes(publicKey));
     await login.finish({ contractId: WALLET, ruleId: 3 });
+  });
+});
+
+describe('login: the daily limit', () => {
+  it('refuses a rule with another daily limit, and saves nothing', async () => {
+    let key = new Uint8Array(32);
+    let limit = 10_000_001n;
+    const { login, platform } = await setup(
+      () => goodRule(key),
+      () => limit,
+    );
+    key = keyBytes((await login.start('t')).publicKey);
+    const finish = () => login.finish({ contractId: WALLET, ruleId: 3 });
+    await expect(finish()).rejects.toThrow(/daily limit on-chain is not the one/);
+    expect(await platform.store.wallet.get()).toBeUndefined();
+    limit = 10_000_000n;
+    expect((await finish()).capPerPeriod).toBe(10_000_000n);
   });
 });
 

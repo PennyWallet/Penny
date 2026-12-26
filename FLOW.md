@@ -137,13 +137,13 @@ sequenceDiagram
   W->>A: WebAuthn assert (owner rule)
   W->>C: add rule dev:ext with signer pk (via /relay)
   W->>E: externally_connectable message {contractId, ruleId}
-  E->>C: read rule ruleId on contractId
-  C-->>E: signer = pk
+  E->>C: read rule ruleId on contractId, and its daily limit
+  C-->>E: signer = pk, limit = the cap asked for
   E->>E: store WalletRecord + DeviceKey
   E-->>U: ready
 ```
 
-The pairing URL carries only a **public** key, in the URL **fragment** (never sent to a server). The callback is never trusted on its own: step 10 checks the chain. The PWA only sends the callback to an extension ID or a loopback URL on this machine, refuses caps above the surface's default, and re-reads the link if the fragment changes (T23).
+The pairing URL carries only a **public** key, in the URL **fragment** (never sent to a server). The callback is never trusted on its own: step 10 checks the key and the daily limit on the chain (D45). The PWA only sends the callback to an extension ID or a loopback URL on this machine, refuses caps above the surface's default, and re-reads the link if the fragment changes (T23).
 
 CLI differences: the callback is a loopback HTTP server that answers only the web app's origin; with `--print`, the user copies the wallet address and rule number from the PWA into the terminal. The key is a 0600 file, not a non-extractable browser key (D35).
 
