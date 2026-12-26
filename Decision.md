@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D44 |
+| Architecture and security patterns | D1–D45 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -386,6 +386,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Not changed:** Penny's own rule to sign once and resend the stored payment, and anything in `packages/core`.
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
+
+## D45. A paired device checks its daily limit on-chain, not only that it has one (2026-12-26, R9.61, approved by the user)
+- **Context:** `verifyPairing` checked that the rule carries the spending-limit policy, but not what it was set to. The device then saved and showed the amount it had asked for, which could differ from the real one.
+- **Choice:** the terminal and the extension pass the limit they asked for. The policy must hold exactly that amount over one day (17,280 ledgers); otherwise nothing is saved. The period counts too, because the same amount over a few ledgers is no daily limit.
+- **Errors:** a limit that can't be read is a network error, never a pass.
+- **Not checked:** a device added in the web app itself, where the limit was just signed by the same program. So the argument is optional in core; a new paired surface must pass it.
+- **Trade-off:** one more chain read per pairing. A wallet that lets the user change the amount while approving would need to send it back.
+- **Revisit if:** caps become editable on `/approve`.
 
 ## D44. Approved shops are checked in the terminal's approver, and only a person can widen the list (2026-12-26, R9.60, asked by the user)
 - **Context:** with `--yes`, `stellar-pay` paid any site up to its price ceiling and daily limit. An agent misled by a web page could spend that budget at a shop its owner never chose.

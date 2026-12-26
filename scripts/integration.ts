@@ -505,7 +505,8 @@ async function main(): Promise<void> {
   }
 
   // 7. Pairing (R5.07): the PWA approves another device's key; the device checks the result on-chain itself,
-  //    through RPC only (penny.pairing.verify → rpcChainIo rules). A wrong key and the removed rule must fail.
+  //    through RPC only (penny.pairing.verify → rpcChainIo rules). A wrong key, another
+  //    daily limit and the removed rule must fail.
   const outside = Keypair.random().publicKey();
   const paired = await wallet.approvePairing({
     publicKey: outside,
@@ -519,7 +520,12 @@ async function main(): Promise<void> {
     `rule ${paired.callback.ruleId} for an outside key · tx ${paired.tx}`,
   );
   const device_ = createPenny(platform, config, chain); // the device's own view: chain reads only
-  const ok = await device_.pairing.verify(paired.callback, outside);
+  const ok = await device_.pairing.verify(paired.callback, outside, DEFAULTS.extensionCapPerDay);
+  const wrongLimit = await device_.pairing.verify(
+    paired.callback,
+    outside,
+    DEFAULTS.extensionCapPerDay + 1n,
+  );
   const wrongKey = await device_.pairing.verify(paired.callback, Keypair.random().publicKey());
   const goneRule = await device_.pairing.verify(
     { contractId, ruleId: device.contextRuleId },
@@ -527,8 +533,8 @@ async function main(): Promise<void> {
   );
   record(
     'device verifies pairing on-chain',
-    ok.ok && !wrongKey.ok && !goneRule.ok,
-    `this key: ${ok.ok ? 'ok' : ok.reason} · other key: ${wrongKey.ok ? 'ok' : wrongKey.reason} · revoked rule: ${goneRule.ok ? 'ok' : goneRule.reason}`,
+    ok.ok && !wrongLimit.ok && !wrongKey.ok && !goneRule.ok,
+    `this key: ${ok.ok ? 'ok' : ok.reason} · other limit: ${wrongLimit.ok ? 'ok' : wrongLimit.reason} · other key: ${wrongKey.ok ? 'ok' : wrongKey.reason} · revoked rule: ${goneRule.ok ? 'ok' : goneRule.reason}`,
   );
 
   // 8. The terminal (R8.02): the real `stellar-pay` program in its own process and config folder. It prints a

@@ -1,9 +1,9 @@
 /**
  * Pairing, terminal side (ARCHITECTURE.md §6.7): make this device's key, hand its public half to the web app in
- * a link, and accept the wallet only once the chain shows a rule for exactly this key with a daily limit.
+ * a link, and accept the wallet only once the chain shows a rule for exactly this key and daily limit.
  * An unfinished pairing is saved, so a script can print the link, exit, and finish later with --wallet/--rule.
  *
- * Roadmap: R8.02 · Req: L2
+ * Roadmap: R8.02, R9.61 · Req: L2
  */
 import {
   DEFAULTS,
@@ -63,7 +63,8 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
           'No pairing is waiting. Start again with login, without --wallet and --rule',
         );
       const parsed = callbackSchema.safeParse(input);
-      const check = await penny.pairing.verify(input, pending.publicKey);
+      const dailyLimit = parseAmount(pending.capUsdc);
+      const check = await penny.pairing.verify(input, pending.publicKey, dailyLimit);
       if (!parsed.success || !check.ok)
         throw new PennyError(
           'INVALID_REQUEST',
@@ -89,7 +90,7 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         publicKey: pending.publicKey,
         surface: 'cli',
         label: pending.label,
-        capPerPeriod: parseAmount(pending.capUsdc),
+        capPerPeriod: dailyLimit,
         periodSeconds: 86_400,
         siteBudgetPerDay: DEFAULTS.siteBudgetPerDay,
         revoked: false,
