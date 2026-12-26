@@ -417,6 +417,7 @@ docs/
 ├─ accept-penny.md                # R8.08: seller guide
 ├─ costs-and-pricing.md           # R9.27: measured fees, pricing ideas, mainnet blockers
 ├─ submission.md                 # DoraHacks submission text, ready to paste (R9.07; the user submits)
+├─ demo-video.md                 # R8.06: script and shot list for the demo video
 └─ screenshots/                   # for the README
 ```
 
