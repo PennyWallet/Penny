@@ -204,6 +204,8 @@ apps/web/
    │  ├─ settings-form.ts         # Settings form checks: decimals → base units, 0 < budget ≤ cap, 0 ≤ auto-pay ≤ cap
    │  ├─ security-headers.test.ts # checks the CSP in vercel.json (D41)
    │  ├─ pairing-callback.ts      # /approve answer: extension ID or loopback URL only, sent with chrome.runtime or POST (T23)
+   │  ├─ startup-check.ts         # the startup payment check runs only in a lone tab (R9.54)
+   │  ├─ startup-check.test.ts
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
    ├─ components/
    │  ├─ Shell.tsx                # TestnetBanner, header, nav
@@ -298,6 +300,8 @@ apps/merchants/
    ├─ account-activity.test.ts
    ├─ rpc-fetch.ts                # D42: repeats dropped reads from the RPC and Horizon under every library; never a send
    ├─ rpc-fetch.test.ts
+   ├─ visitor-limit.ts            # D43: per-visitor request limit for /relay and /rpc, on the live site only
+   ├─ visitor-limit.test.ts
    ├─ chain-calls.ts              # D42: sends one signed transaction and waits for it, for /relay and the faucet
    ├─ chain-calls.test.ts
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance

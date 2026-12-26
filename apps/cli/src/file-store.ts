@@ -156,9 +156,12 @@ export function createFileStorage(
         return mine.slice(0, o.limit ?? mine.length);
       },
       inFlight: async () => (await receipts()).filter(inFlight).reverse(),
-      clearHistory: () =>
+      clearHistory: (before = Infinity) =>
         state.update((s) => {
-          s.receipts = without(s.receipts, (_, r) => !inFlight(storeRows.receipt.fromRow(r)));
+          s.receipts = without(s.receipts, (_, row) => {
+            const r = storeRows.receipt.fromRow(row);
+            return !inFlight(r) && (r.status === 'failed' || r.createdAt <= before);
+          });
         }),
     },
     devices: {
@@ -202,6 +205,26 @@ export function createFileStorage(
       return isCode(e, 'ESRCH');
     }
   };
+  /**
+   * Removes a dead command's lock. Two waiting commands can both find it dead, and the slower one would then
+   * delete the lock the faster one had just taken, so only one may clear at a time, and it looks again first.
+   */
+  const clearDeadLock = async (): Promise<boolean> => {
+    const guard = `${lockPath}.clearing`;
+    try {
+      await (await open(guard, 'wx', 0o600)).close();
+    } catch (e) {
+      if (isCode(e, 'EEXIST')) return false;
+      throw e;
+    }
+    try {
+      if (!(await holderIsGone())) return false;
+      await rm(lockPath, { force: true });
+      return true;
+    } finally {
+      await rm(guard, { force: true });
+    }
+  };
 
   return {
     store,
@@ -233,13 +256,13 @@ export function createFileStorage(
         } catch (e) {
           if (!isCode(e, 'EEXIST')) throw e;
         }
-        if (await holderIsGone()) await rm(lockPath, { force: true });
-        else if (Date.now() > deadline)
+        if ((await holderIsGone()) && (await clearDeadLock())) continue;
+        if (Date.now() > deadline)
           throw new PennyError(
             'INVALID_REQUEST',
-            `Another stellar-pay command is still running (lock: ${lockPath})`,
+            `Another stellar-pay command is still running. If none is, delete ${lockPath} and ${lockPath}.clearing`,
           );
-        else await new Promise((r) => setTimeout(r, 100));
+        await new Promise((r) => setTimeout(r, 100));
       }
       try {
         return await work();

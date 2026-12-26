@@ -20,6 +20,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Measured costs, pricing ideas and the list of blockers before real money.
 - The example shop can be paid from the web app, and the shops server survives dropped calls to Stellar's shared testnet services.
 - MPP charges: the command line, web app and extension pay them at shops that accept smart accounts, and the demo shops sell an MPP-priced answer.
+- Fixes: a second web app tab no longer fails the first tab's payment, clearing history no longer resets a site's daily limit, and two `stellar-pay` commands can't pay at once after a crash. The live `/relay` and `/rpc` limit each visitor.
 - `stellar pay` works as a Stellar CLI plugin when `stellar-pay` is on the PATH.
 - A clone without its submodules fetches them on the first `pnpm install`.
 - Checks on pull requests in every component repo, and a private form for security and conduct reports.

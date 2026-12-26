@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 4 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 3 / 8 | 43 / 45 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **89 / 94** | **51 / 58** | |
+| 9. Submission | Dec 28–29 | 3 / 8 | 49 / 51 | 🟡 README done (R9.01); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **89 / 94** | **57 / 64** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -297,6 +297,12 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.51** `P1` **(User asked, 2026-12-25)** README in all five repos matches the code · Evidence: Penny-core#36, Penny-web#27 and #28, Penny-extension#18, Penny-merchants#32; labels, routes, limits and links checked against the code
 - [x] **R9.52** `P1` Repeat the full testnet run after R9.49 with nothing dropped on purpose, beside a monitor of four unrelated services · Done when: `pnpm test:integration` passes all 23 steps twice in a row · Evidence: two in a row passed on 2026-12-25 (revokes `76fd05eb58bd97c6594208941f2bdc016a23a6d5f7f07084b155615e1c6348cf` and the next run's). During the second, the whole connection went down for about a minute (Google and GitHub too) and the run still passed. Before these, two runs stopped at the revoke step in longer outages, and `/relay` said "It may still go through"; it no longer says "failed"
 - [x] **R9.53** `P1` **(User asked, 2026-12-25)** The READMEs read plainly: less bold, no repeated claims, every fact kept · Evidence: eight READMEs edited in the hub and all four component repos; a script compared numbers, links, code and headings with the previous versions and found none lost. The fixture READMEs were left alone (recorded evidence)
+- [x] **R9.54** `P1` **(User asked, 2026-12-25)** Opening a second tab no longer marks a payment the first tab is making as failed (the site's daily limit then stopped counting it) · Evidence: Penny-web#30, `startup-check.test.ts`; in a real browser a pending payment survived a second tab, and was cleaned up once both tabs had closed
+- [x] **R9.55** `P1` **(User asked, 2026-12-25)** "Clear history" no longer resets each site's 1 USDC a day limit: the last 24 hours stay · Req: H3 · Evidence: Penny-core#38, Penny-web#31, `penny.test.ts`, `dexie-store.test.ts`, `file-store.test.ts`
+- [x] **R9.56** `P1` **(User asked, 2026-12-25)** After a crash, two waiting `stellar-pay` commands can't both take over the lock · Evidence: `file-store.test.ts` races six commands; it fails on the old code (two got in) and passes now
+- [x] **R9.57** `P1` **(User asked, 2026-12-25)** One visitor can't use up everyone's `/relay` requests: at most 10 a minute each on the live site (D43) · Evidence: Penny-merchants#34, `relay.test.ts`, `visitor-limit.test.ts`. Not live until the shops are redeployed
+- [x] **R9.58** `P1` **(User asked, 2026-12-25)** `/rpc` has a limit: 300 calls a minute per visitor on the live site (D43) · Evidence: Penny-merchants#34, `rpc.test.ts`. Not live until the shops are redeployed
+- [x] **R9.59** `P1` **(User asked, 2026-12-25)** The shops have a tab icon instead of a 404 · Evidence: Penny-merchants#34, `index.test.tsx`. Not live until the shops are redeployed
 
 ---
 
@@ -322,6 +328,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-26 | Claude (as Teescom) | R9.54–R9.59 (new, done) | Audit against the hackathon page and the code, then six problems fixed one at a time: second tab, clear history, terminal lock, per-visitor limits on `/relay` and `/rpc` (D43), shops' tab icon. Nothing redeployed |
 | 2026-12-25 | Claude (as Teescom) | R9.53 (new, done) | The user asked for plainer wording in every README: eight edited across the five repos, no facts changed |
 | 2026-12-25 | Claude (as Teescom) | R9.22, R9.47 (done); R9.45, R9.46, R9.49 (evidence) | The user said "Redeploy both": live shops and web app redeployed from `0e8b5d0`. A new wallet was made and paid with x402 and MPP on the live sites; the live faucet refilled itself for the first time |
 | 2026-12-25 | Claude (as Teescom) | R9.49–R9.52 (new, done) | The user said "Fix all three" after an audit against the hackathon page: dropped testnet calls are repeated safely (D42), lint passes after a build, two outdated docs corrected. Then "update all the Repo README". Nothing redeployed |
