@@ -13,7 +13,7 @@ Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402
 - Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`; a plain clone fetches the rest on the first `pnpm install`)
 - Live demo (testnet): https://penny-wallet-app.vercel.app
 - How to run: the "How to run" section of the README
-- Demo video: TODO (optional, R8.06)
+- Demo video (1:58): https://github.com/PennyWallet/Penny/releases/tag/demo-video
 
 ## Description
 Software is starting to buy things: an agent calls a paid API, the API answers **HTTP 402 Payment Required** with a price, and the x402 protocol lets the agent pay a few cents in USDC on Stellar. But giving software a wallet or a card means trusting it with everything in there. A bug, a loop or a clever prompt can empty it.

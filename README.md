@@ -4,6 +4,8 @@
 > **Unaudited.** The smart-account contracts and kits Penny builds on are new and haven't been audited.
 > Built for Stellar Hacks: Full Orbit. Progress, with evidence for every finished task: [`ROADMAP.md`](ROADMAP.md).
 
+**[Watch the demo video](https://github.com/PennyWallet/Penny/releases/tag/demo-video)** (1:58, recorded on the live testnet site; download the MP4 from that page).
+
 An API or a website asks for a few cents with an HTTP 402 Payment Required response ([x402](https://www.x402.org), or an [MPP](https://mpp.dev) charge). Penny pays it in USDC on Stellar: from a script or AI agent, a web app or a browser extension.
 
 ```bash

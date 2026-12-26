@@ -62,9 +62,9 @@ The repo is **100% ready** when all of these are true:
 | 5. PWA | Dec 24–25 | 16 / 16 | 0 / 0 | ✅ Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); installs and opens standalone on iOS (R5.11); night ledger restyle (R5.16); `/pay` works on desktop and phone (R5.06); live wallet made with a real passkey (R5.03, R5.13) |
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
-| 8. P1 extras | Dec 24 | n/a | 4 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
+| 8. P1 extras | Dec 24 | n/a | 5 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
 | 9. Submission | Dec 28–29 | 4 / 8 | 52 / 54 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **90 / 94** | **60 / 67** | |
+| **Total** | | **90 / 94** | **61 / 67** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -235,7 +235,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R8.04** `P1` Change a device's cap · Req: L5 · Done when: new cap enforced on-chain
 - [ ] **R8.05** `P1` Trusted-sites list in settings · Req: H4 · Done when: removing trust makes the next payment ask
 - [x] **R8.07** `P1` **MPP charge on the smart account:** when `@stellar/mpp` releases with an SDK 17 peer range and C-address payer support (stellar/stellar-mpp-sdk#90), rerun `scripts/spike/05-mpp.ts`; if a charge settles, unblock R3.06, R4.04, R6.09 · Req: PAY1, M2 · Done when: settled MPP tx hash from the smart account, or still blocked with the release checked · Evidence: no upstream release yet, but a charge settled another way, through `mppx` and our own facilitator: `cc02ba01…e92b` (`scripts/spike/14-mpp-charge.ts`, spike notes 2026-12-25)
-- [~] **R8.06** `P1` Optional demo video (2–3 min) · Done when: linked in README · Progress (2026-12-26): script and shot list in `docs/demo-video.md`; the user records and uploads it · 2026-12-26: the user practised every scene on the live site; script corrected from that run · 2026-12-26: recorded by the agent at the user's request (1:58, live testnet site, a test browser with a simulated passkey); not uploaded yet
+- [x] **R8.06** `P1` Optional demo video (2–3 min) · Done when: linked in README · Progress (2026-12-26): script and shot list in `docs/demo-video.md`; the user records and uploads it · 2026-12-26: the user practised every scene on the live site; script corrected from that run · 2026-12-26: recorded by the agent at the user's request (1:58, live testnet site, a test browser with a simulated passkey) · Evidence: https://github.com/PennyWallet/Penny/releases/tag/demo-video, linked in README and `docs/submission.md`
 - [x] **R8.08** `P1` **(User asked, 2026-12-23; the seller half of R10.09, moved up from P2)** Any testnet shop can use our facilitator, with shared limits, a seller guide and an example shop · Req: M8 · Done when: a shop outside our server is paid (tx hash) · Evidence: `397ee887…a66a` (example shop with its own install, our own machine); `facilitator.test.ts`; Penny-merchants #23; D34. Live since the 2026-12-24 deploy: `db6647f8…51ee` was settled by the live facilitator
 
 *(R4.11, R6.09 and R6.10 are also P1.)*
@@ -331,6 +331,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-26 | Claude (as Teescom) | R8.06 (done) | The user chose GitHub for the demo video. Published as the `demo-video` pre-release (video only, separate from the `v0.1.0-hackathon` tag, R9.06), downloaded without logging in and matched to the original. Linked in the README, `docs/submission.md` and `docs/demo-video.md` |
 | 2026-12-26 | Claude (as Teescom) | R8.06 (in progress) | The user asked the agent to record the demo video. Filmed on the live testnet site with a new demo wallet and a simulated passkey: pairing, a 0.02 USDC payment (`f0c29999…e796`), three of 0.25 USDC, the `over_cap` refusal, an extension payment and the revoke. Waits are cut and labelled, and the narration is a computer voice (both said in the video). Still to do: upload it and link it |
 | 2026-12-26 | Claude (as Teescom) | R8.06 (in progress) | The user practised the video by hand on the live site: paired a terminal, paid, reached the daily limit, paid in the extension, revoked the terminal and saw its payment refused. The script now covers what went wrong: blocked `*.vercel.app` addresses, the local extension build, and a wallet in another browser. README: how to find the hidden extension folder |
 | 2026-12-26 | Claude (as Teescom) | R8.06 (in progress) | The user asked for a demo video script: `docs/demo-video.md`, about 2 minutes 30 seconds in seven scenes. Commands and button names checked against the code; the full run-through was not filmed |
