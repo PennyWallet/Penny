@@ -38,7 +38,7 @@
                                     │ settle (fee paid)    │ deploy / add rule (relayed)  │ settle (sponsored)
                     ┌───────────────┴──────┐   ┌───────────┴──────────┐        ┌──────────┴───────────┐
                     │ x402 facilitator     │   │ /relay fee sponsor    │        │ MPP server (merchant) │
-                    │ (merchants, D23)     │   │ (merchants, D24)      │        │ @stellar/mpp charge   │
+                    │ (merchants, D23)     │   │ (merchants, D24)      │        │ mppx charge (D38)     │
                     └───────────▲──────────┘   └───────────▲──────────┘        └──────────▲───────────┘
                                 │ /verify /settle          │                              │
                     ┌───────────┴──────────┐               │                              │
@@ -122,13 +122,13 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 
 | Context rule | Context type | Signers | Policies | Purpose |
 |---|---|---|---|---|
-| `owner` | `Default` | passkey (External → WebAuthn verifier) | none (signer required) | Admin only: add/remove device rules, change caps. **Used only from the PWA.** |
+| `owner` | `Default` | passkey (External → WebAuthn verifier) | none (signer required) | Admin only: add/remove device rules (changing a cap isn't built, R8.04). **Used only from the PWA.** |
 | `dev:<deviceId>` | `CallContract(USDC SAC)` | device key (External → Ed25519 verifier) | spending-limit `{ limit, period }` (+ site-budget, P1) | Payments from that surface |
 
 - One rule per device key, so caps, usage and revocation are separate per device.
 - Default caps: **5 USDC/day** for the PWA and extension, **1 USDC/day** for the CLI.
 - **Revoke** = remove the `dev:<id>` rule, signed by the passkey in the PWA.
-- **No passkey payment path** (CH2). Payments over the cap are denied; the user raises the cap in the PWA.
+- **No passkey payment path** (CH2). Payments over the cap are denied. Changing a cap isn't built yet (R8.04).
 - Spending-limit policy, as tested on testnet (2026-12-21, spike notes V2): period in ledgers (17280 = 1 day, rolling); usage readable via `get_spending_limit_data`; counts facilitator-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
 - **C-address payers** (B1, B2), as tested on testnet (2026-12-21, spike notes V1): x402 accepts them, but the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). MPP 0.7.1 no; MPP moved to P1 (D22), then built without it (D38).
 - **Fallback ladder if B1/B2 fail:** (1) device rules use `Delegated(G-address)` signers; (2) if that also fails, each device key becomes a plain G-account "pocket" funded with a small float from the smart account, so the float size is the limit. The README must say which one shipped.
@@ -325,7 +325,7 @@ interface Platform {
 Only the browser implementation is built until the CLI starts.
 
 ### 6.9 WalletService (wraps smart-account-kit; PWA only for admin)
-`create(name)`, `connect()`, `balance(asset)`, `listDevices()`, `addDevice(pk, label, cap, period)`, `revokeDevice(id)`, `setCap(id, cap)`, `capUsage(id)`. Admin methods need the passkey, so they exist only in the PWA build. Other surfaces use read methods (`balance`, `capUsage`, `listDevices`).
+`create(name)`, `connect()`, `balance(asset)`, `listDevices()`, `addDevice(pk, label, cap, period)`, `revokeDevice(id)`, `setCap(id, cap)` (not built, R8.04), `capUsage(id)`. Admin methods need the passkey, so they exist only in the PWA build. Other surfaces use read methods (`balance`, `capUsage`, `listDevices`).
 
 `addBackupPasskey()` gives a second passkey its own `Default` rule and returns the recovery link's contents; `removeAccess(ruleId)` removes any rule except the passkey in use (D36). `Penny.access()` lists every rule on the wallet from the chain, without a passkey.
 
@@ -485,7 +485,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes failed re
 ## 8. Surface designs
 
 ### 8.1 PWA (`apps/web`, P0): the only place with the passkey
-- **Routes:** `/onboard` (create or connect), `/` (balance, cap meters, recent payments), `/pay?url=` (payment link), `/approve` (pairing for other surfaces), `/devices` (list, revoke, change caps), `/history`, `/settings`.
+- **Routes:** `/onboard` (create or connect), `/` (balance, cap meters, recent payments), `/pay?url=` (payment link), `/approve` (pairing for other surfaces), `/devices` (list, revoke), `/history`, `/settings`.
 - **Onboarding:** includes a short warning that losing every passkey means losing access, with "Add a backup passkey" offered (W6, P1; E16).
 - **Access and recovery (D36):** Settings lists every passkey and device on the wallet, adds a backup passkey, shows its recovery link again, and removes any entry except the passkey in use. `/onboard` opens a recovery link.
 - **`/pay?url=<encoded>`:** fetch the URL → 402 → core pipeline with the PWA approver → show the paid content returned by the merchant. Demo merchants return content directly in the paid response.
@@ -497,7 +497,7 @@ All `Amount` fields are stored as `AmountStr`. "Clear history" deletes failed re
 | **Background service worker** | Owns core, the device key and the store. Observes `webRequest.onHeadersReceived` for `main_frame` 402s on **GET only** (CH8). Runs decisions, the queue and signing. Reconciles in-flight receipts on startup (B8). |
 | **Popup** | Balance, cap meter, recent payments, "Trust this site" toggle, "Open Penny" (PWA) |
 | **Approval window** | `chrome.windows.create` of `approve.html` with the shared ApprovalSheet. One window per origin at a time (E15). |
-| **Badge** | Count of paid subresources the page asked for but the MVP can't pay (E12) |
+| **Badge** | `!` when Penny couldn't pay this page; the popup says why. Counting paid items inside a page (E12) isn't built (R6.10) |
 | **Pairing** | First run: generate key → open PWA `/approve` → receive the callback through `externally_connectable` → verify on-chain (§6.7) |
 
 Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `declarativeNetRequestWithHostAccess`, `alarms`, `activeTab` (the popup reads the clicked tab's address); host access to the demo merchants, other sites granted per site (`optional_host_permissions`); `externally_connectable` for the PWA only; fixed `key` (ID `efghkpaamaajflddokelkoifbnekblel`); `"incognito": "not_allowed"` (E19).
@@ -534,6 +534,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `POST /faucet` | none | none | Sends 2 test USDC to a deployed Penny wallet; limited per wallet and per hour (D40) |
 | `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, each auth entry signed by its own address, 2 XLM fee ceiling, 20/min |
 | `GET /facilitator/supported`, `POST /facilitator/verify`, `/settle` | x402 facilitator API | none | The same facilitator, open to any testnet shop: 20 settlements and 120 checks a minute, 1,000 XLM reserve (D34) |
+| `POST /rpc` | none | none | Passes the live web app's reads to Stellar's RPC (D25); 300 calls a minute per visitor on the live site (D43) |
 | `GET /health` | none | none | Checks RPC, facilitator, relayer, faucet balance and merchant trustlines (B12) |
 | `GET /` | none | none | Index page with links, "Pay with Penny" payment links and QR codes |
 
@@ -570,7 +571,7 @@ SW: decide → auto (trusted, ≤ 0.10, budget ok, cap ok, balance ok, not rate-
 SW: enqueue (reserve 0.05) → persist receipt 'signing' → device signs (rule dev:ext) → persist signed payload
 SW: DNR single-use rule: add payment header for URL → tabs.reload
 Tab → merchant + payment → facilitator /verify,/settle → chain (__check_auth → verifier → spending-limit ✓)
-Tab ← 200 article → SW: receipt 'settled' + txHash → release reservation → refresh cap usage → toast
+Tab ← 200 article → SW: receipt 'settled' + txHash → release reservation → refresh cap usage
 ```
 
 ### 9.4 Proof that limits are on-chain (scripted, `scripts/integration.ts`)
@@ -628,7 +629,7 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 
 ## 12. Configuration (in `@penny/core`, validated with zod)
 
-`@penny/core` (`config/schema.ts`) parses only the **public** keys below; the secrets (`RELAY_SPONSOR_SECRET`, `RELAYER_API_KEY`, `FACILITATOR_SECRET`, `FAUCET_SECRET`, `MERCHANT_*_SECRET`) and `FACILITATOR_MAX_FEE_STROOPS` are parsed by `apps/merchants` alone, so no browser bundle can receive them. A unit test keeps the schema in step with `.env.example`.
+`@penny/core` (`config/schema.ts`) parses only the **public** keys below; the secrets (`RELAY_SPONSOR_SECRET`, `RELAYER_API_KEY`, `FACILITATOR_SECRET`, `FAUCET_SECRET`, `MERCHANT_*_SECRET`, `MPP_SECRET_KEY`) and `FACILITATOR_MAX_FEE_STROOPS` are parsed by `apps/merchants` alone, so no browser bundle can receive them. A unit test keeps the schema in step with `.env.example`.
 
 ```
 NETWORK=stellar:testnet
@@ -646,6 +647,7 @@ RELAY_SPONSOR_SECRET=…       # secret, merchants server only; pays /relay fees
 RELAYER_API_KEY=             # OZ Channels; unused in the MVP (D24)
 FACILITATOR_SECRET=…         # secret, merchants server only; pays x402 settle fees (D23)
 FACILITATOR_MAX_FEE_STROOPS=5000000
+MPP_SECRET_KEY=…             # secret, merchants server only; signs MPP offers (D38)
 PWA_ORIGIN=http://localhost:5173
 MERCHANTS_ORIGIN=http://localhost:8787
 EXTENSION_ID=…               # fixed via the manifest "key" so externally_connectable works
@@ -679,7 +681,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D32**); library choices are **T1–T29**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D45**); library choices are **T1–T29**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|

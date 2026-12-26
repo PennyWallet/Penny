@@ -26,7 +26,7 @@ CI enforces this (`scripts/check-roadmap.ts`, roadmap task R1.08). A change with
 6. **`ARCHITECTURE.md`**: only the section you need (§5 on-chain, §6 core, §7 data models, §8 surfaces).
 7. **`FLOW.md`**: before touching anything that moves user data, keys, auth or payment state.
 8. **`Decision.md`**: why each library and pattern was chosen. Read the entry before proposing to change one. `ARCHITECTURE.md` §16 has the pre-mortem behind them.
-9. **`docs/spike-notes.md`** (once it exists): what the day 1 testnet spike actually found. **It overrides assumptions marked [VERIFY].**
+9. **`docs/spike-notes.md`**: what the day 1 testnet spike actually found. **It overrides assumptions marked [VERIFY].**
 
 If the docs disagree: `Constraints.md` > `docs/spike-notes.md` > `ARCHITECTURE.md` > `Decision.md` > `FLOW.md` / `project_structure.md` > `ARCHITECTURE_ESSENTIALS.md` > `PRD.md`. Then fix the stale doc.
 

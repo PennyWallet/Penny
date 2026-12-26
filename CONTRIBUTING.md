@@ -1,6 +1,6 @@
 # Contributing to Penny
 
-Thanks for helping. Penny is a wallet that pays HTTP 402 requests (x402) on **Stellar testnet** in USDC, with a passkey smart account and a daily cap per device enforced on-chain. Contributions of any size are welcome: bug fixes, tests, docs, accessibility, translations.
+Thanks for helping. Penny is a wallet that pays HTTP 402 requests (x402 and MPP) on **Stellar testnet** in USDC, with a passkey smart account and a daily cap per device enforced on-chain. Contributions of any size are welcome: bug fixes, tests, docs, accessibility, translations.
 
 ## Where the code lives
 

@@ -1,6 +1,6 @@
 # Security pass (R7.05)
 
-First run on 2026-12-21. The code checks below (mainnet strings, `navigator.credentials`, HTML injection, `eval`, `console` in core, one SDK) were rerun on 2026-12-25 with the same result, and the table was brought up to date. Rerun before the code freeze (R9.04).
+First run on 2026-12-21. The code checks below (mainnet strings, `navigator.credentials`, HTML injection, `eval`, `console` in core, one SDK) were rerun on 2026-12-25 and 2026-12-26 with the same result. Rerun them if code changes before the freeze (R9.04).
 
 ## Constraints.md checks
 
