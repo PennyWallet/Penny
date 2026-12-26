@@ -4,7 +4,7 @@
  * Exit codes: 0 done · 1 error · 2 wrong usage · 3 refused, nothing paid · 4 paid, but the content didn't arrive
  * (or the result isn't known yet).
  *
- * Roadmap: R8.02 · Req: S6 · Design: ARCHITECTURE.md §8.3
+ * Roadmap: R8.02, R9.60 · Req: S6, S8 · Design: ARCHITECTURE.md §8.3
  */
 import { randomBytes } from 'node:crypto';
 import { hostname } from 'node:os';
@@ -28,6 +28,7 @@ import { configDir, createFileStorage } from './file-store.js';
 import { createLogin } from './login.js';
 import { startPairingServer } from './pairing-server.js';
 import { nodePlatform } from './platform.js';
+import { shopOrigin, withoutShop, withShop } from './shops.js';
 
 const say = (line: string) => void process.stderr.write(`${line}\n`);
 const out = (line: string) => void process.stdout.write(`${line}\n`);
@@ -114,6 +115,7 @@ program
     const done = (d: DeviceKey) => {
       say(`Paired. This terminal can pay up to ${formatUsdc(d.capPerPeriod)} USDC a day.`);
       say('Remove it any time under Devices in the web app.');
+      say('To let it pay only shops you choose: stellar-pay shops add <address>');
     };
     const pasted = (wallet: string, rule: string) => ({
       contractId: wallet.trim(),
@@ -231,6 +233,7 @@ program
         const approver = createApprover({
           yes: o.yes === true,
           max: o.max,
+          shops: await a.storage.shops.get(),
           confirm: interactive() ? async (q) => /^y(es)?$/i.test(await question(q)) : undefined,
         });
         let res: Response;
@@ -335,6 +338,86 @@ program
     if (rows.length === 0) return say('No payments yet.');
     for (const r of rows)
       out([r.at, r.status, `${r.usdc} USDC`, r.url, r.tx ?? ''].join('  ').trimEnd());
+  });
+
+/** Letting this terminal pay more sites takes a person, so a script or an agent can't do it by running a command. */
+async function confirmed(text: string): Promise<boolean> {
+  if (!interactive())
+    throw new PennyError(
+      'USER_REJECTED',
+      'Only a person at a terminal can do this. Nothing was changed.',
+    );
+  const yes = /^y(es)?$/i.test(await question(`${text} [y/N] `));
+  if (!yes) {
+    say('Nothing was changed.');
+    process.exitCode = 3;
+  }
+  return yes;
+}
+
+const shops = program
+  .command('shops')
+  .description('the shops this terminal may pay; until you add one, it may pay any site');
+
+shops
+  .command('list', { isDefault: true })
+  .description('show the approved shops')
+  .option('--json', 'print JSON')
+  .action(async (o: { json?: boolean }) => {
+    const list = await app().storage.shops.get();
+    if (o.json === true)
+      return out(JSON.stringify({ onlyApproved: list !== undefined, shops: list ?? [] }));
+    if (list === undefined) return say('No list: this terminal may pay any site.');
+    if (list.length === 0) return say('The list is empty: this terminal may not pay any site.');
+    for (const shop of list) out(shop);
+  });
+
+shops
+  .command('add')
+  .description('approve a shop; from the first one on, only approved shops are paid')
+  .argument('<address>', "any address on the shop's site")
+  .action(async (address: string) => {
+    const { storage } = app();
+    const shop = shopOrigin(address);
+    if ((await storage.shops.get())?.includes(shop) === true)
+      return say(`${shop} is already approved.`);
+    if (!(await confirmed(`Let this terminal pay ${shop}?`))) return;
+    await storage.withLock(async () =>
+      storage.shops.set(withShop(await storage.shops.get(), shop)),
+    );
+    say(`Approved ${shop}. This terminal pays only the shops in "stellar-pay shops".`);
+  });
+
+shops
+  .command('remove')
+  .description('stop paying a shop')
+  .argument('<address>', "any address on the shop's site")
+  .action(async (address: string) => {
+    const { storage } = app();
+    const shop = shopOrigin(address);
+    await storage.withLock(async () => {
+      const list = await storage.shops.get();
+      if (list?.includes(shop) !== true) {
+        say(`${shop} is not in the list.`);
+        process.exitCode = 1;
+        return;
+      }
+      const left = withoutShop(list, shop);
+      await storage.shops.set(left);
+      say(`Removed ${shop}.`);
+      if (left?.length === 0) say('The list is empty, so this terminal may not pay any site now.');
+    });
+  });
+
+shops
+  .command('off')
+  .description('delete the list, so this terminal may pay any site again')
+  .action(async () => {
+    const { storage } = app();
+    if ((await storage.shops.get()) === undefined) return say('There is no list.');
+    if (!(await confirmed('Delete the list and let this terminal pay any site?'))) return;
+    await storage.withLock(() => storage.shops.set(undefined));
+    say('This terminal may pay any site again, up to its limits.');
   });
 
 try {

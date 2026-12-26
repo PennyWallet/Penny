@@ -18,7 +18,7 @@ Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402
 ## Description
 Software is starting to buy things: an agent calls a paid API, the API answers **HTTP 402 Payment Required** with a price, and the x402 protocol lets the agent pay a few cents in USDC on Stellar. But giving software a wallet or a card means trusting it with everything in there. A bug, a loop or a clever prompt can empty it.
 
-**Penny** gives each agent its own key and its own daily budget. You create the wallet in a web app with a passkey (Face ID, Touch ID, Windows Hello), pair a terminal once, and the script runs `stellar-pay pay <url> --yes` from then on. The same wallet pays from the web app and a Chrome extension, each with its own key. The **limit is enforced on-chain** by an OpenZeppelin spending-limit policy on the smart account, so a stolen or buggy device key can't spend more than that device's limit. Revoking a device from the web app removes its rule, and the chain refuses its next payment.
+**Penny** gives each agent its own key and its own daily budget. You create the wallet in a web app with a passkey (Face ID, Touch ID, Windows Hello), pair a terminal once, and the script runs `stellar-pay pay <url> --yes` from then on. You can limit it to shops you approve (`stellar-pay shops add`). The same wallet pays from the web app and a Chrome extension, each with its own key. The **limit is enforced on-chain** by an OpenZeppelin spending-limit policy on the smart account, so a stolen or buggy device key can't spend more than that device's limit. Revoking a device from the web app removes its rule, and the chain refuses its next payment.
 
 When a page answers 402, Penny:
 1. reads the price;
@@ -72,7 +72,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 
 ## Honest limits
 - **Testnet only**, built on unaudited contracts and kits.
-- **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites and the per-site budget are checks in Penny's client.
+- **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites, the per-site budget and the terminal's list of approved shops are checks in Penny's client.
 - **MPP works only at shops set up like ours.** Stellar's official MPP package refuses smart-account wallets, so our shop uses the general MPP library and our own facilitator (D38). It's on the live demo. The answers our MPP shop sells are written in advance; no AI model runs.
 - **Not built yet:** an on-chain per-site budget.
 - **Recovery:** a real backup passkey opened the wallet in a second browser; removing the lost passkey with it was proven on testnet with software passkeys. It needs a recovery link the user has saved.

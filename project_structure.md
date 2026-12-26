@@ -341,7 +341,7 @@ apps/cli/
 ├─ README.md
 ├─ bin/stellar-pay.mjs            # registers tsx and runs src/index.ts (no build step, D35)
 └─ src/
-   ├─ index.ts                    # commander: login [--print], pay, balance, limits, history; exit codes
+   ├─ index.ts                    # commander: login [--print], pay, balance, limits, history, shops; exit codes
    ├─ config.ts                   # public settings from .env.example, live origins, --local; never reads .env
    ├─ platform.ts                 # Node Platform, with a time limit on every request
    ├─ redirects.ts                # follows redirects itself, so API keys stay with the site they were meant for (D39)
@@ -349,9 +349,10 @@ apps/cli/
    ├─ file-store.ts               # Store and key vault in ~/.config/penny/ (0600), atomic writes, lock
    ├─ login.ts                    # pairing: start, link, finish (checked on-chain)
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
-   ├─ approver.ts                 # TTY prompts; --yes / --max
+   ├─ approver.ts                 # TTY prompts; --yes / --max; refuses shops that aren't approved
+   ├─ shops.ts                    # D44: the list of approved shops (address → origin, match, add, remove)
    ├─ qrcode-terminal.d.ts        # types the package lacks
-   └─ approver.test.ts, config.test.ts, file-store.test.ts, login.test.ts
+   └─ approver.test.ts, config.test.ts, file-store.test.ts, login.test.ts, shops.test.ts
 ```
 
 ---

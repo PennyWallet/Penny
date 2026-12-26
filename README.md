@@ -36,7 +36,7 @@ Agent wallets with limits already exist on Stellar. This is what their own docs 
 | | What it offers | How Penny differs |
 |---|---|---|
 | [Stellar Agent Wallet](https://github.com/Soneso/stellar-agent-wallet) | A command line and MCP server for agents: payments, swaps, x402 and MPP, approvals, and smart accounts where an agent's own key has an on-chain cap. It does far more than Penny, and has a mainnet mode | Penny only pays 402s. You set it up in a web page, and the same wallet pays in the browser as well as the terminal |
-| [stellar-agent-pay](https://github.com/JosueBrenes/stellar-agent-pay) | A Stellar CLI plugin that pays x402 under a local policy: per request, per site, per day, and an allowlist | Penny's daily limit is enforced by the chain, so it still holds if the program or its key is stolen. Penny has no allowlist: with `--yes`, the terminal pays any site up to its price ceiling |
+| [stellar-agent-pay](https://github.com/JosueBrenes/stellar-agent-pay) | A Stellar CLI plugin that pays x402 under a local policy: per request, per site, per day, and an allowlist | Penny's daily limit is enforced by the chain, so it still holds if the program or its key is stolen. Penny's list of approved shops is a check in the terminal program, as theirs is |
 
 Penny also runs the [seller's side](docs/accept-penny.md): a facilitator that accepts payments from wallets with an on-chain limit, which the standard one refuses today.
 
@@ -111,7 +111,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | `pnpm test` | Unit tests for every package (no network) |
 | `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
 | `pnpm build` | Production builds of the web app, the extension (local and live) and the shops. CI runs it on every pull request |
-| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, and recovers the wallet with a backup passkey. Takes 4 to 5 minutes and needs a steady connection |
+| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, checks that it refuses a shop that isn't approved, and recovers the wallet with a backup passkey. Takes 4 to 5 minutes and needs a steady connection |
 
 ## What's real and what isn't
 | | Status |
@@ -121,6 +121,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | Backup passkey and recovery link | Real, on Stellar testnet. The user added one on the live site and opened the wallet with it in another browser (2026-12-24). Removing a lost passkey or device with the backup was proven with software passkeys in a script. Without the saved link, the backup can't find the wallet |
 | Daily limit per device (5 USDC; 1 USDC for the command line) | On-chain: OpenZeppelin spending-limit policy on the smart account |
 | Auto-pay limit (0.10), trusted sites (30 days), ask again within 10 s, mute after 3 rejections, 1 USDC per site per day | In Penny's client (same checks in every surface), not on-chain |
+| Approved shops for the command line | In the terminal program, not on-chain, and off until you add the first shop (`stellar-pay shops add <address>`) |
 | x402 payments | Real: the official `@x402/stellar` scheme, settled by the demo's own facilitator running in the merchants server |
 | Fees | Paid by the demo server (`/relay` sponsors wallet transactions; the facilitator pays settlement). You never need XLM |
 | USDC | Testnet USDC from Circle's testnet issuer, bought on the testnet DEX by `setup` and handed out by the demo faucet, to Penny wallets only: 2 USDC each, at most 30 claims an hour for everyone together. It has no value |

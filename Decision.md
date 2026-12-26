@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D43 |
+| Architecture and security patterns | D1–D44 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -386,6 +386,15 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Not changed:** Penny's own rule to sign once and resend the stored payment, and anything in `packages/core`.
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
+
+## D44. Approved shops are checked in the terminal's approver, and only a person can widen the list (2026-12-26, R9.60, asked by the user)
+- **Context:** with `--yes`, `stellar-pay` paid any site up to its price ceiling and daily limit. An agent misled by a web page could spend that budget at a shop its owner never chose.
+- **Choice:** an optional list of site origins in the terminal's `state.json`. Any other origin is refused when the payment asks for approval, before signing. No list means any site, as before; an empty list means none, so removing the last shop never allows every site again.
+- **Why there:** the terminal never trusts a site, so every payment passes its approver, with the address after redirects. `decide()` and the rest of core stay as they were. A separate list is needed because a *trusted* site in core also pays small amounts without asking.
+- **Widening needs a person:** `shops add` and `shops off` ask at a terminal and refuse without one. `shops remove` doesn't.
+- **Trade-off:** it's a client check. An agent that can edit files or fake a terminal can change the list, and a copied key ignores it. The on-chain daily limit covers those cases.
+- **Rejected:** *a list enforced on-chain* (a new policy contract, days before the deadline); *on by default* (existing scripts would stop paying).
+- **Revisit if:** the on-chain site budget (L8) is built.
 
 ## D43. A request limit per visitor on `/relay` and `/rpc`, on the live site only (2026-12-25, R9.57, R9.58, asked by the user)
 - **Context:** `/relay` allowed 20 requests a minute for everyone together, so one visitor could lock all others out of making a wallet. `/rpc` had no limit.

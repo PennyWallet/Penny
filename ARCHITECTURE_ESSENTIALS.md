@@ -85,7 +85,7 @@
 - **PWA**: `/onboard`, `/`, `/pay?url=`, `/approve` (pairing), `/devices`, `/history`, `/settings`.
 - **Pairing**: device shows a 6-char code → PWA `/approve` shows the same code → passkey adds the rule → callback (extension: `externally_connectable`; CLI: loopback; `--print`: paste) → device **verifies on-chain**.
 - **Extension**: background worker owns core and keys; page-load **GET** 402 → re-fetch, parse, decide, sign once → **single-use DNR header rule → reload**. One approval window per origin; mute after 3 rejections; badge for unpayable items; off in incognito; reconcile in-flight receipts on startup.
-- **CLI (built, D35)**: `login [--print]`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`. Content on stdout, messages on stderr, exit 3 = refused, 4 = may be paid.
+- **CLI (built, D35)**: `login [--print]`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`, `shops` (optional approved list, client-side, D44). Content on stdout, messages on stderr, exit 3 = refused, 4 = may be paid.
 - **Merchants** (:8787) also runs **our own x402 facilitator** in-process (D23: official scheme, fee ceiling 5M stroops, allows only our policy's `spending_limit_enforced` event).
 - **Merchants routes**: `/article` x402 0.05 · `/ai/answer` MPP 0.02 (needs `MPP_SECRET_KEY`) · `/files` x402 0.25 · `/drain` free start page, `/drain/:n` x402 0.09 each (greedy-site demo) · `POST /faucet` 2 USDC · `POST /relay` · `/facilitator/*` (open to other testnet shops, D34) · `GET /health`.
 

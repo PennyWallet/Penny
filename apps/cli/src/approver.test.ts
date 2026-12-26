@@ -1,7 +1,7 @@
 /**
- * --yes and --max: exact boundary, the default ceiling, no prompt without a terminal, and never "trust".
+ * --yes, --max and approved shops: exact boundary, the default ceiling, no prompt without a terminal, and never "trust".
  *
- * Roadmap: R8.02
+ * Roadmap: R8.02, R9.60
  */
 import type { PaymentRequest } from '@penny/core';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,7 @@ import { createApprover } from './approver.js';
 const req = (amount: bigint) =>
   ({
     amount,
+    origin: 'https://shop.test',
     displayDomain: 'shop.test',
     resourceUrl: 'https://shop.test/a?key=1',
   }) as PaymentRequest;
@@ -41,6 +42,27 @@ describe('approver', () => {
     const a = createApprover({ yes: false, max: undefined, confirm });
     expect(await a.ask(req(2_500_000n), ask)).toEqual({ approved: false });
     expect(confirm.mock.calls[0]?.[0]).toBe('Pay 0.25 USDC to shop.test for /a? [y/N] ');
+  });
+
+  it('refuses a shop that is not approved, with --yes or a person there', async () => {
+    const confirm = vi.fn(() => Promise.resolve(true));
+    for (const shops of [[], ['https://other.test']])
+      for (const flag of [true, false]) {
+        const a = createApprover({ yes: flag, max: 10n, shops, confirm });
+        await expect(a.ask(req(1n), ask)).rejects.toMatchObject({ code: 'USER_REJECTED' });
+      }
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('an approved shop still has to stay under --max', async () => {
+    const a = createApprover({
+      yes: true,
+      max: 10n,
+      shops: ['https://shop.test'],
+      confirm: undefined,
+    });
+    expect(await a.ask(req(10n), ask)).toEqual(yes);
+    await expect(a.ask(req(11n), ask)).rejects.toMatchObject({ code: 'OVER_CAP' });
   });
 
   it('refuses without a terminal or --yes', async () => {
