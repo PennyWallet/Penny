@@ -26,7 +26,7 @@ Revisit if: the condition that should reopen it
 | Area | IDs |
 |---|---|
 | Architecture and security patterns | D1–D45 |
-| Tech stack and libraries | T1–T19 |
+| Tech stack and libraries | T1–T29 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
 ---
@@ -34,7 +34,7 @@ Revisit if: the condition that should reopen it
 # Architecture and security patterns
 
 ## D1. OpenZeppelin smart account with the spending-limit policy, through the Smart Account Kit
-Accepted · 2026-12-21 · *Pending spike for C-address payers (B1/B2)*
+Accepted · 2026-12-21 · *Spike passed for x402 the same day (V1); MPP works through D38*
 - **Context:** the product promise is "software can spend for you, but never more than X." That ceiling has to hold even if our code is compromised.
 - **Choice:** each user gets an OZ `stellar-accounts v0.8.0` smart account. Device keys sit in context rules guarded by the OZ spending-limit policy. We use `smart-account-kit` to manage it.
 - **Why:** the limit is enforced by the chain, not by our client. Passkeys, policies and fee sponsorship already exist and are maintained by SDF and OpenZeppelin. We write no custom wallet contract on the critical path, so there's less to get wrong in 8 days.
@@ -88,7 +88,7 @@ Accepted · 2026-12-21
 - **Revisit if:** users need cross-device history (then design end-to-end-encrypted sync).
 
 ## D7. Extension pays page-load 402s with a single-use DNR header rule and a reload
-Accepted · 2026-12-21 · *Pending spike*
+Accepted · 2026-12-21 · *Confirmed 2026-12-22 (V5)*
 - **Context:** in Manifest V3, an extension can't rewrite a page navigation's request headers directly.
 - **Choice:** detect a `main_frame` 402, re-fetch and pay in the background, add a one-time `declarativeNetRequest` rule that attaches the payment header for that exact URL, then reload the tab.
 - **Why:** the user stays on the real site, with its real page, after paying.
@@ -187,7 +187,7 @@ Accepted · 2026-12-21
 - **Revisit if:** we move to mainnet.
 
 ## D18. Per-site budget policy in Rust, gated on the spike
-Accepted · 2026-12-21 · *Pending spike*
+Accepted · 2026-12-21 · *Spike passed; the contract isn't built (R8.01)*
 - **Context:** the per-site budget is client-side only, so a compromised client could still give one site the whole cap. Also, the project otherwise has no Soroban code, in a Soroban hackathon.
 - **Choice:** a small policy contract keyed by `(account, rule, payee)`, built only if the spike passes by Dec 22.
 - **Why:** it enforces the site budget on-chain and shows real Rust work with tests.
@@ -282,26 +282,26 @@ Accepted · 2026-12-21
 - **Revisit if:** the kit moves to a new major.
 
 ## T5. `smart-account-kit` 0.11.x with stellar-accounts v0.8.0
-Accepted · 2026-12-21 · *Pending spike*
+Accepted · 2026-12-21 · *Confirmed by the spike*
 - **Why:** the official TypeScript client for OZ smart accounts: passkeys, multiple signer types, context rules, typed spending-limit policy client, fee sponsoring, and auth-entry signing for external apps.
 - **Rejected:** *calling the contracts with raw `stellar-sdk`* (re-implementing digests and WebAuthn handling); *other wallet kits* (no policy support).
 - **Trade-off:** unaudited; we stay on testnet and say so.
 - **Revisit if:** it can't sign with our device-key storage (B10) or a breaking release lands before Dec 29 (then pin the exact version).
 
 ## T6. `@x402/stellar` + official x402 client and server packages; OZ Channels facilitator
-Accepted · 2026-12-21 · *Pending spike*
+Accepted · 2026-12-21 · *Packages confirmed; the facilitator choice is superseded by D23*
 - **Why:** the official implementation, listed in the Stellar docs, supports x402 v2. The OZ Channels facilitator runs on testnet with sponsored fees and is documented by SDF.
 - **Rejected:** *hand-parsing x402* (spec details, v1/v2 differences); *community facilitators* (varying readiness, some free-tier cold starts).
 - **Revisit if:** the OZ facilitator rejects smart-account payers; then try running the OZ relayer plugin ourselves.
 
 ## T7. `@stellar/mpp` + `mppx`
-Accepted · 2026-12-21 · *Pending spike*
+Superseded by D38 · 2026-12-21
 - **Why:** the official MPP SDK for Stellar; charge mode needs no facilitator, and its pull mode has a sponsored path so the user pays no fees.
 - **Rejected:** *a hand-rolled MPP client*.
 - **Revisit if:** sessions are added (D4).
 
 ## T8. OpenZeppelin Relayer / Channels for fee sponsoring, behind our own `/relay` proxy
-Accepted · 2026-12-21
+Superseded by D24 · 2026-12-21
 - **Why:** the kit supports it directly through `relayerUrl`; the proxy keeps the API key server-side.
 - **Rejected:** *putting the API key in the PWA* (leaks it); *a dedicated funded deployer* (changes derived addresses; more keys to manage).
 - **Revisit if:** the testnet relayer is unreliable during development.

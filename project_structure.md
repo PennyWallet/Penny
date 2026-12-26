@@ -22,7 +22,7 @@ penny/
 ├─ contracts/                     # Soroban contracts (Rust) [P1]
 ├─ scripts/                       # setup, spike and integration scripts (Node, run with tsx)
 ├─ docs/                          # spike notes, guides and screenshots
-├─ examples/shop/                 # D34: a tiny shop with its own package.json, outside the workspace; copy it to use it
+├─ examples/shop/ (shop.mjs)      # D34: a tiny shop with its own package.json, outside the workspace; copy it to use it
 ├─ .github/workflows/ci.yml       # typecheck, lint, unit tests, gitleaks, constraint greps, roadmap check
 ├─ .github/workflows/component.yml # D30: the checks each component repo's own ci.yml calls
 ├─ .githooks/pre-commit           # runs scripts/check-roadmap.ts (enabled by `pnpm install`'s prepare script via core.hooksPath)
@@ -143,6 +143,7 @@ packages/core/
 │  │  └─ dexie-store.test.ts      # round trips on fake-indexeddb
 │  ├─ platform.ts                 # Platform interface
 │  ├─ errors.ts                   # PennyError, PennyErrorCode, toUserMessage() (5 messages)
+│  ├─ errors.test.ts
 │  └─ types.ts                    # PaymentRequest, Decision, Receipt, DeviceKey, SiteRule, …
 └─ test/
    ├─ load-fixture.ts             # imports recorded fixtures as Responses (no Node APIs); never writes them

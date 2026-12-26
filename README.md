@@ -111,7 +111,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | `pnpm test` | Unit tests for every package (no network) |
 | `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
 | `pnpm build` | Production builds of the web app, the extension (local and live) and the shops. CI runs it on every pull request |
-| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs and pays with `stellar-pay`, checks that it refuses a shop that isn't approved, and recovers the wallet with a backup passkey. Takes 4 to 5 minutes and needs a steady connection |
+| `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs `stellar-pay` (which refuses a wallet rule with the wrong limit) and pays with it, checks that it refuses a shop that isn't approved, and recovers the wallet with a backup passkey. Takes 4 to 5 minutes and needs a steady connection |
 
 ## What's real and what isn't
 | | Status |
@@ -128,7 +128,7 @@ Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](a
 | Merchants | Demo shops, on the live site and run locally (articles, answers and a file). No real publisher |
 | MPP (Machine Payments Protocol) charges | Real, from the command line, web app and extension, at shops set up like ours. A shop on Stellar's official MPP package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet. The official `mppx` library handles the messages and our facilitator checks and settles the transfer ([Decision D38](Decision.md)). Live on the demo shops since 2026-12-25 |
 | The answers sold at `/ai/answer` | Written in advance. No AI model runs, and every response says so |
-| On-chain per-site budget, mobile app | Not built (planned, see `ROADMAP.md`). `contracts/site-budget` is an empty placeholder |
+| Changing a device's daily limit, on-chain per-site budget, mobile app | Not built (planned, see `ROADMAP.md`). Every device keeps the limit it was added with. `contracts/site-budget` is an empty placeholder |
 | Opening your wallet from a second browser | Yes, with a link or QR code from Settings in the first browser (Decision D26). The new browser checks the wallet on-chain and asks for your passkey; a forged link is refused (testnet run 2026-12-22). The kit's indexer route is built too, but the shared testnet indexer has no deploy records for new wallets right now ([R5.14](ROADMAP.md)) |
 | Paying other people's x402 sites | Only if they use a facilitator that allows the spending-limit event, such as ours, which any testnet shop can use ([guide](docs/accept-penny.md)). We've proven it with a separate shop of our own; no outside seller uses it yet. Stellar's own demo refuses (`invalid_exact_stellar_payload_event_not_transfer`): the daily cap is enforced on-chain, so a payment also emits `spending_limit_enforced`, which the standard facilitator rejects. Our demo facilitator allows that one event (D23). Details: `docs/spike-notes.md` ([R9.11](ROADMAP.md)) |
 

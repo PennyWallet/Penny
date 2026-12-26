@@ -61,7 +61,7 @@ flowchart LR
 
 | # | Who proves what | Mechanism | Grants | Where enforced |
 |---|---|---|---|---|
-| A1 | The user owns the wallet | **Passkey** (WebAuthn, secp256r1) → `owner` context rule | Add/remove device rules, change caps | On-chain (`__check_auth` → WebAuthn verifier) |
+| A1 | The user owns the wallet | **Passkey** (WebAuthn, secp256r1) → `owner` context rule | Add/remove device rules | On-chain (`__check_auth` → WebAuthn verifier) |
 | A2 | A surface may pay | **Device key** (Ed25519) → `dev:<id>` rule on `CallContract(USDC SAC)` | `transfer` up to the cap per period | On-chain (Ed25519 verifier + spending-limit policy) |
 | A3 | A device key belongs to this user | **Pairing**: matching 6-char code, passkey approval, on-chain verification | A new `dev:<id>` rule | User's eyes (code) + chain (rule exists with that key) |
 | A4 | The PWA may talk to the extension | `externally_connectable` limited to the PWA origin | Delivering `{contractId, ruleId}` after pairing | Browser |
@@ -317,7 +317,8 @@ stateDiagram-v2
 | PWA, extension, CLI | Any 402 site | `GET <url>` + x402 payment header or `Authorization: Payment` | Signed auth entry (wallet address, amount, payee) | Content + settlement / receipt header | A7 |
 | PWA, extension, CLI | Stellar RPC | JSON-RPC: `getLedgerEntries`, `simulateTransaction`, `getLatestLedger`, `getTransaction` | Contract address, rule IDs, tx hashes | Balance, rules, cap usage, ledger times | None |
 | PWA | merchants `/relay` | `POST {func, auth}` (`{xdr}`, unsigned and sponsor-authorized entries refused) | Signed admin operations (deploy, add/remove rule) | Tx hash | A1 inside the payload |
-| PWA | merchants paid routes (`/article/*`, `/files/*`), from `/pay?url=` | `GET`, then `GET` + `PAYMENT-SIGNATURE` (CORS: the PWA origin only; exposes `PAYMENT-REQUIRED`, `PAYMENT-RESPONSE`, `Content-Disposition`) | One signed auth entry | 402 + price; then the content + settlement receipt | x402 (facilitator verifies and settles) |
+| PWA | merchants paid routes (`/article/*`, `/files/*`, `/drain/*`, `/ai/*`), from `/pay?url=` | `GET`, then `GET` + `PAYMENT-SIGNATURE` or `Authorization` (CORS: the PWA origin only; exposes `PAYMENT-REQUIRED`, `PAYMENT-RESPONSE`, `WWW-Authenticate`, `Payment-Receipt`, `Content-Disposition`) | One signed auth entry | 402 + price; then the content + settlement receipt | x402 or MPP (our facilitator verifies and settles) |
+| Live web app | merchants `/rpc` (D25) | One JSON-RPC call from an allowlist of methods | What it would send to Stellar RPC | Stellar's answer | None; 300 calls a minute per visitor (D43) |
 | PWA | merchants `/faucet` | `POST {wallet}` (CORS: the PWA origin only) | Wallet address (C-address) | Tx hash; or 429 `rate_limited` / `faucet_busy` + `Retry-After`, 403 `unknown_wallet`, 503 `faucet_empty` + the faucet's public address, 400, 502 | Rate limit only (1 claim / 10 min / wallet, in memory and from the faucet's on-chain history, D29; 30 claims an hour in all, deployed Penny wallets only, D40) |
 | PWA → extension | Extension | `chrome.runtime.sendMessage(extId, …)` | `{contractId, ruleId}` | Ack | A4 |
 | PWA → CLI | Loopback | `POST http://127.0.0.1:<port>/callback` | `{contractId, ruleId}` | Ack | A5 |

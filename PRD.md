@@ -122,7 +122,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 | PAY8 | Retry the original request with the payment and show the paid content | P0 |
 | PAY9 | If the price changes before paying, ask again; never pay a higher amount silently | P0 |
 | PAY10 | **Payment links**: `https://<app>/pay?url=<402 resource>` opens the web app's approval sheet (works on mobile and from QR codes) | P0 |
-| PAY11 | Payments over the daily cap are denied with "Raise your limit in Penny" (no override) | P0 |
+| PAY11 | Payments over the daily cap are denied as "Limit reached" (no override; changing the limit is L5, not built) | P0 |
 | PAY12 | MPP session (streaming) payments | P2 |
 
 ### 7.4 Surfaces
@@ -170,13 +170,13 @@ Install the extension → it shows code `K7Q2XM` and opens the web app → the w
 Visit the demo article → 402 (x402, 0.05) → the site isn't trusted → approval sheet → user ticks "Trust this site for 30 days" and approves → signed once → page reloads with the payment → article shown → receipt saved.
 
 **F4. Auto-pay on a trusted site**
-Open another article on the same site → 0.05 ≤ 0.10, trusted, within budget, cap and balance → paid without a prompt → toast "Paid 0.05 USDC."
+Open another article on the same site → 0.05 ≤ 0.10, trusted, within budget, cap and balance → paid without a prompt → the popup lists it under recent payments.
 
 **F5. Above the auto-pay limit**
 The download costs 0.25 → approval sheet even though the site is trusted → approve → paid → download starts.
 
 **F6. Limits hold**
-The drain page tries to take 0.09 every second → the rate limit forces prompts, then the 1 USDC site budget stops it → "Limit reached for this site today." Separately, a payment over the daily cap is denied with "Raise your limit in Penny."
+The drain page tries to take 0.09 every second → the rate limit forces prompts, then the 1 USDC site budget stops it → "Limit reached." Separately, a payment over the daily cap is denied with the same message.
 
 **F7. Revoke**
 Web app → Devices → "Chrome extension" → Revoke → passkey → the extension's next payment fails on-chain and it shows "This device was disconnected."
