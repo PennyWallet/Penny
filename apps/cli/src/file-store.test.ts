@@ -2,7 +2,7 @@
  * The CLI's files: private modes, round trips as decimal strings, the supplied secret never written, damaged
  * files refused without echoing them, old receipts dropped (never in-flight or today's), one command at a time.
  *
- * Roadmap: R8.02
+ * Roadmap: R8.02, R9.60
  */
 import { mkdir, mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -65,6 +65,18 @@ describe('file storage', () => {
     expect(await s.vault.get('anything')).toBe('FROM-ENV');
     await s.vault.remove('anything');
     await expect(stat(join(dir, 'device.json'))).rejects.toThrow();
+  });
+
+  it('keeps the approved shops, and tells an empty list from no list', async () => {
+    const s = createFileStorage(dir);
+    expect(await s.shops.get()).toBeUndefined();
+    await s.shops.set(['https://shop.test']);
+    await s.store.receipts.put(receipt('r1'));
+    expect(await createFileStorage(dir).shops.get()).toEqual(['https://shop.test']);
+    await s.shops.set([]);
+    expect(await createFileStorage(dir).shops.get()).toEqual([]);
+    await s.shops.set(undefined);
+    expect(await createFileStorage(dir).shops.get()).toBeUndefined();
   });
 
   it('refuses a damaged file without repeating what is in it', async () => {

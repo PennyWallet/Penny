@@ -517,6 +517,7 @@ Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, wh
 - `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
 - Runs from source through `tsx`; state in two 0600 files (D35).
 - `stellar-pay balance | limits | history`.
+- `stellar-pay shops [list] | add <address> | remove <address> | off`: the approved shops (D44). The approver refuses any other origin before the price check, so nothing is signed. No list means any site; an empty list means none.
 - Installed as an executable named `stellar-pay`, so `stellar pay …` works too: the Stellar CLI runs any `stellar-<name>` program on PATH (checked with CLI 28.1.0, spike notes 2026-12-25).
 
 ### 8.4 P2 (not in the MVP repo): SDK and `window.stellarPay`
@@ -725,6 +726,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D41 | The wallet's security headers restrict scripts and framing, not which shops it can call |
 | D42 | The shops server repeats dropped calls to the chain, and never reports an unknown result as failed |
 | D43 | A request limit per visitor on `/relay` and `/rpc`, on the live site only |
+| D44 | Approved shops are checked in the terminal's approver, and only a person can widen the list |
 
 ---
 

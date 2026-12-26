@@ -135,6 +135,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 | S5 | **Extension**: disabled in incognito windows | P0 |
 | S6 | **CLI**: `stellar-pay login [--print]`, `pay <url>`, `balance`, `limits`, `history`. Own device key with a 1 USDC/day cap. `--print` shows a pairing link and QR code for servers without a browser. | P1 |
 | S7 | **SDK** (`payFetch`) and in-page provider (`window.stellarPay`) | P2 |
+| S8 | **CLI**: an optional list of approved shops. Once it exists, any other site is refused before signing. Adding a shop or deleting the list needs a person at the terminal. Client-side (added 2026-12-26, user OK) | P1 |
 
 ### 7.5 History and control
 | ID | Requirement | Pri |

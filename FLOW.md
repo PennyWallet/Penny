@@ -345,6 +345,7 @@ stateDiagram-v2
 | Device list, caps | Chain (mirrored) | IndexedDB `devices` | Already public on-chain | Refreshed from chain |
 | Payment receipts | Pipeline | IndexedDB `receipts` (origin + path, **no query string**) | No (tx hashes are public on-chain) | Until "Clear history", and at least 24 hours (the site budget is counted from them) |
 | Signed payload | Signer | On the receipt until final state | Only to the merchant being paid | Deleted at final state |
+| Approved shops (terminal, D44) | User | `state.json` in the CLI's folder | No | Until changed |
 | Site rules, settings | User | IndexedDB `kv` | No | Until changed |
 | Balance, cap usage | Chain | Memory cache (15 s) | n/a | 15 s |
 

@@ -1,6 +1,7 @@
 /**
  * The CLI's storage: two files in ~/.config/penny (0700), both 0600 and written atomically.
- * - state.json: wallet, devices, receipts, site rules, settings and an unfinished pairing.
+ * - state.json: wallet, devices, receipts, site rules, settings, approved shops and an unfinished
+ *   pairing.
  * - device.json: the device's secret key. Not written when PENNY_DEVICE_SECRET supplies it.
  * `withLock` lets one command at a time pay or pair, so scripts running side by side can't overwrite each
  * other's receipts or each count the same remaining budget.
@@ -21,6 +22,7 @@ import {
   type Store,
 } from '@penny/core';
 import { z } from 'zod';
+import type { ApprovedShops } from './shops.js';
 
 const DAY_MS = 86_400_000;
 /** Finished payments kept beyond the last day (which the per-site budget is counted from). */
@@ -42,6 +44,8 @@ const stateSchema = z.object({
   pending: pendingSchema.optional(),
   wallet: row.optional(),
   settings: row.optional(),
+  /** Missing means the list is off; empty means no shop may be paid. */
+  shops: z.array(z.string()).optional(),
   devices: z.record(z.string(), row).default({}),
   receipts: z.record(z.string(), row).default({}),
   siteRules: z.record(z.string(), row).default({}),
@@ -103,6 +107,10 @@ export interface FileStorage {
   pending: {
     get(): Promise<PendingPairing | undefined>;
     set(p: PendingPairing | undefined): Promise<void>;
+  };
+  shops: {
+    get(): Promise<ApprovedShops>;
+    set(shops: ApprovedShops): Promise<void>;
   };
   withLock<T>(work: () => Promise<T>): Promise<T>;
 }
@@ -242,6 +250,14 @@ export function createFileStorage(
         state.update((s) => {
           if (p === undefined) delete s.pending;
           else s.pending = p;
+        }),
+    },
+    shops: {
+      get: async () => (await state.read()).shops,
+      set: (shops) =>
+        state.update((s) => {
+          if (shops === undefined) delete s.shops;
+          else s.shops = [...shops];
         }),
     },
     async withLock(work) {

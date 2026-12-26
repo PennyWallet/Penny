@@ -18,7 +18,8 @@
  *    revoked and reports DEVICE_REVOKED (R7.01), where an over-cap refusal (step 5) stays a plain refusal.
  * 7. Pair another device (outside key, extension cap) as PWA /approve does, then verify it the way the device
  *    does, through RPC only; a different key and the revoked rule from step 6 must both fail the check.
- * 8. The `stellar-pay` program pairs, pays with --yes, and refuses a price above its ceiling (R8.02)
+ * 8. The `stellar-pay` program pairs, pays with --yes, and refuses a price above its ceiling (R8.02) or a shop
+ *    that isn't on its list (R9.60)
  * 8b. Optional (`--other-shop <url>`): it pays a separate shop that uses our public facilitator (R10.09)
  * 9. A backup passkey: works alone from an empty profile, removes a device and the lost main passkey (R8.03)
  *
@@ -34,7 +35,7 @@
  */
 import { execFile } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -568,6 +569,33 @@ async function main(): Promise<void> {
       'terminal pays with --yes',
       paidRun.code === 0 && cliTx !== undefined && paidRun.out.length > 500,
       `0.05 USDC · tx ${cliTx ?? '?'} · ${paidRun.out.length} characters on stdout${paidRun.code === 0 ? '' : ` · ${paidRun.err}`}`,
+    );
+    // Approved shops (R9.60). Adding one asks a person, so the list is written to the terminal's file here. The
+    // MPP payment after this shows that an approved shop is still paid.
+    const setShops = async (shops: string[]) => {
+      const path = join(home, 'state.json');
+      const state = z.looseObject({}).parse(JSON.parse(await readFile(path, 'utf8')));
+      await writeFile(path, JSON.stringify({ ...state, shops }));
+    };
+    const askedToAdd = await cli('shops', 'add', config.merchantsOrigin);
+    await setShops(['https://not-this-shop.example']);
+    const notApproved = await cli(
+      'pay',
+      new URL(ANSWER, config.merchantsOrigin).toString(),
+      '--yes',
+    );
+    record(
+      'terminal refuses a shop that is not approved',
+      askedToAdd.code === 3 &&
+        notApproved.code === 3 &&
+        notApproved.out === '' &&
+        notApproved.err.includes('not one of your approved shops'),
+      `exit ${notApproved.code} · adding one without a person: exit ${askedToAdd.code}`,
+    );
+    await setShops(
+      [config.merchantsOrigin, ...(otherShopUrl === undefined ? [] : [otherShopUrl])].map(
+        (url) => new URL(url).origin,
+      ),
     );
     const mppRun = await cli('pay', new URL(ANSWER, config.merchantsOrigin).toString(), '--yes');
     const mppTx = /tx\/([0-9a-f]{64})/.exec(mppRun.err)?.[1];
