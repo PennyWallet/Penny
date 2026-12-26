@@ -4,7 +4,7 @@
  *
  * Roadmap: R8.02
  */
-import { mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_SETTINGS, type Receipt } from '@penny/core';
@@ -109,6 +109,15 @@ describe('file storage', () => {
     expect((await s.store.receipts.list()).map((r) => r.id)).toEqual(['sent']);
   });
 
+  it('clears only up to a cutoff when given one, and failed payments of any age', async () => {
+    const s = createFileStorage(dir);
+    await s.store.receipts.put(receipt('at', { createdAt: NOW }));
+    await s.store.receipts.put(receipt('after', { createdAt: NOW + 1 }));
+    await s.store.receipts.put(receipt('failed', { createdAt: NOW + 1, status: 'failed' }));
+    await s.store.receipts.clearHistory(NOW);
+    expect((await s.store.receipts.list()).map((r) => r.id)).toEqual(['after']);
+  });
+
   it('runs one command at a time, and takes over from one that died', async () => {
     const a = createFileStorage(dir);
     const b = createFileStorage(dir);
@@ -129,6 +138,26 @@ describe('file storage', () => {
       createFileStorage(dir, { lockWaitMs: 50 }).withLock(() => Promise.resolve()),
     ).rejects.toThrow(/still running/);
   });
+
+  it('lets only one of many waiting commands take over a dead lock', async () => {
+    for (let round = 0; round < 8; round++) {
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, 'lock'), '2147483646'); // no such process
+      let inside = 0;
+      let most = 0;
+      await Promise.all(
+        Array.from({ length: 6 }, () =>
+          createFileStorage(dir).withLock(async () => {
+            most = Math.max(most, ++inside);
+            await new Promise((r) => setTimeout(r, 2));
+            inside--;
+          }),
+        ),
+      );
+      expect(most).toBe(1);
+    }
+    expect((await readdir(dir)).filter((f) => f.startsWith('lock'))).toEqual([]);
+  }, 30_000);
 
   it('finds its folder', () => {
     expect(configDir({ PENNY_CONFIG_DIR: '/x' })).toBe('/x');

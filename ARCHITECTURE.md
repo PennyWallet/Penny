@@ -472,7 +472,7 @@ interface Settings {
 | `kv` | `key` | | `wallet`, `settings`, `site:<origin>` entries |
 | `keys` | `deviceId` | | Non-extractable `CryptoKey`; never leaves the surface |
 
-All `Amount` fields are stored as `AmountStr`. "Clear history" deletes settled and failed receipts (E18).
+All `Amount` fields are stored as `AmountStr`. "Clear history" deletes failed receipts and finished ones older than 24 hours (E18). Newer ones stay, because the site budget is counted from them (R9.55).
 
 **Source of truth:** balance, device rules, caps and cap usage come **from the chain**. Receipts, site rules and settings are **local per surface**. No server database.
 
@@ -724,6 +724,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D40 | The faucet pays only real Penny wallets, 30 claims an hour in all |
 | D41 | The wallet's security headers restrict scripts and framing, not which shops it can call |
 | D42 | The shops server repeats dropped calls to the chain, and never reports an unknown result as failed |
+| D43 | A request limit per visitor on `/relay` and `/rpc`, on the live site only |
 
 ---
 

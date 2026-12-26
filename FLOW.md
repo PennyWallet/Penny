@@ -291,7 +291,7 @@ stateDiagram-v2
   failed --> [*]
 ```
 
-- Receipts are written **before** signing, so an extension restart can recover them (on startup, anything in `queued`, `signing`, `submitted` or `unknown` is reconciled; recent `unknown` ones are looked up again while the app runs).
+- Receipts are written **before** signing, so an extension restart can recover them (on startup, anything in `queued`, `signing`, `submitted` or `unknown` is reconciled, in the web app only when no other Penny tab is open; recent `unknown` ones are looked up again while the app runs).
 - The signed payload is kept on the receipt until a final state, and reused for any retry.
 
 ### 4.3 Site trust lifecycle
@@ -343,7 +343,7 @@ stateDiagram-v2
 | Device private key | Each surface | That surface's IndexedDB (or CLI file) | Never | Until revoked / cleared |
 | Wallet address, credential ID | Onboarding | IndexedDB `kv` | Address: yes (it's public on-chain) | Permanent |
 | Device list, caps | Chain (mirrored) | IndexedDB `devices` | Already public on-chain | Refreshed from chain |
-| Payment receipts | Pipeline | IndexedDB `receipts` (origin + path, **no query string**) | No (tx hashes are public on-chain) | Until "Clear history" |
+| Payment receipts | Pipeline | IndexedDB `receipts` (origin + path, **no query string**) | No (tx hashes are public on-chain) | Until "Clear history", and at least 24 hours (the site budget is counted from them) |
 | Signed payload | Signer | On the receipt until final state | Only to the merchant being paid | Deleted at final state |
 | Site rules, settings | User | IndexedDB `kv` | No | Until changed |
 | Balance, cap usage | Chain | Memory cache (15 s) | n/a | 15 s |

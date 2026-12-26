@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D42 |
+| Architecture and security patterns | D1–D43 |
 | Tech stack and libraries | T1–T19 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -386,6 +386,13 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Not changed:** Penny's own rule to sign once and resend the stored payment, and anything in `packages/core`.
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
+
+## D43. A request limit per visitor on `/relay` and `/rpc`, on the live site only (2026-12-25, R9.57, R9.58, asked by the user)
+- **Context:** `/relay` allowed 20 requests a minute for everyone together, so one visitor could lock all others out of making a wallet. `/rpc` had no limit.
+- **Choice:** at most 10 relayed requests and 300 `/rpc` calls a minute per visitor, on top of the shared limits. The visitor is the `x-real-ip` address, which Vercel sets itself and a client can't fake. Only the Vercel entry turns it on. Addresses stay in memory and are never stored or logged.
+- **Trade-offs:** each serverless instance counts for itself, so the real limit can be a few times higher. People behind one shared address share a limit. Someone with many addresses can still fill the shared `/relay` limit, which protects the fee account.
+- **Rejected:** *a shared counter in a database* (no backend database, D6); *trusting the header everywhere* (without a proxy in front, anyone can write it).
+- **Revisit if:** real users hit the limit, or the live site gets a shared store.
 
 ## D41. The wallet's security headers restrict scripts and framing, not which shops it can call (2026-12-25, R9.46, asked by the user)
 - **Context:** R9.44 added a Content-Security-Policy whose `connect-src` listed only our own services. Penny pays any shop, and the terminal waits for its pairing answer on this machine, so that list would have broken both.
