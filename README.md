@@ -147,7 +147,7 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
 | What | Transaction |
 |---|---|
-| A device key pays an article through our facilitator | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
+| A device key pays 0.01 USDC through our facilitator | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Penny's own pipeline pays the article | `899d8dd6b227745443eda02219d9a25b85f080f179ae7290c366517956dcb80e` |
 | Penny pays an MPP charge; sending the same payment again was refused | `2694e75eda2afd5573a2dab8a095d6b1a0610d8fc79d8ef2fbe4533000695caa` |
 | A payment over the daily limit, forced past simulation, fails on-chain | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
@@ -157,7 +157,7 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | Integration run: wallet, then 0.10/day rule, faucet, article, revoke | `3020b00dd594ebc9a1859346c281f6979f69a71de01f735d4d6d46738b6fa378`, `15f6bc44f3e5b052197b80fef21168094bad2189ca1233aed1d1d89a8a7ce36e`, `f95dee0b74f1584de0fba8f0935f69da5138ad314ab58f6a8365dec5c0c5e544`, `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, `0b7408402df2f41f29c68779d671ca49dee6826b50285802d5a24d6ee47a7dd9` |
 | A device revoked, then its payment refused as "disconnected" | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |
 | `stellar-pay` pairs, then pays an article with no prompt | `bc88a7a4380268916088228f41753dbd3ef9585b1c24ba61b966b46d7b837d86`, `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
-| A separate shop is paid through our facilitator, from a script | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
+| Our example shop, run as a separate project, is paid through our facilitator, from a script | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
 | The example shop is paid from the web app (a local run) | `aec4aa93f8e8cfae85b13a4588fc177501deae33cb35b5d4b161e38c3012e5f6` |
 | A backup passkey is added, then removes the main one | `f1ca41307019e75982088b623795c949bb44d42352d12662d9c044e96e9b7210`, `081bfb735d3390140ecf36f3c281121c830de8868880ad6f9c37bede44ebf238` |
 | By hand on the live site: an article paid 85 seconds after creating the wallet, then the 0.25 file from a QR code | `37d776b4ec87049f4b96fbf8c7ffaca9de9b98362990569f35c40e90622f69b3`, `f411ebe42f5fe2606ceeaf2afaccb84ac5c9ce824041bf0b17fc8f7e1a846ce1` |

@@ -1,7 +1,7 @@
-# DoraHacks submission: Penny (draft)
+# DoraHacks submission: Penny
 
 > Text for the Stellar Hacks: Full Orbit submission form, ready to paste. **The user submits** (ROADMAP R9.07).
-> Before submitting: replace every `TODO`, re-read the status table against `ROADMAP.md`, and check every link works when logged out.
+> Last checked 2026-12-26: links opened logged out, transactions and contracts looked up on testnet. Copy from "Name" down.
 
 ## Name
 Penny
@@ -11,8 +11,8 @@ Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402
 
 ## Links
 - Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`; a plain clone fetches the rest on the first `pnpm install`)
-- Live demo (testnet): https://penny-wallet-app.vercel.app
-- How to run: the "How to run" section of the README
+- Live demo (testnet): https://penny-wallet-app.vercel.app, with demo shops at https://penny-shops.vercel.app
+- How to run: https://github.com/PennyWallet/Penny#how-to-run
 - Demo video (1:58): https://github.com/PennyWallet/Penny/releases/tag/demo-video
 
 ## Description
@@ -29,7 +29,7 @@ When a page answers 402, Penny:
 
 In the extension the tab reloads with the payment attached, so the page you're looking at is the one that opens. Fees are sponsored, so you only ever see the price.
 
-**For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a small example shop.
+**For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. Being paid from the web app takes a few more. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a small example shop.
 
 **Compared with what exists:** Stellar Agent Wallet already offers agents on-chain caps and x402, and stellar-agent-pay is a CLI plugin with locally checked limits. Penny does one job: you set it up in a web page with a passkey, and one wallet then pays from the terminal, the web app and the browser, each with its own on-chain limit. It also runs a facilitator that accepts such wallets, which the standard one refuses. The [README](https://github.com/PennyWallet/Penny#similar-projects) has the comparison.
 
@@ -48,13 +48,13 @@ In the extension the tab reloads with the payment attached, so the page you're l
 |---|---|
 | Passkey wallet created, fees sponsored | `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a` |
 | On the live site, by hand: new wallet, test funds, article paid, in 85 seconds | `37d776b4ec87049f4b96fbf8c7ffaca9de9b98362990569f35c40e90622f69b3` |
-| Device key pays an article through x402 | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
+| Device key pays 0.01 USDC through x402 and our facilitator | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Over-limit payment fails **on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | A script pays with `stellar-pay --yes`, no prompt | `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
 | `stellar-pay` pays an MPP charge on the live demo | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df` |
-| A separate shop is paid through our facilitator | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
-| A backup passkey removes a lost main passkey | `081bfb735d3390140ecf36f3c281121c830de8868880ad6f9c37bede44ebf238` |
-| Device revoked, its next payment refused | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |
+| Our example shop, run as a separate project, is paid through our facilitator | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |
+| A backup passkey removes the main passkey (software passkeys) | `081bfb735d3390140ecf36f3c281121c830de8868880ad6f9c37bede44ebf238` |
+| Device revoked (this transaction), then its next payment refused | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |
 | Chrome extension paired by passkey and paid an article in the tab | `8c4fc7fd01b551b80f3deb518c53914748654594db5b007f9868eb0e8bebc540` |
 | Chrome extension pays a trusted site without asking | `36d233c5710aa06f2262f9a96ef1a7d9d02bb67be559d59d46634e88a77ecb76` |
 | Chrome extension pays 0.25, above the auto-pay limit, after asking | `10c38dde3ba5e55fe9243ffd4bea86b3a6ebd6f725ffbc5540c33e811a775b60` |
@@ -73,13 +73,13 @@ In the extension the tab reloads with the payment attached, so the page you're l
 ## Honest limits
 - **Testnet only**, built on unaudited contracts and kits.
 - **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites, the per-site budget and the terminal's list of approved shops are checks in Penny's client.
-- **MPP works only at shops set up like ours.** Stellar's official MPP package refuses smart-account wallets, so our shop uses the general MPP library and our own facilitator (D38). It's on the live demo. The answers our MPP shop sells are written in advance; no AI model runs.
+- **MPP works only at shops set up like ours.** Stellar's official MPP package refuses smart-account wallets, so our shop uses the general MPP library and our own facilitator. It's on the live demo. The answers our MPP shop sells are written in advance; no AI model runs.
 - **Not built yet:** changing a device's daily limit after adding it, and an on-chain per-site budget.
 - **Recovery:** a real backup passkey opened the wallet in a second browser; removing the lost passkey with it was proven on testnet with software passkeys. It needs a recovery link the user has saved.
-- **Costs:** a payment cost us 0.005 to 0.035 XLM in fees on different days, so with real money we'd set prices at 10 cents or more for now. Numbers and open questions: `docs/costs-and-pricing.md`.
+- **Costs:** a payment cost us 0.005 to 0.035 XLM in fees on different days, so with real money we'd set prices at 10 cents or more for now. Numbers and open questions: https://github.com/PennyWallet/Penny/blob/main/docs/costs-and-pricing.md
 - **Speed:** a payment takes about 9–15 s on testnet (our target was 5 s), mostly waiting for the ledger before the content is released.
 - **A second browser needs a link once:** the shared testnet indexer has no deploy records for new wallets, so instead of relying on it, Penny's Settings makes a link/QR code with the wallet's public facts; the new browser verifies them on-chain and asks for the passkey.
-- **Other x402 sites:** a Penny payment emits the on-chain spending limit's event as well as the transfer. The standard x402 facilitator rejects that (Stellar's own demo answers `invalid_exact_stellar_payload_event_not_transfer`), so Penny pays sites whose facilitator allows the policy event, like ours (D23).
+- **Other x402 sites:** a Penny payment emits the on-chain spending limit's event as well as the transfer. The standard x402 facilitator rejects that (Stellar's own demo answers `invalid_exact_stellar_payload_event_not_transfer`), so Penny pays sites whose facilitator allows the policy event, like ours.
 - **Live demo:** https://penny-wallet-app.vercel.app (the wallet, installable as an app on a phone) and https://penny-shops.vercel.app (demo shops, facilitator, faucet and fee relayer), testnet only. The live wallet reads the chain through the shops server's `/rpc` pass-through, because free public testnet RPCs throttle browsers. Everything also runs locally with `pnpm demo`. Testnet USDC has no value.
 
 ## Team
