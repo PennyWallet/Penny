@@ -1,7 +1,7 @@
 # DoraHacks submission: Penny
 
 > Text for the Stellar Hacks: Full Orbit submission form, ready to paste. **The user submits** (ROADMAP R9.07).
-> Last checked 2026-12-26: links opened logged out, transactions and contracts looked up on testnet. Copy from "Name" down.
+> Last checked 2026-12-27: links opened logged out, transactions and contracts looked up on testnet. Copy from "Name" down.
 
 ## Name
 Penny
@@ -53,7 +53,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 | Device key pays 0.01 USDC through x402 and our facilitator | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Over-limit payment fails **on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | Our own Rust policy refuses a seller that isn't approved, **on-chain** | `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a` |
-| A terminal with approved sellers pays Stellar's own x402 demo shop, which we don't run, through its standard facilitator | `42df79e0ed45f343fe6c9c9df80159bbf7449a0b601296199e3d984b94ef61dc` |
+| A terminal with approved sellers pays Stellar's own x402 demo shop, which we don't run, through its standard facilitator | `8f0e801e92ded611c7c6d565c9a25097013b39fcbdffeb731be784cef2d3f4ef` |
 | `pnpm demo:agent`: a page tricks an agent into paying the wrong seller. The terminal without approved sellers paid (this transaction); the one with them was refused by the chain | `02c4ec5f26606d7a2b7d1d6fca47d727334d1da60687954ff081426729a5fd0d` |
 | A script pays with `stellar-pay --yes`, no prompt | `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
 | `stellar-pay` pays an MPP charge on the live demo | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df` |

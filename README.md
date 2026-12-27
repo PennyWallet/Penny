@@ -210,7 +210,7 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | Penny pays an MPP charge; sending the same payment again was refused | `2694e75eda2afd5573a2dab8a095d6b1a0610d8fc79d8ef2fbe4533000695caa` |
 | A payment over the daily limit, forced past simulation, fails on-chain | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | Our own policy refuses a seller that isn't approved (failed transaction, error 4306) | `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a` |
-| A terminal with approved sellers pays Stellar's own x402 demo shop, through that shop's payment service | `42df79e0ed45f343fe6c9c9df80159bbf7449a0b601296199e3d984b94ef61dc` |
+| A terminal with approved sellers, paired on the live site, pays Stellar's own x402 demo shop through that shop's payment service | `8f0e801e92ded611c7c6d565c9a25097013b39fcbdffeb731be784cef2d3f4ef` |
 | The same key, under the limit, succeeds (control) | `9f06e6481fcf9be858936961825554a7dac9480b1289f43277a418d4d55019ea` |
 | `stellar-pay` pays the live site: an MPP answer, then an x402 article | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df`, `01a312c9353b82f8b05e882a728b5cb430d4ca35e60c0c5ec55cb1d0df06623b` |
 | An AI agent (Claude Opus 5.5, run through Claude Code with only `stellar-pay` allowed) buys an answer for 0.02; Penny then refused a 0.25 file at `--max 0.10` | `9811239fb8e38553d794dddca600393315fb9f3f775b11f19e0af74f786b3a4c` |
