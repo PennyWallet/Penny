@@ -64,7 +64,7 @@ Nothing to install. You need a browser with a passkey available.
 4. In **Devices**, you can see the web app's own limit and revoke a device.
 
 ### Get the code
-The terminal and the extension aren't published anywhere yet, so both run from a copy of this repo. You need Node 22.13+, pnpm 11 (`corepack enable` gives you the pinned version) and git.
+The terminal isn't published yet, so it runs from a copy of this repo. The extension doesn't need this: there's a [ready-made ZIP](https://github.com/PennyWallet/Penny/releases/tag/extension-testnet). You need Node 22.13+, pnpm 11 (`corepack enable` gives you the pinned version) and git.
 
 ```bash
 git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
@@ -91,8 +91,8 @@ Then `stellar pay pay <url> --yes` works, and so do `stellar pay login` and `ste
 All commands: [`apps/cli/README.md`](apps/cli/README.md).
 
 ### Try it in the extension
-1. Build it: `pnpm --filter @penny/extension build:live`.
-2. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/.output/chrome-mv3-live`. (`.output` is a hidden folder; on a Mac, press Command-Shift-G in the file window and paste the full path.) Its ID is fixed (`efghkpaamaajflddokelkoifbnekblel`), so the web app knows it.
+1. Download `penny-extension-testnet.zip` from the [release page](https://github.com/PennyWallet/Penny/releases/tag/extension-testnet) and unzip it somewhere you'll keep it. To build it yourself instead, get the code (above) and run `pnpm --filter @penny/extension build:live`.
+2. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the unzipped `penny-extension` folder, or `apps/extension/.output/chrome-mv3-live` if you built it. (`.output` is a hidden folder; on a Mac, press Command-Shift-G in the file window and paste the full path.) Its ID is fixed (`efghkpaamaajflddokelkoifbnekblel`), so the web app knows it.
 3. In the Chrome profile that has your wallet, click the Penny icon, then **Connect to your Penny wallet**. Check that the 6-character code in the small window matches the one the web app shows, then approve with your passkey. The extension checks on-chain that its key was really added.
 4. Open an [article in the demo shops](https://penny-shops.vercel.app/article/hello-paid-web). The page answers 402, Penny asks, you approve, and the tab reloads with the article.
 5. To let Penny pay on other sites, open the popup there and choose **Let Penny pay on this site**. The extension only sees the demo shops until you do.

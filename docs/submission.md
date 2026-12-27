@@ -12,6 +12,7 @@ Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402
 ## Links
 - Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`; a plain clone fetches the rest on the first `pnpm install`)
 - Live demo (testnet): https://penny-wallet-app.vercel.app, with demo shops at https://penny-shops.vercel.app
+- Chrome extension, ready to load (testnet): https://github.com/PennyWallet/Penny/releases/tag/extension-testnet
 - How to run: https://github.com/PennyWallet/Penny#how-to-run
 - Demo video (1:58): https://github.com/PennyWallet/Penny/releases/tag/demo-video
 
