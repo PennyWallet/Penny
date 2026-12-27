@@ -323,3 +323,16 @@ Not part of the day 1 spike (P1).
 - **Before the fix:** 2 of 3 full runs from a fresh clone failed. In one, `/relay` reported a revoke as failed that had landed (`89925635950c56b374de54bc5b50af3944efabb1a46b6b24b3eef8e93aa5e2e5`).
 - **After:** all 23 steps passed with 32 reads dropped on purpose, then twice in a row normally. In the last run the test machine lost its whole connection for about a minute, Google and GitHub included, while a transaction was being confirmed, and the run still passed.
 - **Still true:** in an outage longer than the wait, `/relay` can't know the result. It says the change may still go through.
+
+## 2026-12-27 · R8.01: our own policy decides which sellers a device can pay
+`scripts/site-budget.ts`, on a new wallet with a software passkey, through Penny's normal pipeline and the demo shops. Every step passed.
+- **Contract:** `CCIEFYODK5F2R2QKX6POMLCQLKM4YRVURS2D7RXLFFRG7DDS4EEX4F2X`, WASM hash `924dcfe86a16e73c53517e3d90d51ddf9abd4664802e500ee18295df86aa912c` (14,760 bytes; Rust 1.100.0, Stellar CLI 30.1.0), deployed in `cf3c59703749c7152e6e0cef2020dba82f67d5e631728ebdf70a0bb83ac2c315`.
+- **Attached by the passkey**, next to OpenZeppelin's policy, with one approved seller at 0.08 USDC a day: `cabc9a0909f5b3d858eefd7c5fe38862a5475ec641fcc44bf3a8df6ca4dbf4cf`.
+- **Paid:** the approved seller, 0.05 USDC, `626cd8f87a6d05ad2213cea90ad682ed2e3a377b1cdb5ebeb2638e90fb798469`.
+- **Refused by the chain, balance unchanged:** another seller; and the approved seller a second time (0.10 is over 0.08). In simulation the account reports every policy refusal as `Error(Auth, InvalidAction)`, so these two have no transaction.
+- **Raised by the passkey** to 0.10 (`fec91467a3b29da3df1067d264861996c952c4ba45942dd1775caf82e720c04d`), then the same payment went through: `384a2601fe185ce815781dc1d25f1d26a3e9b1a95a15ede7e6303bbc839a9324`.
+- **Failed transaction to look up:** `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a`. The payment was signed while its seller was approved, and sent after the passkey blocked that seller (`6ac9fa10615f7d11c0bac3713ed627dc465158391d00019ec5800409e04b81c0`). Its diagnostic events name our contract and error 4306, `SellerNotApproved`.
+- **Our facilitator settled these unchanged**, because the policy emits no event on a payment.
+- **Rent trap:** the first version extended the contract's own lifetime inside `enforce`. Thirty days of rent for the code went onto the first payment, and the facilitator refused it as `fee_exceeds_maximum`. Doing it in `install` instead broke `/relay`'s 2 XLM ceiling. The deployer pays it now.
+- **Fees in an earlier run of the same build:** 154,979 stroops for the first payment to a seller and 52,211 for a repeat, against about 48,300 for a repeat payment without the policy.
+- **Two of the runs of this build failed for other reasons:** a wrong check in the script, and a testnet call that got no answer.

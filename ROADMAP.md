@@ -62,7 +62,7 @@ The repo is **100% ready** when all of these are true:
 | 5. PWA | Dec 24–25 | 16 / 16 | 0 / 0 | ✅ Shell, device rule, home, devices, history, settings done (R5.01, R5.04, R5.05, R5.08–R5.10); premium design done (R5.15); installs and opens standalone on iOS (R5.11); night ledger restyle (R5.16); `/pay` works on desktop and phone (R5.06); live wallet made with a real passkey (R5.03, R5.13) |
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
-| 8. P1 extras | Dec 24 | n/a | 5 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
+| 8. P1 extras | Dec 24 | n/a | 5 / 8 | 🟡 Per-seller policy contract proven on testnet, not installed on devices (R8.01); command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
 | 9. Submission | Dec 28–29 | 4 / 8 | 55 / 57 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
 | **Total** | | **90 / 94** | **64 / 70** | |
 
@@ -75,7 +75,7 @@ The repo is **100% ready** when all of these are true:
 | Gate | When | Question | Decides | Status |
 |---|---|---|---|---|
 | **G1** | End of Dec 22 | Can a smart-account device key pay x402 and MPP on testnet under the spending-limit policy? | Main path vs fallback ladder (`ARCHITECTURE.md` §5.1); whether L8 may start. **User confirms.** | ✅ Passed 2026-12-21 (user): main path for x402; MPP to P1 (D22); facilitator choice is R2.13 |
-| **G2** | Before R8.01 | Did G1 pass by Dec 22, and is all P0 in phases 3–6 on track? | Build the Rust site-budget contract (L8) or the CLI | 🟡 The user chose the CLI on 2026-12-23; L8 not started |
+| **G2** | Before R8.01 | Did G1 pass by Dec 22, and is all P0 in phases 3–6 on track? | Build the Rust site-budget contract (L8) or the CLI | 🟡 The user chose the CLI on 2026-12-23, and asked for the contract on 2026-12-27 |
 | **G3** | Dec 28 18:00 UTC+1 | Code freeze: only fixes and docs after this | Stops new features | ⚪ |
 | **G4** | Dec 29 before 21:00 UTC+1 | Submitted on DoraHacks? | Done | ⚪ |
 
@@ -229,7 +229,7 @@ Throwaway code in `scripts/spike/`. Every result goes in `docs/spike-notes.md` w
 
 Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
-- [ ] **R8.01** `P1` Rust site-budget policy (`contracts/site-budget`): contract, unit tests, fuzzing, deployed by `setup`, installed on device rules, integration step showing an on-chain site-budget failure · Req: L8, D18 · Needs: G2 · Done when: failing tx hash recorded
+- [~] **R8.01** `P1` Rust site-budget policy (`contracts/site-budget`): contract, unit tests, fuzzing, deployed by `setup`, installed on device rules, integration step showing an on-chain site-budget failure · Req: L8, D18 · Needs: G2 · Done when: failing tx hash recorded · Progress (2026-12-27, asked by the user): the contract is written, widened to approved sellers (D46), and proven on testnet by `scripts/site-budget.ts`. 19 Rust tests, one with 2,000 random payments. Failing tx `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a` (error 4306). **Left:** deploy from `setup`, install on device rules, pairing checks, web app screens, a step in `pnpm test:integration`. That changes the on-chain rules, so it needs the user's OK. CI doesn't run the Rust tests
 - [x] **R8.02** `P1` **(User asked, 2026-12-23)** CLI `stellar-pay`: `login [--print]`, `pay`, `balance`, `limits`, `history`; loopback pairing; 1 USDC/day · Req: S6 · Done when: F8 works (tx hash) · Evidence: `pnpm test:integration` step 8 runs the real program: paired `bc88a7a4…7d86`, paid `ee03cbe5…33ff`, refused above `--max`; 19 unit tests in `apps/cli`; Penny-core #31; D35. Pairing used the printed link; the automatic callback from the live site is not tried
 - [x] **R8.03** `P1` **(User asked, 2026-12-23)** Backup passkey · Req: W6 · Done when: second passkey can revoke a device · Evidence: proven on testnet with software passkeys (added `f1ca4130…7210`, backup removed a device `99e37c0c…af52` and the main passkey `081bfb73…f238`); recovery link; Settings lists and removes access; Penny-core #31, Penny-web #20; D36. By hand (user, 2026-12-24): a real backup passkey opened the wallet in another browser
 - [ ] **R8.04** `P1` Change a device's cap · Req: L5 · Done when: new cap enforced on-chain
@@ -334,6 +334,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-27 | Claude (as Teescom) | R8.01 (in progress) | The user asked to start the contract. `contracts/site-budget` is now a real policy: approved sellers, each with a budget per period, enforced on-chain next to the daily limit. On testnet it paid the approved seller and refused another one and an over-budget payment. Not installed on any device yet; that plan goes to the user |
 | 2026-12-27 | Claude (as Teescom) | R9.65 (new, done) | Audited the project against the hackathon rules from a fresh clone: setup, all 531 unit tests, types, lint and the testnet run passed, and every README transaction exists. Corrected two claims that were too broad, added Stipend to the comparison, and set topics on the five repos |
 | 2026-12-27 | Claude (as Teescom) | R9.64 (new, done) | Published the live Chrome extension as a ZIP on GitHub releases (user OK) and tested the unzipped copy on the live site. README, submission text, changelog and the extension README point to it. A later extension change needs a new ZIP |
 | 2026-12-27 | Claude (as Teescom) | R9.63 (new, done) | The user asked why the README still used localhost. The web app, terminal and extension guides now use the live site; "How to run" lists what changes on your own machine. The approval screenshot already showed the live shop, only its description said localhost |

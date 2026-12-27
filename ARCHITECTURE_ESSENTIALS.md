@@ -35,7 +35,7 @@
 - **Multi-repo (D20):** hub `PennyWallet/Penny` + submodules `Penny-core` (`packages/`), `Penny-web`, `Penny-extension`, `Penny-merchants` (`apps/*`). Clone with `--recurse-submodules`; one pnpm workspace.
 - `apps/web` · `apps/extension` · `apps/cli` (P1) · `apps/merchants`
 - `packages/core` (includes config) · `packages/ui`
-- `contracts/site-budget` (P1) · `scripts/` (`setup.ts`, `integration.ts`)
+- `contracts/site-budget` (Rust per-seller policy, D46) · `scripts/` (`setup.ts`, `integration.ts`)
 - Imports flow `apps → packages`; `core` never imports `ui` or the apps.
 
 ## On-chain model
@@ -43,7 +43,7 @@
 - Rule `owner`: `Default` context, **passkey** signer. Admin only (add/revoke devices; changing a cap isn't built, R8.04).
 - Rule `owner:backup` (optional, D36): a second passkey, alone in its own rule. Never add it to rule 0: that would need both.
 - Rule IDs are never reused and the contract's count is of live rules: list with `Penny.access()`, don't loop to the count.
-- Rule `dev:<id>` per surface: `CallContract(USDC SAC)`, **Ed25519 device key**, **spending-limit policy** (5 USDC/day web and extension, 1 USDC/day CLI) [+ site-budget policy, P1].
+- Rule `dev:<id>` per surface: `CallContract(USDC SAC)`, **Ed25519 device key**, **spending-limit policy** (5 USDC/day web and extension, 1 USDC/day CLI) [+ per-seller budget policy, built and proven but not installed yet, D46].
 - Revoke = remove the `dev:<id>` rule (passkey, in the PWA).
 - Signature expiry: `min(merchant timeout, 120 s)`, converted to ledgers from recent close times.
 - Fallback if smart-account payers fail (spike): `Delegated(G)` signers → per-device "pocket" float.

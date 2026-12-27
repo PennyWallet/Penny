@@ -143,12 +143,15 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - Signers sign the kit's **`auth_digest`** (scheme `preimage-v1` for v0.8.0), never the raw payload. Always sign through the kit's auth-entry API.
 - **Expiry is set in seconds, not a fixed ledger count** (CH6): `expirySeconds = min(merchantTimeout ?? 120, 120)`, converted to a ledger number using the average close time of recent ledgers read from RPC. Ledgers got faster in Protocol 28, so fixed ledger counts are wrong.
 
-### 5.4 P1: per-site budget policy (Rust, CH11)
-- A policy contract keyed by `(smart_account, context_rule_id, payee)` that stores `{ limit, period, spent, window_start }` and rejects a `transfer` that would push one payee over its budget in the period.
-- Default budget: **1 USDC per payee per day**, set when the device rule is created.
-- Enforces E1 (drain through many small payments) on-chain, and gives the project real Soroban code with tests and fuzzing.
-- **Gate:** start only if B1/B2 pass by the end of Dec 22. Without it, the same budget is enforced client-side (§6.3) and the README says so.
-- Replaces the earlier merchant-allowlist idea.
+### 5.4 P1: per-seller budget policy (Rust, CH11, D18, D46)
+**Built and proven on testnet; not installed on Penny's device rules yet (R8.01).** Interface, errors and build steps: `contracts/site-budget/README.md`.
+- A policy for the `dev:<id>` rule, next to OpenZeppelin's spending-limit policy, which stays the total daily cap. Both must pass.
+- Settings per `(smart_account, context_rule_id)`: `{ default_limit, period_ledgers, sellers: Map<payee, limit> }`. A listed seller has its own budget; any other gets `default_limit`. `default_limit` 0 means approved sellers only; 1 USDC a day is the per-site budget of L8.
+- Spending per `(smart_account, context_rule_id, payee)`, in 24 slots of a rolling period, in temporary storage that outlives the period. It may count up to one slot too long, never too short.
+- Only the owner's passkey can change the list: a device's rule covers the USDC contract and nothing else.
+- `enforce` emits no event, so our facilitator needs no change. A repeat payment costs about 52,000 stroops, against about 48,000 without this policy.
+- The contract doesn't extend its own instance or code. Whoever deploys it pays that rent and renews it.
+- Until it's installed, the per-site budget is enforced client-side (§6.3) and the README says so.
 
 ### 5.5 Rebuild from an empty testnet (CH10)
 `pnpm run setup` must succeed on a freshly reset testnet. (`pnpm setup` without `run` is pnpm's own built-in command and never reaches our script.)
@@ -681,7 +684,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D45**); library choices are **T1–T29**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D46**); library choices are **T1–T29**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
@@ -730,6 +733,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D43 | A request limit per visitor on `/relay` and `/rpc`, on the live site only |
 | D44 | Approved shops are checked in the terminal's approver, and only a person can widen the list |
 | D45 | A paired device checks its daily limit on-chain, not only that it has one |
+| D46 | One Rust policy holds both the per-seller budget and the approved-seller list |
 
 ---
 
