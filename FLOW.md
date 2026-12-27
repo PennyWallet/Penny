@@ -294,6 +294,7 @@ stateDiagram-v2
 ```
 
 - Receipts are written **before** signing, so an extension restart can recover them (on startup, anything in `queued`, `signing`, `submitted` or `unknown` is reconciled, in the web app only when no other Penny tab is open; recent `unknown` ones are looked up again while the app runs).
+- When a new version of the web app arrives, an open page reloads itself only if nobody has touched it and it isn't `/pay`, which can pay without a tap: a reload there could pay twice. A touched page offers a Reload button instead; `/pay` shows nothing (R9.70).
 - The signed payload is kept on the receipt until a final state, and reused for any retry.
 
 ### 4.3 Site trust lifecycle

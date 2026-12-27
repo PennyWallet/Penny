@@ -28,6 +28,9 @@ export interface LoginDeps {
   newId(): string;
 }
 
+/** `verifyPairing`'s reason when the rule has no seller list at all: a web app from before D47 leaves it out. */
+const NO_SELLER_LIST = /did not limit this device to the sellers/;
+
 const callbackSchema = z.object({ contractId: z.string(), ruleId: z.number() });
 
 export function createLogin({ config, platform, penny, storage, newId }: LoginDeps) {
@@ -67,7 +70,11 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
           'INVALID_REQUEST',
           'No pairing is waiting. Start again with login, without --wallet and --rule',
         );
+      const mismatch = (why: string) =>
+        new PennyError('INVALID_REQUEST', `That wallet and rule don't match this device: ${why}`);
       const parsed = callbackSchema.safeParse(input);
+      if (!parsed.success) throw mismatch('malformed answer');
+      const { contractId, ruleId } = parsed.data;
       const dailyLimit = parseAmount(pending.capUsdc);
       const check = await penny.pairing.verify(
         input,
@@ -75,12 +82,13 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         dailyLimit,
         pending.sellers,
       );
-      if (!parsed.success || !check.ok)
+      if (!check.ok) {
+        if (!NO_SELLER_LIST.test(check.reason)) throw mismatch(check.reason);
         throw new PennyError(
           'INVALID_REQUEST',
-          `That wallet and rule don't match this device: ${check.ok ? 'malformed answer' : check.reason}`,
+          `Rule ${ruleId} would let this terminal pay anyone, so it wasn't used. Your browser probably showed an older copy of the web app. Reload it, revoke rule ${ruleId} under Devices, then open the same link again and approve it only if the page lists the sellers.`,
         );
-      const { contractId, ruleId } = parsed.data;
+      }
       const now = platform.now();
       for (const d of await platform.store.devices.list()) {
         if (d.revoked) continue;

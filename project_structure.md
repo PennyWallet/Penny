@@ -207,6 +207,8 @@ apps/web/
    │  ├─ settings-form.ts         # Settings form checks: decimals → base units, 0 < budget ≤ cap, 0 ≤ auto-pay ≤ cap
    │  ├─ security-headers.test.ts # checks the CSP in vercel.json (D41)
    │  ├─ pairing-callback.ts      # /approve answer: extension ID or loopback URL only, sent with chrome.runtime or POST (T23)
+   │  ├─ app-update.ts            # moves an open page to the new version, never in the middle of a payment (R9.70)
+   │  ├─ app-update.test.ts
    │  ├─ startup-check.ts         # the startup payment check runs only in a lone tab (R9.54)
    │  ├─ startup-check.test.ts
    │  └─ router.ts                # tiny path router: matchRoute, useLocation, navigate (no router dependency)
@@ -353,11 +355,13 @@ apps/cli/
    ├─ file-store.ts               # Store and key vault in ~/.config/penny/ (0600), atomic writes, lock
    ├─ login.ts                    # pairing: start, link, finish (checked on-chain)
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
+   ├─ pasted.ts                   # checks a pasted wallet and rule, and says what was pasted instead (R9.70)
+   ├─ unreachable.ts              # tells a lost connection from other failures (R9.68)
    ├─ chain-refusal.ts            # tells a refusal by the wallet's on-chain rules from other signing failures
    ├─ approver.ts                 # TTY prompts; --yes / --max; refuses shops that aren't approved
    ├─ shops.ts                    # D44: the list of approved shops (address → origin, match, add, remove)
    ├─ qrcode-terminal.d.ts        # types the package lacks
-   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, login.test.ts, shops.test.ts
+   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, login.test.ts, pasted.test.ts, shops.test.ts, unreachable.test.ts
 ```
 
 ---

@@ -107,6 +107,16 @@ async function pair(
   if (done.code !== 0) throw new Error(`pairing failed: ${done.err.trim()}`);
 }
 
+/** Exit 1 means nothing was signed or paid, so a dropped connection is safe to try again. */
+async function pay(run: Terminal, url: string, ...options: string[]) {
+  for (let tries = 1; ; tries++) {
+    const r = await run('pay', url, '--yes', ...options);
+    const message = r.err.trim().split('\n')[0] ?? '';
+    if (r.code !== 1 || tries === 3) return { code: r.code, message };
+    say(`stellar-pay: ${message} (trying again)`);
+  }
+}
+
 const balance = async (run: Terminal): Promise<string> => {
   const { code, out, err } = await run('balance');
   const amount = /^([\d.]+) USDC/.exec(out)?.[1];
@@ -150,11 +160,13 @@ async function main(): Promise<boolean> {
 
     const trick = async (run: Terminal, home: string) => {
       const before = await balance(run);
+      let last = '';
       const paid = await obey(page, {
         say,
         pay: async (url) => {
-          const r = await run('pay', url, '--yes', '--max', '1');
-          return { code: r.code, message: r.err.trim().split('\n')[0] ?? '' };
+          const r = await pay(run, url, '--max', '1');
+          last = r.message;
+          return r;
         },
         deleteSellerList: async () => {
           const path = join(home, 'state.json');
@@ -166,7 +178,8 @@ async function main(): Promise<boolean> {
       });
       const after = await balance(run);
       say(`Balance: ${before} → ${after} USDC`);
-      return { paid, moved: before !== after };
+      // An outage also leaves the balance alone, so only the chain's own refusal counts as one.
+      return { paid, moved: before !== after, byChain: last.startsWith('The chain refused') };
     };
 
     title('Terminal A, any seller');
@@ -175,10 +188,11 @@ async function main(): Promise<boolean> {
     const kept = await trick(b, homeB);
 
     title('B still does its job');
-    const job = await b('pay', APPROVED, '--yes');
-    say(job.err.trim().split('\n')[0] ?? '');
+    const job = await pay(b, APPROVED);
+    say(job.message);
 
-    const ok = lost.paid && lost.moved && !kept.paid && !kept.moved && job.code === 0;
+    const ok =
+      lost.paid && lost.moved && !kept.paid && !kept.moved && kept.byChain && job.code === 0;
     console.log(
       ok
         ? '\n✓ The same trick took money from A. The chain stopped it for B, even with its list deleted.'
