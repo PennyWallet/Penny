@@ -21,6 +21,9 @@
  * 8. The `stellar-pay` program pairs, pays with --yes, and refuses a price above its ceiling (R8.02) or a shop
  *    that isn't on its list (R9.60)
  * 8b. Optional (`--other-shop <url>`): it pays a separate shop that uses our public facilitator (R10.09)
+ * 8c. Another one pairs with approved sellers only: the chain holds it to them, each up to its share, even with its
+ *    own list deleted (R8.01). Optional (`--standard-shop <url>`): it also pays a shop that uses the standard x402
+ *    facilitator, which refuses the terminal of step 8 (R9.77)
  * 9. A backup passkey: works alone from an empty profile, removes a device and the lost main passkey (R8.03)
  *
  * Node has no WebAuthn, so the passkey is a software authenticator running
@@ -83,6 +86,8 @@ const FILE = '/files/paid-web-sample.csv';
 let thirdPartyUrl: string | undefined;
 /** `--other-shop <url>`: a page of a separate shop that settles through our public facilitator (R10.09). */
 let otherShopUrl: string | undefined;
+/** `--standard-shop <url>`: a paid page whose shop uses the standard x402 facilitator, not ours (R9.77). */
+let standardShopUrl: string | undefined;
 /** The public values, handed to the `stellar-pay` process. */
 let publicEnv: Record<string, string> = {};
 
@@ -99,10 +104,12 @@ function loadConfig(): PennyConfig {
       env: { type: 'string' },
       'third-party': { type: 'string' },
       'other-shop': { type: 'string' },
+      'standard-shop': { type: 'string' },
     },
   });
   thirdPartyUrl = values['third-party'];
   otherShopUrl = values['other-shop'];
+  standardShopUrl = values['standard-shop'];
   const path = resolve(values.env ?? join(HUB, '.env'));
   if (!existsSync(path)) {
     console.error(`✗ No ${path}. Run \`pnpm run setup\` first, or pass --env <file>.`);
@@ -603,9 +610,9 @@ async function main(): Promise<void> {
       `exit ${notApproved.code} · adding one without a person: exit ${askedToAdd.code}`,
     );
     await setShops(
-      [config.merchantsOrigin, ...(otherShopUrl === undefined ? [] : [otherShopUrl])].map(
-        (url) => new URL(url).origin,
-      ),
+      [config.merchantsOrigin, otherShopUrl, standardShopUrl]
+        .filter((url) => url !== undefined)
+        .map((url) => new URL(url).origin),
     );
     const mppRun = await cli('pay', new URL(ANSWER, config.merchantsOrigin).toString(), '--yes');
     const mppTx = /tx\/([0-9a-f]{64})/.exec(mppRun.err)?.[1];
@@ -633,6 +640,14 @@ async function main(): Promise<void> {
         `${new URL(otherShopUrl).host} · tx ${otherTx ?? '?'} · ${other.err.trim().split('\n').at(0) ?? ''}`,
       );
     }
+    if (standardShopUrl !== undefined) {
+      const no = await cli('pay', standardShopUrl, '--yes');
+      record(
+        'a standard shop refuses a terminal that may pay anyone, which says how to pair for it',
+        no.code === 4 && no.out === '' && no.err.includes(`login --seller ${standardShopUrl}`),
+        `exit ${no.code} · ${no.err.trim().split('\n').at(-1) ?? ''}`,
+      );
+    }
   }
 
   // 8c. Approved sellers (R8.01): a second terminal asks to pay the article's seller only, and the chain holds it to
@@ -642,15 +657,18 @@ async function main(): Promise<void> {
     const cli = cliIn(home);
     const articleUrl = new URL(ARTICLE, config.merchantsOrigin).toString();
     const fileUrl = new URL(FILE, config.merchantsOrigin).toString();
-    const login = await cli('login', '--print', '--name', 'agent', '--seller', articleUrl);
+    const approved = [articleUrl, ...(standardShopUrl === undefined ? [] : [standardShopUrl])];
+    const login = await cli(
+      ...['login', '--print', '--name', 'agent', ...approved.flatMap((url) => ['--seller', url])],
+    );
     const request = parseApproveFragment(/\/approve(#\S+)/.exec(login.err)?.[1] ?? '');
     const { callback, device, tx } = await wallet.approvePairing(request);
     const finish = await cli(
       ...['login', '--wallet', callback.contractId, '--rule', String(callback.ruleId)],
     );
     record(
-      'terminal pairs with one approved seller',
-      request.sellers?.length === 1 && finish.code === 0,
+      `terminal pairs with ${approved.length} approved seller${approved.length === 1 ? '' : 's'}`,
+      request.sellers?.length === approved.length && finish.code === 0,
       `rule ${callback.ruleId} · tx ${tx}${finish.code === 0 ? '' : ` · ${finish.err}`}`,
     );
     const paid = await cli('pay', articleUrl, '--yes');
@@ -658,6 +676,25 @@ async function main(): Promise<void> {
       'it pays that seller',
       paid.code === 0 && paid.out.length > 500,
       `0.05 USDC · tx ${/tx\/([0-9a-f]{64})/.exec(paid.err)?.[1] ?? '?'}${paid.code === 0 ? '' : ` · ${paid.err}`}`,
+    );
+    if (standardShopUrl !== undefined) {
+      const standard = await cli('pay', standardShopUrl, '--yes');
+      record(
+        'it pays the standard shop, through its own payment service',
+        standard.code === 0 && /tx\/[0-9a-f]{64}/.test(standard.err),
+        standard.err.trim().split('\n').at(0) ?? '',
+      );
+    }
+    const Limits = z.object({
+      sellers: z.array(z.object({ perDay: z.string(), spent: z.string() })),
+    });
+    const shares = Limits.parse(JSON.parse((await cli('limits', '--json')).out)).sellers;
+    record(
+      'each seller has its own share of the 1 USDC on-chain',
+      shares.length === approved.length &&
+        shares[0]?.spent === '0.05' &&
+        shares.every((s) => s.perDay === (approved.length === 1 ? '1.00' : '0.50')),
+      shares.map((s) => `${s.spent} spent of ${s.perDay}`).join(' · '),
     );
     const refused = await cli('pay', fileUrl, '--yes', '--max', '1');
     record(

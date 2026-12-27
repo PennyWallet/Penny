@@ -1,7 +1,7 @@
 # Project structure: Penny
 
 > The repository, file by file: what each file is for and what it may depend on.
-> Everything tagged `[P0]` exists, and so does `apps/cli`. `contracts/site-budget` is built but not used by the apps yet. Create files where this document says they go.
+> Everything tagged `[P0]` exists, and so does `apps/cli`. `contracts/site-budget` is carried by terminals with approved sellers (D48). Create files where this document says they go.
 > If you need a file that isn't listed here, add it to this document in the same change.
 
 **Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `.github/workflows/ci.yml` (calls the hub's `component.yml`, D30) and `.githooks/commit-msg` (requires a roadmap task ID).
@@ -131,7 +131,7 @@ packages/core/
 │  ├─ pairing/
 │  │  ├─ pairing.ts               # pairing code, approve URL, on-chain verification
 │  │  ├─ pairing.test.ts
-│  │  ├─ sellers.ts               # approved sellers: link format, policy settings, exact on-chain match (D47)
+│  │  ├─ sellers.ts               # approved sellers: link format, shares, policy settings, exact on-chain match (D47, D48)
 │  │  └─ sellers.test.ts
 │  ├─ receipts/
 │  │  ├─ receipts.ts              # receipt state machine, reconcile on startup
@@ -218,7 +218,7 @@ apps/web/
    │  ├─ Link.tsx                 # in-app <a> without reload
    │  ├─ Page.tsx                 # page heading and lead
    │  ├─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
-   │  ├─ SellerList.tsx           # the sellers a device may pay: name and full address (D47)
+   │  ├─ SellerList.tsx           # the sellers a device may pay: name, full address and share (D47, D48)
    │  ├─ Access.tsx               # R8.03: who can use this wallet; add a backup passkey, recovery link, remove
    │  ├─ WalletLink.tsx           # a wallet or recovery link as QR code and text
    │  └─ OpenElsewhere.tsx        # R5.14, D26: handoff link + QR code for opening the wallet in another browser
@@ -306,6 +306,8 @@ apps/merchants/
    ├─ account-activity.test.ts
    ├─ rpc-fetch.ts                # D42: repeats dropped reads from the RPC and Horizon under every library; never a send
    ├─ rpc-fetch.test.ts
+   ├─ prepaid-storage.ts          # D48: which storage /relay renews for 90 days after adding a seller terminal
+   ├─ prepaid-storage.test.ts
    ├─ visitor-limit.ts            # D43: per-visitor request limit for /relay and /rpc, on the live site only
    ├─ visitor-limit.test.ts
    ├─ chain-calls.ts              # D42: sends one signed transaction and waits for it, for /relay and the faucet
@@ -357,19 +359,20 @@ apps/cli/
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
    ├─ on-chain-limits.ts          # `limits --on-chain`: every rule, limit and seller read from the wallet's contract (R9.71)
    ├─ pasted.ts                   # checks a pasted wallet and rule, and says what was pasted instead (R9.70)
+   ├─ refusal-hint.ts             # when a shop refuses the wallet: how to pair for it (R9.77)
    ├─ unreachable.ts              # tells a lost connection from other failures (R9.68)
    ├─ chain-refusal.ts            # tells a refusal by the wallet's on-chain rules from other signing failures
    ├─ approver.ts                 # TTY prompts; --yes / --max; refuses shops that aren't approved
    ├─ shops.ts                    # D44: the list of approved shops (address → origin, match, add, remove)
    ├─ qrcode-terminal.d.ts        # types the package lacks
-   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, login.test.ts, on-chain-limits.test.ts, pasted.test.ts, shops.test.ts, unreachable.test.ts
+   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, login.test.ts, on-chain-limits.test.ts, pasted.test.ts, refusal-hint.test.ts, shops.test.ts, unreachable.test.ts
 ```
 
 ---
 
 ## 8. `contracts/site-budget` `[P1]`: per-seller budget policy (Rust)
 
-Deployed by `pnpm run setup`; carried by terminals paired with `login --seller` (R8.01, D46, D47).
+Deployed by `pnpm run setup`; carried by terminals paired with `login --seller` (R8.01, D46–D48).
 
 ```
 contracts/site-budget/

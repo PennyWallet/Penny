@@ -123,20 +123,20 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 | Context rule | Context type | Signers | Policies | Purpose |
 |---|---|---|---|---|
 | `owner` | `Default` | passkey (External → WebAuthn verifier) | none (signer required) | Admin only: add/remove device rules (changing a cap isn't built, R8.04). **Used only from the PWA.** |
-| `dev:<deviceId>` | `CallContract(USDC SAC)` | device key (External → Ed25519 verifier) | spending-limit `{ limit, period }` (+ site-budget, P1) | Payments from that surface |
+| `dev:<deviceId>` | `CallContract(USDC SAC)` | device key (External → Ed25519 verifier) | exactly one: spending-limit `{ limit, period }`, or our seller policy on a terminal with approved sellers (D48) | Payments from that surface |
 
 - One rule per device key, so caps, usage and revocation are separate per device.
 - Default caps: **5 USDC/day** for the PWA and extension, **1 USDC/day** for the CLI.
 - **Revoke** = remove the `dev:<id>` rule, signed by the passkey in the PWA.
 - **No passkey payment path** (CH2). Payments over the cap are denied. Changing a cap isn't built yet (R8.04).
 - Spending-limit policy, as tested on testnet (2026-12-21, spike notes V2): period in ledgers (17280 = 1 day, rolling); usage readable via `get_spending_limit_data`; counts facilitator-submitted transfers; over-cap fails on-chain as `Error(Auth, InvalidAction)`.
-- **C-address payers** (B1, B2), as tested on testnet (2026-12-21, spike notes V1): x402 accepts them, but the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). MPP 0.7.1 no; MPP moved to P1 (D22), then built without it (D38).
+- **C-address payers** (B1, B2), as tested on testnet (2026-12-21, spike notes V1): x402 accepts them, but with OpenZeppelin's limit the facilitator needs a fee ceiling above 50,000 stroops and must allow the policy's `spending_limit_enforced` event (R2.13). A rule with only our seller policy needs neither (2026-12-28, D48). MPP 0.7.1 no; MPP moved to P1 (D22), then built without it (D38).
 - **Fallback ladder if B1/B2 fail:** (1) device rules use `Delegated(G-address)` signers; (2) if that also fails, each device key becomes a plain G-account "pocket" funded with a small float from the smart account, so the float size is the limit. The README must say which one shipped.
 
 ### 5.2 What a payment looks like on-chain
 1. The merchant or facilitator builds the transaction: `invokeHostFunction(USDC.transfer(wallet, payTo, amount))`.
 2. Auth entry credentials: address = `wallet`, signature = smart-account signature (device-key signature + `context_rule_ids = [dev:<id>]`).
-3. During execution the USDC SAC calls `wallet.require_auth()` → `__check_auth` → rule `dev:<id>` → Ed25519 verifier checks the device signature → spending-limit policy records the amount and rejects over the cap (→ site-budget policy, if installed).
+3. During execution the USDC SAC calls `wallet.require_auth()` → `__check_auth` → rule `dev:<id>` → Ed25519 verifier checks the device signature → the rule's one policy records the amount and rejects it over the cap, or for a seller who isn't approved or is over its share.
 4. The fee source is the facilitator, MPP server or `/relay` sponsor, never the user.
 
 ### 5.3 Auth digest and expiry
@@ -144,14 +144,15 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - **Expiry is set in seconds, not a fixed ledger count** (CH6): `expirySeconds = min(merchantTimeout ?? 120, 120)`, converted to a ledger number using the average close time of recent ledgers read from RPC. Ledgers got faster in Protocol 28, so fixed ledger counts are wrong.
 
 ### 5.4 P1: per-seller budget policy (Rust, CH11, D18, D46)
-**Installed on a terminal's rule when it pairs with `--seller` (D47). Other devices don't carry it.** Interface, errors and build steps: `contracts/site-budget/README.md`.
-- A policy for the `dev:<id>` rule, next to OpenZeppelin's spending-limit policy, which stays the total daily cap. Both must pass.
+**The only policy on a terminal's rule when it pairs with `--seller` (D47, D48). Other devices don't carry it.** Interface, errors and build steps: `contracts/site-budget/README.md`.
+- It works alone or next to OpenZeppelin's spending-limit policy. Penny uses it alone: that one emits an event on each payment, and standard x402 facilitators refuse it.
+- It has no total. Penny keeps to the daily limit by sharing it: each of N sellers gets 1/N, in whole cents (`sellerShare`).
 - Settings per `(smart_account, context_rule_id)`: `{ default_limit, period_ledgers, sellers: Map<payee, limit> }`. A listed seller has its own budget; any other gets `default_limit`. `default_limit` 0 means approved sellers only; 1 USDC a day is the per-site budget of L8.
 - Spending per `(smart_account, context_rule_id, payee)`, in 24 slots of a rolling period, in temporary storage that outlives the period. It may count up to one slot too long, never too short.
 - Only the owner's passkey can change the list: a device's rule covers the USDC contract and nothing else.
-- `enforce` emits no event, so our facilitator needs no change. A repeat payment costs about 52,000 stroops, against about 48,000 without this policy.
-- The contract doesn't extend its own instance or code. Whoever deploys it pays that rent and renews it.
-- Penny installs it with `default_limit` 0 and each approved seller at the device's daily limit, so it decides who can be paid. The 1 USDC per-site budget is still client-side on every device (§6.3), and the README says so.
+- `enforce` emits no event, so any facilitator can settle the payment. It declares about 20,000 stroops, 23,000 the first time, also with 10 sellers; the standard ceiling is 50,000.
+- The contract doesn't extend its own instance or code. Whoever deploys it pays that rent and renews it. The terminal's own storage is renewed for 90 days when it is added (§8.5).
+- Penny installs it with `default_limit` 0. The 1 USDC per-site budget is still client-side on every device (§6.3), and the README says so.
 
 ### 5.5 Rebuild from an empty testnet (CH10)
 `pnpm run setup` must succeed on a freshly reset testnet. (`pnpm setup` without `run` is pnpm's own built-in command and never reaches our script.)
@@ -310,7 +311,7 @@ store DeviceKey + WalletRecord
 
 The matching code stops a malicious link from registering an attacker's key: the user only approves if the code on the device matches the code in the PWA. The PWA also refuses a link whose `cb` isn't an extension ID or a loopback URL, and a cap above the surface's default (T23); devices read the rule over RPC (`get_context_rule` by simulation).
 
-`verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A paired device also gives the limit it asked for: the policy must hold exactly that amount over one day (D45). A terminal that asked for approved sellers (`sellers=address~host,…` in the link) also needs our policy on the rule, with exactly that list and nobody else allowed (D47). A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
+`verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A paired device also gives the limit it asked for: the policy must hold exactly that amount over one day (D45). A terminal that asked for approved sellers (`sellers=address~host,…` in the link) needs our policy instead, alone on the rule, with exactly that list, each seller's share of the limit, and nobody else allowed (D47, D48). A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
 
 ### 6.8 Platform abstraction
 
@@ -516,7 +517,7 @@ How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab trans
 Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, which aren't supported yet."
 
 ### 8.3 CLI (`apps/cli`, P1)
-- `stellar-pay login [--print] [--seller <url>]…`: generate a device key and pair through the PWA (§6.7). Default cap 1 USDC/day. `--seller` reads who that paid page asks to be paid; the chain then lets this terminal pay only those sellers (D47).
+- `stellar-pay login [--print] [--seller <url>]…`: generate a device key and pair through the PWA (§6.7). Default cap 1 USDC/day. `--seller` reads who that paid page asks to be paid; the chain then lets this terminal pay only those sellers, who share its limit (D47, D48). Standard x402 shops accept such a terminal.
 - `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
 - Runs from source through `tsx`; state in two 0600 files (D35).
 - `stellar-pay balance | limits | history`.
@@ -535,7 +536,7 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 | `GET /drain` | none | none | Free page that explains the greedy-site demo and starts it |
 | `GET /drain/:n` | x402 | 0.09 USDC | A paid page that opens the next one a second later. The rate limit makes Penny ask, and the site budget refuses page 12 from a fresh day. Ends at page 15 for any wallet |
 | `POST /faucet` | none | none | Sends 2 test USDC to a deployed Penny wallet; limited per wallet and per hour (D40) |
-| `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, each auth entry signed by its own address, 2 XLM fee ceiling, 20/min |
+| `POST /relay` | none | none | Fee sponsor for the kit's `{func, auth}` (D24): account-WASM deploys and calls only, each auth entry signed by its own address, 2 XLM fee ceiling, 20/min. After adding a terminal with approved sellers it also renews that terminal's storage for 90 days (D48) |
 | `GET /facilitator/supported`, `POST /facilitator/verify`, `/settle` | x402 facilitator API | none | The same facilitator, open to any testnet shop: 20 settlements and 120 checks a minute, 1,000 XLM reserve (D34) |
 | `POST /rpc` | none | none | Passes the live web app's reads to Stellar's RPC (D25); 300 calls a minute per visitor on the live site (D43) |
 | `GET /health` | none | none | Checks RPC, facilitator, relayer, faucet balance and merchant trustlines (B12) |
@@ -684,7 +685,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D47**); library choices are **T1–T29**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D48**); library choices are **T1–T29**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
@@ -735,6 +736,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D45 | A paired device checks its daily limit on-chain, not only that it has one |
 | D46 | One Rust policy holds both the per-seller budget and the approved-seller list |
 | D47 | A terminal asks for its approved sellers when it pairs, and accepts nothing less |
+| D48 | A terminal with approved sellers carries our policy alone, so standard x402 shops take its payments |
 
 ---
 

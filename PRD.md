@@ -107,7 +107,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 | L5 | Change a device's daily cap (passkey) | P1 |
 | L6 | Auto-pay limit (default 0.10 USDC), editable per surface | P0 |
 | L7 | Per-site daily budget (default 1 USDC) and a rate limit of one automatic payment per site every 10 s, enforced in the client | P0 |
-| L8 | Per-site budget **enforced on-chain** by a small Rust policy contract, built only if the day 1 spike passes by Dec 22. The same contract holds an optional list of approved sellers (D46, asked by the user 2026-12-27). Terminals choose it when pairing (D47) | P1 |
+| L8 | Per-site budget **enforced on-chain** by a small Rust policy contract, built only if the day 1 spike passes by Dec 22. The same contract holds an optional list of approved sellers (D46, asked by the user 2026-12-27). Terminals choose it when pairing (D47); its sellers then share the daily limit, and standard x402 shops accept the terminal (D48) | P1 |
 
 ### 7.3 Paying 402s
 | ID | Requirement | Pri |

@@ -10,6 +10,7 @@ import {
   DEFAULTS,
   parseAmount,
   PennyError,
+  sellerShare,
   serializeAmount,
   type ApprovedSeller,
   type DeviceKey,
@@ -28,8 +29,9 @@ export interface LoginDeps {
   newId(): string;
 }
 
-/** `verifyPairing`'s reason when the rule has no seller list at all: a web app from before D47 leaves it out. */
+/** `verifyPairing`'s reasons for a rule an older web app made: no seller list (before D47), or two limits (D48). */
 const NO_SELLER_LIST = /did not limit this device to the sellers/;
+const OLD_LIMITS = /added another limit/;
 
 const callbackSchema = z.object({ contractId: z.string(), ruleId: z.number() });
 
@@ -76,6 +78,9 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
       if (!parsed.success) throw mismatch('malformed answer');
       const { contractId, ruleId } = parsed.data;
       const dailyLimit = parseAmount(pending.capUsdc);
+      const count = pending.sellers?.length;
+      const total =
+        count === undefined ? dailyLimit : sellerShare(dailyLimit, count) * BigInt(count);
       const check = await penny.pairing.verify(
         input,
         pending.publicKey,
@@ -83,10 +88,15 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         pending.sellers,
       );
       if (!check.ok) {
-        if (!NO_SELLER_LIST.test(check.reason)) throw mismatch(check.reason);
+        const wrong = NO_SELLER_LIST.test(check.reason)
+          ? 'would let this terminal pay anyone'
+          : OLD_LIMITS.test(check.reason)
+            ? "has an older kind of limit, which most shops don't accept"
+            : undefined;
+        if (wrong === undefined) throw mismatch(check.reason);
         throw new PennyError(
           'INVALID_REQUEST',
-          `Rule ${ruleId} would let this terminal pay anyone, so it wasn't used. Your browser probably showed an older copy of the web app. Reload it, revoke rule ${ruleId} under Devices, then open the same link again and approve it only if the page lists the sellers.`,
+          `Rule ${ruleId} ${wrong}, so it wasn't used. Your browser probably showed an older copy of the web app. Reload it, revoke rule ${ruleId} under Devices, then open the same link again and approve it only if the page lists the sellers.`,
         );
       }
       const now = platform.now();
@@ -108,7 +118,7 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         publicKey: pending.publicKey,
         surface: 'cli',
         label: pending.label,
-        capPerPeriod: dailyLimit,
+        capPerPeriod: total,
         periodSeconds: 86_400,
         siteBudgetPerDay: DEFAULTS.siteBudgetPerDay,
         ...(pending.sellers === undefined ? {} : { sellers: pending.sellers }),

@@ -1,13 +1,17 @@
 # Accept Penny payments in your own shop
 
-For anyone who runs an HTTP server and wants to charge for a page or an API call, in USDC on **Stellar testnet**. You use the official x402 packages. The one Penny-specific part is the facilitator's address.
+For anyone who runs an HTTP server and wants to charge for a page or an API call, in USDC on **Stellar testnet**. You use the official x402 packages. Nothing in your shop is specific to Penny except, sometimes, the facilitator's address.
 
 **Working example:** [`examples/shop/shop.mjs`](../examples/shop/shop.mjs), about 50 lines, tested as a separate project with its own install (payment `db6647f83bf1b64007ca9e1639494aa775972b4b9600d78af34acbae399751ee`, settled by the live facilitator).
 
-## Why the facilitator matters
-A facilitator checks a payment and puts it on the chain for you. The standard Stellar ones refuse Penny today, for two reasons:
-- **The daily limit leaves a trace.** Penny's limit is enforced on-chain, so each payment also emits a `spending_limit_enforced` event. The stock check allows only the transfer event and answers `event_not_transfer`.
-- **Smart accounts cost more in fees** than the stock 50,000-stroop ceiling allows.
+## Do you need our facilitator?
+A facilitator checks a payment and puts it on the chain for you.
+
+**Already have an x402 shop on Stellar testnet?** Terminals can pay it as it is. The buyer pairs for your shop once, with `stellar-pay login --seller <your paid page>`, and pays through the facilitator you already use.
+
+**To be paid from the web app, the extension, or a terminal that may pay anyone, use ours.** Those devices have OpenZeppelin's spending limit, and the standard Stellar facilitator refuses them for two reasons:
+- **The daily limit leaves a trace.** Each payment also emits a `spending_limit_enforced` event. The stock check allows only the transfer event and answers `event_not_transfer`.
+- **Their fees can pass the stock ceiling** of 50,000 stroops. A device's first payment needed about 480,000 in our tests.
 
 Our facilitator allows exactly that one event from exactly that one policy contract, and has a higher fee ceiling. It still checks everything else with the official code. The upstream discussion is in [x402 #3352](https://github.com/x402-foundation/x402/issues/3352).
 

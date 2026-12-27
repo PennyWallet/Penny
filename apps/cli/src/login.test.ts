@@ -155,13 +155,39 @@ describe('login: approved sellers', () => {
     await expect(finish()).rejects.toThrow(
       /Rule 3 would let this terminal pay anyone.*revoke rule 3/,
     );
+    // One from before D48 has both limits: most shops would refuse its payments.
     policies = [config.spendingLimitPolicy, SELLER_POLICY];
+    await expect(finish()).rejects.toThrow(/Rule 3 has an older kind of limit.*revoke rule 3/);
+    policies = [SELLER_POLICY];
     await expect(finish()).rejects.toThrow(/sellers on-chain are not the ones/);
     expect(await platform.store.wallet.get()).toBeUndefined();
     budgets = new Map([[seller.address, 10_000_000n]]);
     expect((await finish()).sellers).toEqual([seller]);
     // Kept in the file, so every later payment is checked against it.
     expect((await platform.store.devices.list()).at(-1)?.sellers).toEqual([seller]);
+  });
+
+  it('shares the daily limit between several, and saves what they can take together', async () => {
+    let key = new Uint8Array(32);
+    let each = 3_400_000n;
+    const three = [config.usdcIssuer, config.usdcSac, config.spendingLimitPolicy].map(
+      (address) => ({
+        address,
+        name: 'shop.test',
+      }),
+    );
+    const { login } = await setup(
+      () => ({ ...goodRule(key), policies: [SELLER_POLICY] }),
+      () => {
+        throw new Error('there is no daily limit to read');
+      },
+      () => new Map(three.map((s) => [s.address, each])),
+    );
+    key = keyBytes((await login.start('agent', three)).publicKey);
+    const finish = () => login.finish({ contractId: WALLET, ruleId: 3 });
+    await expect(finish()).rejects.toThrow(/sellers on-chain are not the ones/);
+    each = 3_300_000n;
+    expect((await finish()).capPerPeriod).toBe(9_900_000n);
   });
 
   it('without a list, works as before', async () => {

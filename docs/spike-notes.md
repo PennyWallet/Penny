@@ -374,3 +374,18 @@ Web app redeployed from Penny-web `a334b5a`. On the live site a new wallet (`CD3
 - `penny-extension-testnet.zip`, downloaded from the release page (SHA-256 starts `8e459b0a851b9da4`), loaded in a test Chromium with a simulated passkey. Two runs, each with a new wallet: it paid the article (0.05) and ten `/drain` pages (0.09 each), then refused page 11. The popup said "Limit reached. Nothing was paid." and showed 0.95 of 5.00 USDC used. Last payments of the second run: `9edd92122b0b349fe4bc595f171cff70c3a74762419e6bea42e33d0fac3c8a2c` and `8a5de26c4332dd678c984062d89330457c032e428baf2ed78717a6b5cdb75506`. The 1 USDC per site limit is Penny's, not the chain's.
 - The page itself still says "Payment required" after the refusal; only the popup explains it.
 - The 2:18 video uses these recordings, with waits cut and labelled. The over-limit transaction in it is the one from 2026-12-21.
+
+## 2026-12-28 · R9.77, R9.78: seller terminals pay standard x402 shops
+**Found during an audit, on testnet with throwaway wallets.** The shop is Stellar's own demo, <https://stellar.org/x402-demo/api/protected/testnet>, 0.01 USDC. Its facilitator isn't ours: the payments below were sent by other accounts.
+- Same wallet, same device key. With OpenZeppelin's limit: `402`, `invalid_exact_stellar_payload_event_not_transfer`, no money moved. With only our seller policy: paid, `62a5fc462d49f5fbcffa1d8b45c77a6ea5a8ca1170bf3c42c28f4f7bff38483a` and `3405dd24cead6e343c628406fe17a2c97f681a1744881b81eae3ad91865105c8` (17,250 and 15,333 stroops). A seller that wasn't approved was still refused by the chain.
+- Another project's smart-account wallet had already paid through x402.org's public facilitator: `78e4dd82d1b6fa63c5075b50a08c14658f808565b301569bf8e4639446fe4575`, 13,831 stroops.
+
+**Fees, against the standard ceiling of 50,000 stroops** (declared resource fee): about 22,600 for the first payment to a seller and 20,400 after, also with 10 approved sellers. With OpenZeppelin's limit: 62,600 the same day, about 480,000 for a device's first payment.
+
+**Storage rent.** The account renews an entry inside a payment once it has less than 29 of 30 days left. One day of rent, by entry: rule 7,357, seller list 6,895, signer 4,244, USDC balance 3,714, policy 3,117. That is about 25,000 stroops for each day since the last payment, so after two quiet days a payment would pass the ceiling. This is worked out from the chain's own prices; nobody has waited two days yet.
+- A wallet's own contract entry lives 7 days from its creation and payments don't renew it. The network restores a lapsed one inside the next transaction, and RPC still returns it (seen on other people's lapsed contracts). So a wallet isn't lost, but that transaction costs more.
+- With `/relay` renewing them, the wallet, rule, list and balance showed 90.0 days left after pairing. It cost 0.27 XLM with 2 sellers and 0.31 with 10. The next two payments carried 4,500 and 2,600 stroops of rent.
+
+**Full run** (`pnpm test:integration --standard-shop …`): the terminal that may pay anyone was refused by Stellar's demo and named the pairing command; one paired with two sellers paid our article (`dadfb710f5afc93ebc4f5b7fdc667ae97674f8e5463163ca6fd329f810a82000`) and Stellar's demo (`42df79e0ed45f343fe6c9c9df80159bbf7449a0b601296199e3d984b94ef61dc`), each counted against its own 0.50. In a test Chromium with a simulated passkey, `/approve` showed three sellers at 0.33 each, and the terminal paid two of them.
+
+**This network's DNS** sometimes returns wrong addresses for Stellar's services (one was Facebook's). Two runs stopped because of it; certificates blocked the connections. The runs above used the right addresses, read over HTTPS.
