@@ -353,10 +353,11 @@ apps/cli/
    ├─ file-store.ts               # Store and key vault in ~/.config/penny/ (0600), atomic writes, lock
    ├─ login.ts                    # pairing: start, link, finish (checked on-chain)
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
+   ├─ chain-refusal.ts            # tells a refusal by the wallet's on-chain rules from other signing failures
    ├─ approver.ts                 # TTY prompts; --yes / --max; refuses shops that aren't approved
    ├─ shops.ts                    # D44: the list of approved shops (address → origin, match, add, remove)
    ├─ qrcode-terminal.d.ts        # types the package lacks
-   └─ approver.test.ts, config.test.ts, file-store.test.ts, login.test.ts, shops.test.ts
+   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, login.test.ts, shops.test.ts
 ```
 
 ---
@@ -394,8 +395,11 @@ scripts/                         # private workspace package @penny/scripts (Dec
 │  ├─ contract-exists.ts          # setup's on-chain check: only "not found" means missing, an RPC outage is reported as one
 │  ├─ contract-exists.test.ts
 │  ├─ site-budget-contract.ts     # setup: creates our seller policy from its code hash and pays its rent (D47)
-│  └─ site-budget-contract.test.ts
+│  ├─ site-budget-contract.test.ts
+│  ├─ gullible-agent.ts           # the scripted agent that obeys whatever a page tells agents to do (agent-demo.ts)
+│  └─ gullible-agent.test.ts
 ├─ demo.ts                        # [P0] `pnpm demo [--env f] [--no-extension]`: starts merchants, prints /health, builds the extension, starts the PWA, prints URLs
+├─ agent-demo.ts                  # [P1] `pnpm demo:agent`: a page tricks the agent, the chain stops it; live testnet site, no setup
 ├─ integration.ts                 # [P0] scripted testnet run (pnpm test:integration): wallet, device, faucet, x402, over-cap and revoked refused on-chain; prints tx hashes
 ├─ site-budget.ts                 # [P1] testnet proof of contracts/site-budget: approved seller paid, others refused on-chain; prints tx hashes
 ├─ ensure-submodules.mjs          # runs before `pnpm install`: fetches the component repos if the clone lacks them (plain JS, nothing installed yet)
@@ -439,7 +443,7 @@ apps/extension ───┼──► packages/ui ──► (React only)
 apps/cli ─────────┤
                   └──► packages/core ──► @stellar/stellar-sdk, smart-account-kit, @x402/stellar, @stellar/mpp, mppx, zod, dexie
 apps/merchants ───────► packages/core (config + money only), x402 server packages, @stellar/mpp server, hono
-scripts/* ────────────► packages/core, @stellar/stellar-sdk
+scripts/* ────────────► packages/core, @stellar/stellar-sdk (agent-demo.ts also reads apps/cli/src/config.ts, for the live settings)
 ```
 
 - `packages/core` never imports `packages/ui`, any `apps/*`, React, or browser/Node-specific globals.
