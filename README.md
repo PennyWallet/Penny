@@ -1,7 +1,7 @@
 # Penny: give your agent a budget it can't exceed
 
 > **Testnet only.** Penny never talks to Stellar mainnet, and nothing in it holds real money.
-> **Unaudited.** The smart-account contracts and kits Penny builds on are new and haven't been audited.
+> **Unaudited.** Nobody has audited Penny. It builds on OpenZeppelin's smart-account contracts v0.8.0: OpenZeppelin [audited a v0.7.0 release candidate](https://www.openzeppelin.com/news/stellar-contracts-rc-v0.7.0-audit), and we found no audit of v0.8.0. The Smart Account Kit hasn't had a public audit yet.
 > Built for Stellar Hacks: Full Orbit. Progress, with evidence for every finished task: [`ROADMAP.md`](ROADMAP.md).
 
 **[Watch the demo video](https://github.com/PennyWallet/Penny/releases/tag/demo-video)** (1:58, recorded on the live testnet site; download the MP4 from that page).
@@ -33,14 +33,15 @@ The agent gets its own key and its own daily limit. The smart account enforces t
 - People who would rather pay for one article than take a sixth subscription, in the web app or the extension.
 
 ### Similar projects
-Agent wallets with limits already exist on Stellar. This is what their own docs said on 2026-12-25; we haven't tested them.
+Agent wallets with limits already exist on Stellar. This is what their own docs said on 2026-12-25 (Stipend: 2026-12-27); we haven't tested them.
 
 | | What it offers | How Penny differs |
 |---|---|---|
 | [Stellar Agent Wallet](https://github.com/Soneso/stellar-agent-wallet) | A command line and MCP server for agents: payments, swaps, x402 and MPP, approvals, and smart accounts where an agent's own key has an on-chain cap. It does far more than Penny, and has a mainnet mode | Penny only pays 402s. You set it up in a web page, and the same wallet pays in the browser as well as the terminal |
 | [stellar-agent-pay](https://github.com/JosueBrenes/stellar-agent-pay) | A Stellar CLI plugin that pays x402 under a local policy: per request, per site, per day, and an allowlist | Penny's daily limit is enforced by the chain, so it still holds if the program or its key is stolen. Penny's list of approved shops is a check in the terminal program, as theirs is |
+| [Stipend](https://github.com/Abhishek-B-R/hack-stellar-full-orbit) | Expense control for a team's agents, also built for this hackathon: its own on-chain policy with a monthly budget, a cap per call and a list of approved sellers, one-time passkey approvals, and x402 payments. It runs on your own machine | Its on-chain rules cover more than Penny's daily limit. Penny has a live site, pays from the browser as well as the terminal, and also pays MPP charges |
 
-Penny also runs the [seller's side](docs/accept-penny.md): a facilitator that accepts payments from wallets with an on-chain limit, which the standard one refuses today.
+Penny also runs the [seller's side](docs/accept-penny.md): a facilitator that accepts payments from wallets using OpenZeppelin's on-chain spending limit. The standard one refuses those today, because that limit adds its own event to every payment.
 
 What it costs to run, who might pay for it, and what's missing before real money: [`docs/costs-and-pricing.md`](docs/costs-and-pricing.md).
 

@@ -32,7 +32,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 
 **For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. Being paid from the web app takes a few more. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a small example shop.
 
-**Compared with what exists:** Stellar Agent Wallet already offers agents on-chain caps and x402, and stellar-agent-pay is a CLI plugin with locally checked limits. Penny does one job: you set it up in a web page with a passkey, and one wallet then pays from the terminal, the web app and the browser, each with its own on-chain limit. It also runs a facilitator that accepts such wallets, which the standard one refuses. The [README](https://github.com/PennyWallet/Penny#similar-projects) has the comparison.
+**Compared with what exists:** Stellar Agent Wallet already offers agents on-chain caps and x402, and stellar-agent-pay is a CLI plugin with locally checked limits. Penny does one job: you set it up in a web page with a passkey, and one wallet then pays from the terminal, the web app and the browser, each with its own on-chain limit. Stipend, also built for this hackathon, puts approved sellers and monthly budgets on-chain for a team's agents, and runs on your own machine. Penny also runs a facilitator for wallets that use OpenZeppelin's on-chain spending limit, which the standard one refuses because of the extra event. The [README](https://github.com/PennyWallet/Penny#similar-projects) has the comparison.
 
 **In the Stellar CLI:** with `stellar-pay` on your PATH, `stellar pay pay <url> --yes` works as a plugin (paid on testnet: `4d2c722f28908a621f3fd2836e578c1c258fb9cced25e26e724a42c268915e4a`).
 
@@ -72,7 +72,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 | Spending-limit policy | `CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5` |
 
 ## Honest limits
-- **Testnet only**, built on unaudited contracts and kits.
+- **Testnet only**, and nobody has audited Penny. OpenZeppelin [audited a v0.7.0 release candidate](https://www.openzeppelin.com/news/stellar-contracts-rc-v0.7.0-audit) of the account contracts; we use v0.8.0 and found no audit of it.
 - **Limits:** only the daily limit per device is on-chain. Auto-pay limits, trusted sites, the per-site budget and the terminal's list of approved shops are checks in Penny's client.
 - **MPP works only at shops set up like ours.** Stellar's official MPP package refuses smart-account wallets, so our shop uses the general MPP library and our own facilitator. It's on the live demo. The answers our MPP shop sells are written in advance; no AI model runs.
 - **Not built yet:** changing a device's daily limit after adding it, and an on-chain per-site budget.
