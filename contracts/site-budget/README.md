@@ -2,7 +2,7 @@
 
 A Soroban policy for OpenZeppelin smart accounts (`stellar-accounts` v0.8.0). It sits on a device's rule next to OpenZeppelin's spending-limit policy. That one caps what the device spends in total. This one decides who the device can pay, and how much each seller can take per period. Both have to pass.
 
-**Status:** proven on testnet with real smart accounts, and used by `stellar-pay login --seller`: that terminal can pay only the sellers you approved ([Decision D47](../../Decision.md)). Other devices don't carry it. `pnpm run setup` deploys it. The live web app doesn't offer it yet. Nobody has audited it.
+**Status:** proven on testnet with real smart accounts, and used by `stellar-pay login --seller`: that terminal can pay only the sellers you approved ([Decision D47](../../Decision.md)). Other devices don't carry it. `pnpm run setup` deploys it, and the live site uses one we deployed the same way. Nobody has audited it.
 
 ## Settings
 | Setting | Meaning |

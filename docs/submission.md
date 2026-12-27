@@ -40,7 +40,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 - **Smart accounts** (OpenZeppelin stellar-accounts v0.8.0 via `smart-account-kit` 0.11): one contract per user, with the passkey under the default rule and one rule per device.
 - **WebAuthn verifier** for the passkey and the **Ed25519 verifier** for device keys.
 - **Spending-limit policy**, one per device rule: a rolling daily limit, counted on-chain even when a third party submits the transaction.
-- **Our own Soroban policy** in Rust ([`contracts/site-budget`](https://github.com/PennyWallet/Penny/tree/main/contracts/site-budget)): `stellar-pay login --seller` pairs a terminal that can pay only the sellers you approved with your passkey. The chain refuses anyone else, even if the terminal's own files are changed. It works when you run Penny on your own machine; the live site doesn't offer it yet, and the contract is unaudited.
+- **Our own Soroban policy** in Rust ([`contracts/site-budget`](https://github.com/PennyWallet/Penny/tree/main/contracts/site-budget)): `stellar-pay login --seller` pairs a terminal that can pay only the sellers you approved with your passkey. The chain refuses anyone else, even if the terminal's own files are changed. It works on the live site. The contract is unaudited.
 - **x402 on Stellar**, the official `@x402/stellar` exact scheme, settled by our own facilitator, which accepts smart-account payers (C-addresses).
 - **USDC Stellar Asset Contract**, matched by contract ID, never by asset code.
 - **Fee sponsorship:** wallet deploys and admin changes go through our relayer endpoint, and settlement fees are paid by the facilitator.

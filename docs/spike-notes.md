@@ -346,3 +346,9 @@ The policy is now installed by Penny itself (`login --seller`, D47). `pnpm test:
 - **Revoked** with both policies on the rule: `f252fba6d6e5faa6f9f3d8cd1fc3288c616ca0c64b2b9afe60b14e8232ec2975`.
 - **Real web page:** in a test Chromium with a simulated passkey, `/approve` listed two sellers, the terminal paired, paid one of them (0.02) and refused a third.
 - **An earlier run stopped at the revoke step** with the message `[object Object]`. The rule was still on-chain and untouched. It didn't happen again on a fresh wallet or in the full rerun, and `/relay` logged no error, so the likely cause is the shared testnet RPC. Not proven.
+
+## 2026-12-27 · R9.66: approved sellers on the live site
+Live web app and terminal, both naming `CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD`. New wallet in a test Chromium with a simulated passkey; no person has done this by hand yet.
+- Paired with two of the live shops' sellers, and paid one: `0e1e07279392741d403a42f8ed3561a68543d15b805646fb7c6648ff755e2ef6` (0.02 USDC).
+- The file shop, not approved: the terminal refused. With the list deleted from the terminal's file, the chain answered `Error(Auth, InvalidAction)` and the balance stayed 1.98.
+- Found on the way: with no network, `stellar-pay pay` prints a raw Node error and exits 1. Nothing is signed or paid (R9.68).

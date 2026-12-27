@@ -170,9 +170,7 @@ program
     if (o.seller.length > 0 && a.config.siteBudgetPolicy === undefined)
       throw new PennyError(
         'INVALID_REQUEST',
-        isLocal()
-          ? 'Approved sellers need SITE_BUDGET_POLICY: `pnpm demo` prints the line to run first.'
-          : "The live wallet doesn't offer approved sellers yet. They work with --local.",
+        'Approved sellers need SITE_BUDGET_POLICY: `pnpm demo` prints the line to run first.',
       );
     const sellers = o.seller.length === 0 ? undefined : await sellersOf(a.penny, o.seller);
     if (sellers !== undefined) {
