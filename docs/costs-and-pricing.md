@@ -39,7 +39,7 @@ None of this is done. Penny stays on testnet until all of it is.
 
 | Blocker | Why | Task |
 |---|---|---|
-| Independent security audit | The account contracts and kits are new and unaudited | R10.04 |
+| Independent security audit | Nobody has audited Penny. OpenZeppelin audited a v0.7.0 release candidate of the account contracts; we use v0.8.0 | R10.04 |
 | **Choose the final domain** | A passkey belongs to the web address it was made on. Moving from `penny-wallet-app.vercel.app` later would lock out every existing user | R10.11 |
 | Legal advice | Settling other people's payments and sponsoring fees may be regulated, and it differs by country | R10.12 |
 | Limits on sponsored fees | On mainnet, free wallet creation is free money for an attacker. It needs per-user limits that cost something to get around | R10.12 |

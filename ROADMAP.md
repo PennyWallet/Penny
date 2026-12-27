@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 5 / 8 | 🟡 Command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 4 / 8 | 54 / 56 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **90 / 94** | **63 / 69** | |
+| 9. Submission | Dec 28–29 | 4 / 8 | 55 / 57 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **90 / 94** | **64 / 70** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -308,6 +308,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.62** `P1` **(User asked, 2026-12-26)** `main` is protected in all five repos: a pull request with a passing check, for admins too, no force-push or deletion, no review needed · Done when: the settings read back from GitHub and a pull request still merges · Evidence: settings read back for all five on 2026-12-26; this change was merged under them. A direct push was not tried
 - [x] **R9.63** `P1` **(User asked, 2026-12-27)** README guides use the live site; localhost only under "How to run" · Done when: someone can follow them without `pnpm demo` · Evidence: from a fresh clone with no `.env`, `pnpm install` and `build:live` worked and `stellar-pay login` pointed at the live web app; every README link and section link checked
 - [x] **R9.64** `P1` **(User asked, 2026-12-27)** The live extension as a ready-made ZIP, so nobody has to build it to try it · Done when: the public file loads in a clean Chrome and pays on the live site · Evidence: release [`extension-testnet`](https://github.com/PennyWallet/Penny/releases/tag/extension-testnet) (pre-release, built from Penny-extension `300e426`). The unzipped copy paired and paid the article (0.05) in a clean test Chrome with a simulated passkey, balance 2.00 → 1.95; the file downloaded logged out is identical. Secret scan: three findings, all public values (the extension's public key and the verifier contract ID)
+- [x] **R9.65** `P1` **(User asked, 2026-12-27)** Fix what the audit against the hackathon rules found: the audit wording, which wallets the standard facilitator refuses, Stipend in the comparison, and GitHub topics · Done when: README and submission say only what can be checked · Evidence: OpenZeppelin's v0.7.0 audit page and Stipend's README read 2026-12-27; topics read back from all five repos
 
 ---
 
@@ -333,6 +334,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-27 | Claude (as Teescom) | R9.65 (new, done) | Audited the project against the hackathon rules from a fresh clone: setup, all 531 unit tests, types, lint and the testnet run passed, and every README transaction exists. Corrected two claims that were too broad, added Stipend to the comparison, and set topics on the five repos |
 | 2026-12-27 | Claude (as Teescom) | R9.64 (new, done) | Published the live Chrome extension as a ZIP on GitHub releases (user OK) and tested the unzipped copy on the live site. README, submission text, changelog and the extension README point to it. A later extension change needs a new ZIP |
 | 2026-12-27 | Claude (as Teescom) | R9.63 (new, done) | The user asked why the README still used localhost. The web app, terminal and extension guides now use the live site; "How to run" lists what changes on your own machine. The approval screenshot already showed the live shop, only its description said localhost |
 | 2026-12-26 | Claude (as Teescom) | R9.07 (in progress) | Rechecked `docs/submission.md`: links open logged out, all 15 transactions and the shared contracts are on testnet. Corrected `c9f3df5d…e868`, which was a 0.01 facilitator test and not an article payment (README too); said the separate shop is ours and the backup test used software passkeys; full links instead of repo paths and decision numbers |
