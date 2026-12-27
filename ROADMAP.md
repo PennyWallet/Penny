@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 6 / 8 | 🟡 A terminal can be limited on-chain to approved sellers (R8.01); command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 4 / 8 | 62 / 68 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **90 / 94** | **72 / 81** | |
+| 9. Submission | Dec 28–29 | 4 / 8 | 62 / 70 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **90 / 94** | **72 / 83** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -320,6 +320,8 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [~] **R9.74** `P1` **(User asked, 2026-12-27)** New demo video with the whole loop: wallet created, on-chain 5 USDC limit, payment, tricked agent, over-limit and revoked refusals, extension from the ZIP, `/drain` stop · Done when: it's on the release page and linked · Rendered (2:18); replacing the published one needs the user's OK
 - [x] **R9.75** `P1` **(User asked, 2026-12-27)** Test the published extension ZIP on the live site: a payment and the `/drain` stop · Done when: both seen with the downloaded ZIP, transactions recorded · Evidence: published ZIP, two runs, last payments `9edd9212…8a2c`, `8a5de26c…5506`; page 11 refused (spike notes). By script, not by hand
 - [~] **R9.76** `P1` **(User asked, 2026-12-27)** Three to five outside wallets or one outside seller on testnet · Needs: the user's messages to people · Done when: their transactions are recorded with their OK. A mainnet pilot is out: testnet only, and the contract is unaudited · Tester guide written (`docs/try-penny.md`)
+- [~] **R9.77** `P1` **(User OK, 2026-12-28)** A terminal with approved sellers pays any standard x402 shop: our own policy alone on its rule, the sellers sharing the daily limit (D48) · Req: L8 · Needs: R8.01 · Done when: on the live site, a terminal paired there pays Stellar's own demo shop and the chain refuses another seller · Built and proven on testnet (spike notes); live needs the web app redeploy
+- [~] **R9.78** `P1` `/relay` pays such a terminal's storage rent 90 days ahead, so standard shops don't refuse it after two quiet days (found while building R9.77) · Req: L8 · Done when: a terminal paired on the live site shows 90 days left on its storage · Built and tested on testnet; live needs the user's OK to redeploy the shops
 
 ---
 
@@ -338,6 +340,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R10.11** `P2` Choose the final web address **before any real users**: passkeys belong to the address they were made on, so moving later locks everyone out (the user chose to stay on `vercel.app` for now, 2026-12-23)
 - [ ] **R10.12** `P2` Before real money: legal advice on settling payments, limits on sponsored fees that are costly to get around, support and incident plan
 - [ ] **R10.13** `P2` Standard x402 facilitators accept wallets with an on-chain limit (upstream x402 #3352, #3515, #4796); then retire our tolerance (D23, D34)
+- [ ] **R10.14** `P2` A total limit inside our own seller policy, so the web app, the extension and terminals that may pay anyone can also pay standard x402 shops, and approved sellers needn't share (D48). Needs a new contract, its address on the live site, and a review
 
 ---
 
@@ -345,6 +348,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-28 | Claude (as Teescom) | R9.77, R9.78 (new, in progress), R10.14 (new) | The user said "Yes, build it" after an audit: a terminal with approved sellers now carries only our own policy, so shops with the standard x402 facilitator take its payments. It paid Stellar's own demo shop on testnet. Its sellers share the 1 USDC a day, and `/relay` pays its storage rent ahead. Not live yet |
 | 2026-12-27 | Claude (as Teescom) | R9.75 (done), R9.74, R9.76 (in progress) | The published extension ZIP paid and stopped a greedy site on the live site, twice. A new demo video with the whole loop is rendered, and there's a five-minute guide for outside testers. The ZIP is linked beside the web demo |
 | 2026-12-27 | Claude (as Teescom) | R9.71, R9.73 (new, done), R9.72 (new, in progress), R9.74–R9.76 (new) | The user gave a list to raise the score: limits anyone can read from the chain, a one-file terminal that installs without the repo, and a real AI agent buying within its budget. The entry below dated 2026-12-28 was also written on 2026-12-27 |
 | 2026-12-28 | Claude (as Teescom) | R9.68, R9.70 (done), R9.69 (follow-up) | The user said "Fix and redeploy": the web app moves to a new version by itself or offers to, the terminal explains wrong pastes, an outdated page and a lost connection, and the agent demo never calls an outage a refusal. Web app redeployed and checked live |

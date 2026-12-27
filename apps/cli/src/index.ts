@@ -12,11 +12,13 @@ import { createInterface } from 'node:readline/promises';
 import {
   activeDevice,
   createPenny,
+  DEFAULTS,
   formatUsdc,
   MAX_SELLERS,
   parseUsdc,
   PennyError,
   rpcChainIo,
+  sellerShare,
   type ApprovedSeller,
   type DeviceKey,
   type PennyErrorCode,
@@ -33,6 +35,7 @@ import { onChainLimits } from './on-chain-limits.js';
 import { ruleProblem, walletProblem } from './pasted.js';
 import { startPairingServer } from './pairing-server.js';
 import { nodePlatform } from './platform.js';
+import { refusalHint } from './refusal-hint.js';
 import { rootCause, unreachable } from './unreachable.js';
 import { shopOrigin, withoutShop, withShop } from './shops.js';
 
@@ -108,7 +111,11 @@ async function paired(
   return { wallet, device };
 }
 
-const sayAll = (sellers: readonly ApprovedSeller[]) => {
+/** Who this terminal may pay, and how much each may take a day. */
+const saySellers = (lead: string, sellers: readonly ApprovedSeller[], dailyLimit: bigint) => {
+  const one = sellers.length === 1;
+  const most = `up to ${formatUsdc(sellerShare(dailyLimit, sellers.length))} USDC a day`;
+  say(`${lead} only ${one ? 'this seller' : 'these sellers'}, ${most}${one ? '' : ' each'}:`);
   for (const s of sellers) say(`  ${s.address}  ${s.name}`);
 };
 
@@ -152,12 +159,11 @@ program
     const a = app();
     const login = createLogin({ ...a, newId: () => randomBytes(3).toString('hex') });
     const done = (d: DeviceKey) => {
-      say(`Paired. This terminal can pay up to ${formatUsdc(d.capPerPeriod)} USDC a day.`);
+      if (d.sellers === undefined) {
+        say(`Paired. This terminal can pay up to ${formatUsdc(d.capPerPeriod)} USDC a day.`);
+        say('To let it pay only sellers you choose, pair again with --seller <url>.');
+      } else saySellers('Paired. The chain lets it pay', d.sellers, d.capPerPeriod);
       say('Remove it any time under Devices in the web app.');
-      if (d.sellers === undefined)
-        return say('To let it pay only sellers you choose, pair again with --seller <url>.');
-      say('The chain lets it pay only these sellers:');
-      sayAll(d.sellers);
     };
     const pasted = (wallet: string, rule: string) => ({
       contractId: wallet.trim(),
@@ -192,10 +198,8 @@ program
         'Approved sellers need SITE_BUDGET_POLICY: `pnpm demo` prints the line to run first.',
       );
     const sellers = o.seller.length === 0 ? undefined : await sellersOf(a.penny, o.seller);
-    if (sellers !== undefined) {
-      say('This terminal asks to pay only these sellers:');
-      sayAll(sellers);
-    }
+    if (sellers !== undefined)
+      saySellers('This terminal asks to pay', sellers, DEFAULTS.cliCapPerDay);
     const pending = await a.storage.withLock(() => login.start(o.name.slice(0, 64), sellers));
     const code = await a.penny.pairing.code(pending.publicKey);
     const finish = (answer: unknown) => a.storage.withLock(() => login.finish(answer));
@@ -319,6 +323,8 @@ program
                 ? `${r.displayDomain} says the payment of ${formatUsdc(r.amount)} USDC didn't go through, but it could still take it for up to 2 minutes`
                 : `No answer after sending ${formatUsdc(r.amount)} USDC. It may still go through`;
             say(`${what}: check "stellar-pay history" before paying again.`);
+            const why = refusalHint(e, url, isLocal());
+            if (why !== undefined) say(why);
             process.exitCode = 4;
             return;
           }
@@ -339,8 +345,9 @@ program
             return;
           }
           say(`Paid ${amount} to ${r.displayDomain}${tx}`);
-          const usage = await a.penny.wallet.capUsage(device).catch(() => undefined);
-          if (usage !== undefined) say(`${formatUsdc(usage.remaining)} USDC left today`);
+          const usage = await a.penny.wallet.capUsage(device, r.payTo).catch(() => undefined);
+          const whom = (device.sellers?.length ?? 1) > 1 ? ` for ${r.displayDomain}` : '';
+          if (usage !== undefined) say(`${formatUsdc(usage.remaining)} USDC left today${whom}`);
         }
         if (!res.ok) {
           say(`The site answered ${res.status}.`);
@@ -391,6 +398,18 @@ program
     const u = await a.penny.wallet.capUsage(device);
     const cap = formatUsdc(device.capPerPeriod);
     const [spent, left] = [formatUsdc(u.spent), formatUsdc(u.remaining)];
+    const each = await Promise.all(
+      (device.sellers ?? []).map(async (s) => {
+        const own = await a.penny.wallet.capUsage(device, s.address);
+        const [used, rest] = [own.spent, own.remaining];
+        return {
+          ...s,
+          perDay: formatUsdc(used + rest),
+          spent: formatUsdc(used),
+          remaining: formatUsdc(rest),
+        };
+      }),
+    );
     if (o.json === true)
       return out(
         JSON.stringify({
@@ -398,14 +417,15 @@ program
           spent,
           remaining: left,
           onChain: true,
-          sellers: device.sellers ?? null,
+          sellers: device.sellers === undefined ? null : each,
           estimated: u.estimated,
         }),
       );
     out(`${left} USDC left of ${cap} a day (${spent} spent in the last 24 hours)`);
-    if (device.sellers !== undefined) {
+    if (each.length > 0) {
       out('Only these sellers, enforced on-chain:');
-      for (const s of device.sellers) out(`  ${s.address}  ${s.name}`);
+      for (const s of each)
+        out(`  ${s.address}  ${s.name}  ${s.remaining} USDC left of ${s.perDay}`);
     }
     if (u.estimated) out('Estimated from this terminal, because the chain could not be read.');
   });

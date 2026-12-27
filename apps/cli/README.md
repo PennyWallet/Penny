@@ -39,8 +39,16 @@ node apps/cli/bin/stellar-pay.mjs login --seller https://penny-shops.vercel.app/
 
 It reads who each page asks to be paid, without paying. The web app shows those addresses, and your passkey puts them on-chain, up to 10. The chain refuses a payment to anyone else, even if someone edits this program's files or copies its key.
 
+**This is also how to pay shops outside Penny.** Most x402 shops use a payment service that refuses a wallet with a total daily limit, but takes this kind. To try it with Stellar's own demo shop:
+
+```bash
+node apps/cli/bin/stellar-pay.mjs login --seller https://stellar.org/x402-demo/api/protected/testnet
+node apps/cli/bin/stellar-pay.mjs pay https://stellar.org/x402-demo/api/protected/testnet --yes
+```
+
 - A seller is an address, not a site. One shop can use several, so give a page for each. The demo shops use one for articles, one for answers and one for files.
-- Each seller can take up to the daily limit. To change the list, pair again and revoke the old device.
+- The sellers share the 1 USDC a day equally, in whole cents: two get 0.50 each, three get 0.33. `limits` shows what is left for each. To change the list, pair again, naming every seller, and revoke the old device.
+- Our own contract enforces this, and it's then the terminal's only on-chain limit. Nobody has audited it.
 - With `--local`, first run the `export SITE_BUDGET_POLICY=…` line that `pnpm demo` prints.
 
 ## Approved shops

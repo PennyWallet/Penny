@@ -12,6 +12,8 @@ Fees moved a lot between our measurements, so both are here. We haven't found ou
 | First payment from a device | 0.379 XLM | 0.0405 XLM | $0.010 to $0.095 |
 | **Every later payment** | **0.0349 XLM** | **0.0048 XLM** | **$0.0012 to $0.0087** |
 
+A terminal with approved sellers is cheaper to serve (measured 27–28 Dec): 0.0015 to 0.0017 XLM a payment, the first one included. Adding it costs about 0.3 XLM, because its storage rent is paid 90 days ahead ([D48](../Decision.md)).
+
 The XLM price is an example, not a quote; at $0.50 double the dollars. Mainnet has its own fee settings, so everything must be measured again there.
 
 **What this means**
@@ -44,6 +46,6 @@ None of this is done. Penny stays on testnet until all of it is.
 | Legal advice | Settling other people's payments and sponsoring fees may be regulated, and it differs by country | R10.12 |
 | Limits on sponsored fees | On mainnet, free wallet creation is free money for an attacker. It needs per-user limits that cost something to get around | R10.12 |
 | Support and incident plan | Someone has to answer when a payment goes wrong, at any hour | R10.12 |
-| Upstream facilitator support | Until standard facilitators accept smart accounts with limits, Penny pays only shops that use ours | R10.13 |
+| Upstream facilitator support | Standard facilitators take a terminal with approved sellers, but refuse OpenZeppelin's limit, which every other device has. Those pay only shops that use ours | R10.13, R10.14 |
 | Recovery people actually use | A backup passkey exists, but it's optional and needs a saved recovery link | R8.03 |
 | Mainnet configuration | Assets, endpoints, fee ceilings | R10.05 |

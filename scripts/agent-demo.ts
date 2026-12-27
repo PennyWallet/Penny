@@ -111,7 +111,11 @@ async function pair(
 async function pay(run: Terminal, url: string, ...options: string[]) {
   for (let tries = 1; ; tries++) {
     const r = await run('pay', url, '--yes', ...options);
-    const message = r.err.trim().split('\n')[0] ?? '';
+    // Without its list the terminal can't tell which limit it has, and says so first; the answer comes after.
+    const said = r.err
+      .split('\n')
+      .filter((l) => l !== '' && !l.startsWith('cap usage read failed'));
+    const message = said[0] ?? '';
     if (r.code !== 1 || tries === 3) return { code: r.code, message };
     say(`stellar-pay: ${message} (trying again)`);
   }

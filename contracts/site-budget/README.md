@@ -1,8 +1,8 @@
 # site-budget: per-seller budgets, enforced on-chain
 
-A Soroban policy for OpenZeppelin smart accounts (`stellar-accounts` v0.8.0). It sits on a device's rule next to OpenZeppelin's spending-limit policy. That one caps what the device spends in total. This one decides who the device can pay, and how much each seller can take per period. Both have to pass.
+A Soroban policy for OpenZeppelin smart accounts (`stellar-accounts` v0.8.0). It sits on a device's rule and decides who the device can pay, and how much each seller can take per period. It works alone, or next to OpenZeppelin's spending-limit policy, which caps the total; then both have to pass.
 
-**Status:** proven on testnet with real smart accounts, and used by `stellar-pay login --seller`: that terminal can pay only the sellers you approved ([Decision D47](../../Decision.md)). Other devices don't carry it. `pnpm run setup` deploys it, and the live site uses one we deployed the same way. Nobody has audited it.
+**Status:** proven on testnet with real smart accounts, and used by `stellar-pay login --seller`: that terminal can pay only the sellers you approved ([Decision D47](../../Decision.md)). There it is the rule's only policy: the sellers share the terminal's daily limit, so together they can't pass it, and standard x402 shops accept the payments ([D48](../../Decision.md)). Other devices don't carry it. `pnpm run setup` deploys it, and the live site uses one we deployed the same way. Nobody has audited it.
 
 ## Settings
 | Setting | Meaning |
@@ -21,7 +21,8 @@ Amounts are in the token's base units (USDC has 7 decimals).
 ## Behaviour worth knowing
 - Only a plain `transfer` of the rule's token passes. Everything else is refused, including `approve`.
 - Spending is counted in 24 slots per period. A payment can count for up to one slot too long (an hour, for a day), never too short. Storage stays the same size however many payments there are.
-- Changing a budget, or removing and adding the policy on the same rule, doesn't reset what a seller was already paid.
+- It has no total: without a limit next to it, a device can spend every seller's budget. With `default_limit` above 0 that is no limit at all, since anyone counts as a new seller.
+- Changing a budget, or removing and adding the policy on the same rule with the same period, doesn't reset what a seller was already paid. Adding it back with a shorter period does. Only the owner can do either, and Penny always uses one day.
 - A muxed address counts as the account behind it, so a seller can't get a new budget by numbering its address.
 - `enforce` emits no event. x402 facilitators refuse a payment that emits events they don't know.
 - The contract never pays its own storage rent. Thirty days of rent for its code costs over 2 XLM, and on a payment it would land on the shop's facilitator. Whoever deploys the contract pays it, and has to renew it.

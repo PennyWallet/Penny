@@ -25,8 +25,8 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D47 |
-| Tech stack and libraries | T1–T29 |
+| Architecture and security patterns | D1–D48 |
+| Tech stack and libraries | T1–T31 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
 ---
@@ -405,7 +405,21 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Trade-off:** it needs the live site to be up, and each run takes 2 USDC from the live faucet, which allows 30 claims an hour.
 - **Revisit if:** the live site moves or the faucet runs low.
 
+## D48. A terminal with approved sellers carries our policy alone, so standard x402 shops take its payments (2026-12-28, R9.77, R9.78, approved by the user)
+- **Context:** the standard Stellar facilitator refuses a payment that emits anything but the transfer, or that costs over 50,000 stroops. OpenZeppelin's spending limit emits an event on every payment, so Penny could pay only shops using our facilitator (D23). That was its biggest gap: other smart-account wallets already pay through the public one.
+- **Shown first, with one wallet and one key:** with OpenZeppelin's limit, Stellar's own demo shop answered `event_not_transfer`. With only our policy, which emits nothing (D46), it was paid twice, and the chain still refused a seller that wasn't approved.
+- **Choice:** the rule of a terminal paired with `--seller` carries only `contracts/site-budget`. This replaces D47's two policies and its budget of the full daily limit for each seller.
+- **The daily limit still holds:** that contract has no total, so the sellers share the limit equally, in whole cents. Two get 0.50 USDC a day each, three get 0.33. Together they can't pass 1 USDC.
+- **Checked by the terminal:** our policy must be alone on the rule and hold exactly those shares. A rule with a second limit, as an older web app makes, is refused, because most shops would refuse its payments.
+- **Storage rent is paid ahead.** A smart account renews its storage in the first payment of a day, and each day since the last one adds about 25,000 stroops to a payment of about 20,000. After two quiet days a standard shop would refuse it. So once `/relay` has added such a terminal, it renews what that terminal's payments touch to 90 days (`prepaid-storage.ts`), for about 0.3 of the sponsor's test XLM. The answer waits at most 15 s for it, and a failure there doesn't undo the pairing.
+- **Refusals are explained:** the two codes of the official facilitator become `WALLET_NOT_ACCEPTED` and `FEE_TOO_HIGH`, and `stellar-pay` says which pairing fixes them. Any other text from a shop is ignored.
+- **Trade-offs:** our unaudited contract is now this terminal's only on-chain limit; OpenZeppelin's was a second one. A share can be too small for a dear item. About 60 days after pairing, quiet days cost rent again; pairing again renews it. Terminals paired before this keep working at our shops, and must pair again to pay others.
+- **Not for the other devices:** the web app, the extension and a terminal that may pay anyone need a total over sellers nobody listed.
+- **Rejected:** *a total inside our contract* (the better answer, and it would fit every device, but it means a new contract and a new live address a day before the freeze: R10.14); *waiting for the official facilitator to allow policy events* (R10.13); *letting the terminal renew its storage with a payment of zero* (a second signature for every payment day).
+- **Revisit if:** R10.14 is built, or OpenZeppelin's limit stops emitting.
+
 ## D47. A terminal asks for its approved sellers when it pairs, and accepts nothing less (2026-12-27, R8.01, approved by the user)
+*The two policies and the full budget per seller are replaced by D48. The rest stands.*
 - **Context:** the seller policy (D46) worked on testnet but no device carried it. Terminals are where agents pay without anyone watching.
 - **Choice:** `stellar-pay login --seller <paid page>` (repeatable, up to 10) reads each page's 402 for the address it wants paid, and puts those addresses in the pairing link. The web app lists them, and the passkey adds the device's rule with both policies: the daily limit, and ours with `default_limit` 0.
 - **Checked on-chain by the terminal:** the rule must carry our policy with exactly the list asked for. An older web app drops the list it doesn't know and adds a plain rule, so the terminal refuses that pairing. An unreadable list is a network error, never a pass.
@@ -421,13 +435,13 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 
 ## D46. One Rust policy holds both the per-seller budget and the approved-seller list (2026-12-27, R8.01, asked by the user)
 - **Context:** the per-site budget (D18) and the approved shops (D44) are client checks. A copied device key ignores both and can give one seller the whole daily limit. D18 rejected an allowlist because the budget covered the real risk. Agents are now the first customer (D37), and choosing who an agent may pay matters as much to them as how much.
-- **Choice:** one policy contract, `contracts/site-budget`. Each listed seller has a budget per period, and `default_limit` covers everyone else; zero means approved sellers only. OpenZeppelin's spending-limit policy stays on the rule as the total cap.
+- **Choice:** one policy contract, `contracts/site-budget`. Each listed seller has a budget per period, and `default_limit` covers everyone else; zero means approved sellers only. OpenZeppelin's spending-limit policy stays on the rule as the total cap. *(Not on terminals since D48, where the sellers share the limit instead.)*
 - **Why one contract:** an allowlist is a budget of zero for everyone else. Two contracts would mean two calls and two fees on every payment.
 - **No events on a payment:** facilitators refuse events they don't know, and ours allows only OpenZeppelin's. Changes by the owner do emit events.
 - **No rent on a payment:** the first version extended the contract's own lifetime inside `enforce`. That put 30 days of rent for the code on the first payment, and our facilitator refused it as over its fee ceiling. The deployer pays that rent now, as with OpenZeppelin's policies.
 - **Types copied, not imported:** the account's types are mirrored in `src/account.rs`, because the `stellar-accounts` crate isn't on the allowlist. A mismatch makes every call fail, never pass; the testnet run proves they match v0.8.0.
 - **Trade-off:** the list holds addresses, while people think in sites. One seller can use several addresses, and one address can serve several sites. The app has to show both.
-- **Installed on devices by:** D47.
+- **Installed on devices by:** D47, D48.
 - **Revisit if:** OpenZeppelin ships an equivalent audited policy.
 
 ## D45. A paired device checks its daily limit on-chain, not only that it has one (2026-12-26, R9.61, approved by the user)
