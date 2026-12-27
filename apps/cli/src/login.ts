@@ -1,15 +1,17 @@
 /**
  * Pairing, terminal side (ARCHITECTURE.md §6.7): make this device's key, hand its public half to the web app in
- * a link, and accept the wallet only once the chain shows a rule for exactly this key and daily limit.
+ * a link, and accept the wallet only once the chain shows a rule for exactly this key, daily limit and, if asked
+ * for, approved sellers.
  * An unfinished pairing is saved, so a script can print the link, exit, and finish later with --wallet/--rule.
  *
- * Roadmap: R8.02, R9.61 · Req: L2
+ * Roadmap: R8.02, R9.61, R8.01 · Req: L2, L8
  */
 import {
   DEFAULTS,
   parseAmount,
   PennyError,
   serializeAmount,
+  type ApprovedSeller,
   type DeviceKey,
   type Penny,
   type PennyConfig,
@@ -30,7 +32,8 @@ const callbackSchema = z.object({ contractId: z.string(), ruleId: z.number() });
 
 export function createLogin({ config, platform, penny, storage, newId }: LoginDeps) {
   return {
-    async start(label: string): Promise<PendingPairing> {
+    /** `sellers`: the only ones this terminal may pay. Undefined for any. */
+    async start(label: string, sellers?: ApprovedSeller[]): Promise<PendingPairing> {
       const old = await storage.pending.get();
       if (old !== undefined) await platform.keyStore.remove(old.deviceId);
       const deviceId = `cli-${newId()}`;
@@ -40,6 +43,7 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         publicKey,
         label,
         capUsdc: serializeAmount(DEFAULTS.cliCapPerDay),
+        ...(sellers === undefined ? {} : { sellers }),
       };
       await storage.pending.set(pending);
       return pending;
@@ -51,6 +55,7 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         label: p.label,
         surface: 'cli',
         capUsdc: p.capUsdc,
+        ...(p.sellers === undefined ? {} : { sellers: p.sellers }),
         ...(callback === undefined ? {} : { callback }),
       }),
 
@@ -64,7 +69,12 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         );
       const parsed = callbackSchema.safeParse(input);
       const dailyLimit = parseAmount(pending.capUsdc);
-      const check = await penny.pairing.verify(input, pending.publicKey, dailyLimit);
+      const check = await penny.pairing.verify(
+        input,
+        pending.publicKey,
+        dailyLimit,
+        pending.sellers,
+      );
       if (!parsed.success || !check.ok)
         throw new PennyError(
           'INVALID_REQUEST',
@@ -93,6 +103,7 @@ export function createLogin({ config, platform, penny, storage, newId }: LoginDe
         capPerPeriod: dailyLimit,
         periodSeconds: 86_400,
         siteBudgetPerDay: DEFAULTS.siteBudgetPerDay,
+        ...(pending.sellers === undefined ? {} : { sellers: pending.sellers }),
         revoked: false,
         createdAt: now,
       };

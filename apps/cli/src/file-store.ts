@@ -16,6 +16,7 @@ import {
   DEFAULT_SETTINGS,
   IN_FLIGHT_STATUSES,
   PennyError,
+  sellersSchema,
   storeRows,
   type Receipt,
   type SecretVault,
@@ -34,6 +35,8 @@ const pendingSchema = z.object({
   publicKey: z.string(),
   label: z.string(),
   capUsdc: z.string(),
+  /** The only sellers it asked to pay. Missing means any. */
+  sellers: sellersSchema.optional(),
 });
 /** A pairing the user hasn't approved yet. */
 export type PendingPairing = z.infer<typeof pendingSchema>;

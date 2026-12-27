@@ -537,20 +537,24 @@ async function main(): Promise<void> {
     `this key: ${ok.ok ? 'ok' : ok.reason} · other limit: ${wrongLimit.ok ? 'ok' : wrongLimit.reason} · other key: ${wrongKey.ok ? 'ok' : wrongKey.reason} · revoked rule: ${goneRule.ok ? 'ok' : goneRule.reason}`,
   );
 
-  // 8. The terminal (R8.02): the real `stellar-pay` program in its own process and config folder. It prints a
-  //    pairing link, the web app side approves it, then it pays like an agent would, with no prompt.
-  {
-    const home = await mkdtemp(join(tmpdir(), 'penny-cli-'));
-    const cliEnv = { ...process.env, ...publicEnv, PENNY_CONFIG_DIR: home };
-    const cli = (...args: string[]) =>
+  /** Runs the real `stellar-pay` program with its own config folder. */
+  const cliIn =
+    (home: string) =>
+    (...args: string[]) =>
       new Promise<{ code: number; out: string; err: string }>((done) => {
         execFile(
           process.execPath,
           [join(HUB, 'apps/cli/bin/stellar-pay.mjs'), ...args],
-          { env: cliEnv, timeout: 180_000 },
+          { env: { ...process.env, ...publicEnv, PENNY_CONFIG_DIR: home }, timeout: 180_000 },
           (error, out, err) => done({ code: Number(error?.code ?? 0), out, err }),
         );
       });
+
+  // 8. The terminal (R8.02): the real `stellar-pay` program in its own process and config folder. It prints a
+  //    pairing link, the web app side approves it, then it pays like an agent would, with no prompt.
+  {
+    const home = await mkdtemp(join(tmpdir(), 'penny-cli-'));
+    const cli = cliIn(home);
     const login = await cli('login', '--print', '--name', 'integration terminal');
     const link = /https?:\/\/\S+\/approve(#\S+)/.exec(login.err)?.[1] ?? '';
     const request = parseApproveFragment(link);
@@ -629,6 +633,55 @@ async function main(): Promise<void> {
         `${new URL(otherShopUrl).host} · tx ${otherTx ?? '?'} · ${other.err.trim().split('\n').at(0) ?? ''}`,
       );
     }
+  }
+
+  // 8c. Approved sellers (R8.01): a second terminal asks to pay the article's seller only, and the chain holds it to
+  //     that even after its own list is deleted, as someone who controls the terminal could do.
+  {
+    const home = await mkdtemp(join(tmpdir(), 'penny-cli-sellers-'));
+    const cli = cliIn(home);
+    const articleUrl = new URL(ARTICLE, config.merchantsOrigin).toString();
+    const fileUrl = new URL(FILE, config.merchantsOrigin).toString();
+    const login = await cli('login', '--print', '--name', 'agent', '--seller', articleUrl);
+    const request = parseApproveFragment(/\/approve(#\S+)/.exec(login.err)?.[1] ?? '');
+    const { callback, device, tx } = await wallet.approvePairing(request);
+    const finish = await cli(
+      ...['login', '--wallet', callback.contractId, '--rule', String(callback.ruleId)],
+    );
+    record(
+      'terminal pairs with one approved seller',
+      request.sellers?.length === 1 && finish.code === 0,
+      `rule ${callback.ruleId} · tx ${tx}${finish.code === 0 ? '' : ` · ${finish.err}`}`,
+    );
+    const paid = await cli('pay', articleUrl, '--yes');
+    record(
+      'it pays that seller',
+      paid.code === 0 && paid.out.length > 500,
+      `0.05 USDC · tx ${/tx\/([0-9a-f]{64})/.exec(paid.err)?.[1] ?? '?'}${paid.code === 0 ? '' : ` · ${paid.err}`}`,
+    );
+    const refused = await cli('pay', fileUrl, '--yes', '--max', '1');
+    record(
+      'it refuses another seller before signing',
+      refused.code === 3 && refused.err.includes('not one of the sellers you approved'),
+      `exit ${refused.code}`,
+    );
+    const path = join(home, 'state.json');
+    const State = z.looseObject({ devices: z.record(z.string(), z.looseObject({})) });
+    const state = State.parse(JSON.parse(await readFile(path, 'utf8')));
+    for (const d of Object.values(state.devices)) delete d['sellers'];
+    await writeFile(path, JSON.stringify(state));
+    const before = await balance();
+    const tampered = await cli('pay', fileUrl, '--yes', '--max', '1');
+    const after = await balance();
+    record(
+      'the chain refuses it too, with the list deleted from the terminal',
+      tampered.code !== 0 && tampered.out === '' && before === after,
+      `exit ${tampered.code} · ${tampered.err.trim().split('\n').at(-1) ?? ''}`,
+    );
+    const again = await cli('pay', articleUrl, '--yes');
+    record('it can still pay the approved seller', again.code === 0, `exit ${again.code}`);
+    const gone = await wallet.revokeDevice(device.id);
+    record('revoke it', true, `tx ${gone.tx}`);
   }
 
   // 9. Backup passkey (R8.03). A second passkey gets its own owner rule; from an empty profile with only the

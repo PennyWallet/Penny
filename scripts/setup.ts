@@ -6,7 +6,8 @@
  * 4. USDC trustlines for every G-address that receives USDC (faucet, merchants).
  * 5. Fund the faucet with testnet USDC bought on the testnet DEX with friendbot XLM (spike R2.10).
  * 6. Check the shared contracts (verifiers, spending-limit policy, USDC SAC, account WASM) exist on-chain.
- * 7. (P1) TTL extension for our own contracts: none deployed yet.
+ * 7. Our own seller policy (R8.01): created if missing, and its rent paid for 30 days. Optional: if it can't be
+ *    created, setup says why and only approved sellers are off.
  * 8. Write .env (mode 600; also saved right after step 2). Prints public addresses and tx hashes only, NEVER a secret.
  *
  * Usage: pnpm run setup [--fresh] [--out <path>]
@@ -28,6 +29,7 @@ import {
   type Transaction,
 } from '@stellar/stellar-sdk';
 import { contractExists } from './lib/contract-exists.js';
+import { localBuild, siteBudgetDeployer } from './lib/site-budget-contract.js';
 import { mergeEnv, parseEnv, renderEnv, type EnvMap } from './lib/env-file.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,6 +39,8 @@ const FAUCET_MIN_USDC = 10n * 10_000_000n;
 const FAUCET_BUY_USDC = '20';
 /** Upper bound of friendbot XLM to spend on that USDC (friendbot gives 10,000). */
 const FAUCET_MAX_XLM = '5000';
+
+const SITE_BUDGET_WASM = 'contracts/site-budget/target/wasm32v1-none/release/site_budget.wasm';
 
 const ACCOUNTS = [
   { key: 'FACILITATOR_SECRET', label: 'facilitator', usdc: false },
@@ -229,8 +233,31 @@ async function main(): Promise<void> {
   if (wasm.length === 0) fail('ACCOUNT_WASM_HASH is not uploaded on testnet');
   console.log(`  ${'ACCOUNT_WASM_HASH'.padEnd(22)} ok (${wasm.length} bytes)`);
 
-  step('Own contracts (TTL)');
-  console.log('  none deployed: contracts/site-budget is P1 (R8.01)');
+  step('Our seller policy');
+  try {
+    const policy = siteBudgetDeployer(server, faucet.kp, TESTNET_PASSPHRASE);
+    let id = env['SITE_BUDGET_POLICY'] ?? '';
+    const reuse = id !== '' && (await contractExists(server, id));
+    if (!reuse) {
+      if (!(await policy.hasCode())) {
+        const wasm = localBuild(join(HUB, SITE_BUDGET_WASM));
+        if (wasm === undefined)
+          throw new Error(
+            'its code is not on this testnet. Run `stellar contract build` in contracts/site-budget (its README lists the versions), then rerun setup',
+          );
+        await policy.upload(wasm);
+      }
+      id = await policy.create();
+    }
+    env['SITE_BUDGET_POLICY'] = id;
+    console.log(`  ${'SITE_BUDGET_POLICY'.padEnd(22)} ${reuse ? 'ok' : 'created'} ${id}`);
+    await policy.payRent(id);
+    console.log('  rent paid for 30 days');
+  } catch (e) {
+    console.log(`  ✗ ${e instanceof Error ? e.message : 'unknown error'}`);
+    if ((env['SITE_BUDGET_POLICY'] ?? '') === '')
+      console.log('  Everything else works; `stellar-pay login --seller` is off.');
+  }
 
   step('Write env');
   parseConfig(env); // the public half must already be valid for every surface

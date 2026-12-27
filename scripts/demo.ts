@@ -113,12 +113,19 @@ async function main(): Promise<void> {
   run(['--filter', '@penny/web', 'dev'], env, 'web');
   const webUp = await waitFor(pwaUrl, 60_000);
 
+  // The terminal never reads .env, so approved sellers need this one public value from the shell.
+  const policy = env['SITE_BUDGET_POLICY'] ?? '';
+  const policyHint =
+    policy === ''
+      ? ''
+      : `\n  Terminal    for \`login --seller\`, first run: export SITE_BUDGET_POLICY=${policy}`;
+
   console.log(`
 ✓ Penny demo (Stellar testnet only)
   Merchants   ${merchantsUrl}
   Web app     ${pwaUrl}${webUp ? '' : '  (not answering yet; see the [web] lines above)'}
   Extension   ${extension}
-  Health      ${merchantsUrl}/health
+  Health      ${merchantsUrl}/health${policyHint}
 Press Ctrl+C to stop.`);
 }
 

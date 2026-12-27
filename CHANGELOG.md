@@ -23,7 +23,8 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Fixes: a second web app tab no longer fails the first tab's payment, clearing history no longer resets a site's daily limit, and two `stellar-pay` commands can't pay at once after a crash. The live `/relay` and `/rpc` limit each visitor.
 - `stellar-pay shops`: an optional list of the only shops the terminal may pay.
 - A ready-made ZIP of the Chrome extension for the live testnet site.
-- `contracts/site-budget`: a Rust policy that limits which sellers a device can pay and how much each can take, enforced on-chain. Proven on testnet; the apps don't use it yet.
+- `contracts/site-budget`: a Rust policy that limits which sellers a device can pay and how much each can take, enforced on-chain.
+- `stellar-pay login --seller`: a terminal that can pay only the sellers you approve with your passkey, enforced by that policy. Works on your own machine; not on the live site yet.
 - `stellar pay` works as a Stellar CLI plugin when `stellar-pay` is on the PATH.
 - A clone without its submodules fetches them on the first `pnpm install`.
 - Checks on pull requests in every component repo, and a private form for security and conduct reports.
