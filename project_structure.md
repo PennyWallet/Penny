@@ -355,13 +355,14 @@ apps/cli/
    ├─ file-store.ts               # Store and key vault in ~/.config/penny/ (0600), atomic writes, lock
    ├─ login.ts                    # pairing: start, link, finish (checked on-chain)
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
+   ├─ on-chain-limits.ts          # `limits --on-chain`: every rule, limit and seller read from the wallet's contract (R9.71)
    ├─ pasted.ts                   # checks a pasted wallet and rule, and says what was pasted instead (R9.70)
    ├─ unreachable.ts              # tells a lost connection from other failures (R9.68)
    ├─ chain-refusal.ts            # tells a refusal by the wallet's on-chain rules from other signing failures
    ├─ approver.ts                 # TTY prompts; --yes / --max; refuses shops that aren't approved
    ├─ shops.ts                    # D44: the list of approved shops (address → origin, match, add, remove)
    ├─ qrcode-terminal.d.ts        # types the package lacks
-   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, login.test.ts, pasted.test.ts, shops.test.ts, unreachable.test.ts
+   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, login.test.ts, on-chain-limits.test.ts, pasted.test.ts, shops.test.ts, unreachable.test.ts
 ```
 
 ---

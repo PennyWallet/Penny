@@ -10,6 +10,9 @@ import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { configSchema, parseConfig, type PennyConfig } from '@penny/core';
 
+/** The text of .env.example, put in by build.mjs: the installed program has no repo to read it from. */
+declare const __PENNY_ENV_EXAMPLE__: string | undefined;
+
 const LIVE = {
   PWA_ORIGIN: 'https://penny-wallet-app.vercel.app',
   MERCHANTS_ORIGIN: 'https://penny-shops.vercel.app',
@@ -23,7 +26,11 @@ export const loginCommand = (local: boolean): string =>
   local ? 'stellar-pay --local login' : 'stellar-pay login';
 
 export function loadConfig(env: NodeJS.ProcessEnv, local: boolean): PennyConfig {
-  const example = parseEnv(readFileSync(new URL('../../../.env.example', import.meta.url), 'utf8'));
+  const example = parseEnv(
+    typeof __PENNY_ENV_EXAMPLE__ === 'string'
+      ? __PENNY_ENV_EXAMPLE__
+      : readFileSync(new URL('../../../.env.example', import.meta.url), 'utf8'),
+  );
   const values: Record<string, string | undefined> = { ...example, ...(local ? {} : LIVE) };
   for (const key of Object.keys(configSchema.shape)) {
     const v = env[key];

@@ -387,6 +387,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
 
+## T31. The installable `stellar-pay` is one bundled file, made with the web app's Vite (2026-12-27, R9.72, asked by the user)
+- **Context:** the terminal ran only from a copy of this repo, because `@penny/core` ships TypeScript and isn't on npm.
+- **Choice:** `apps/cli/build.mjs` bundles the terminal and everything it uses into `stellar-pay.mjs`, and packs it as a `.tgz` npm can install from an address. Same approach as the shops server (D25), so no new dependency. The public testnet settings are put in at build time.
+- **Why a file on a GitHub release:** it needs no npm account, and npm, pnpm and npx all install from an address.
+- **Trade-off:** there are no automatic updates, and a testnet reset needs a new file. The bundle contains the Stellar SDK's own mainnet defaults, which Penny never uses, as the web app's does.
+- **Rejected:** *publishing core and the terminal to npm* (needs an account and a compiled core, days before the deadline); *`curl | sh`* (asks people to run a script unseen).
+- **Revisit if:** outside developers use it: publish to npm.
+
 ## T30. The tricked-agent demo uses a scripted agent and the live site (2026-12-27, R9.69, asked by the user)
 - **Context:** judges should see why approved sellers matter, without setting anything up.
 - **Choice:** `pnpm demo:agent` runs the real `stellar-pay` program against the live testnet site, with a throwaway wallet held by a software passkey. The agent is a script that obeys the page, including deleting the terminal's own seller list.
