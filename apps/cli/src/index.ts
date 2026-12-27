@@ -29,8 +29,10 @@ import { refusedByChain } from './chain-refusal.js';
 import { loadConfig, loginCommand } from './config.js';
 import { configDir, createFileStorage } from './file-store.js';
 import { createLogin } from './login.js';
+import { ruleProblem, walletProblem } from './pasted.js';
 import { startPairingServer } from './pairing-server.js';
 import { nodePlatform } from './platform.js';
+import { rootCause, unreachable } from './unreachable.js';
 import { shopOrigin, withoutShop, withShop } from './shops.js';
 
 const say = (line: string) => void process.stderr.write(`${line}\n`);
@@ -158,11 +160,26 @@ program
     };
     const pasted = (wallet: string, rule: string) => ({
       contractId: wallet.trim(),
-      ruleId: /^\d{1,9}$/.test(rule.trim()) ? Number(rule) : -1,
+      ruleId: Number(rule),
     });
+    /** Asks until the answer could be right, so a wrong paste is explained at once. */
+    const ask = async (
+      text: string,
+      problem: (answer: string) => string | undefined,
+      signal?: AbortSignal,
+    ): Promise<string> => {
+      for (;;) {
+        const answer = await question(text, signal);
+        const why = problem(answer);
+        if (why === undefined) return answer;
+        say(why);
+      }
+    };
     if (o.wallet !== undefined || o.rule !== undefined) {
       if (o.seller.length > 0)
         return program.error('error: --seller belongs to the login that starts the pairing');
+      const why = walletProblem(o.wallet ?? '') ?? ruleProblem(o.rule ?? '');
+      if (why !== undefined) throw new PennyError('INVALID_REQUEST', why);
       const answer = pasted(o.wallet ?? '', o.rule ?? '');
       return done(await a.storage.withLock(() => login.finish(answer)));
     }
@@ -196,8 +213,8 @@ program
         say(`Then run: ${loginCommand(isLocal())} --wallet <address> --rule <number>`);
         return;
       }
-      const wallet = await question('Wallet shown by the web app: ');
-      return done(await finish(pasted(wallet, await question('Rule: '))));
+      const wallet = await ask('Wallet shown by the web app (starts with C): ', walletProblem);
+      return done(await finish(pasted(wallet, await ask('Rule: ', ruleProblem))));
     }
 
     let resolve!: (d: DeviceKey) => void;
@@ -224,11 +241,12 @@ program
       // Some browsers block a web page from calling this machine; the web app then shows the values instead.
       const typed = async (): Promise<DeviceKey> => {
         for (;;) {
-          const wallet = await question(
-            'If the web app shows a wallet and rule, paste the wallet here: ',
+          const wallet = await ask(
+            'If the web app shows a wallet and rule, paste the wallet here (starts with C): ',
+            walletProblem,
             stop.signal,
           );
-          const rule = await question('Rule: ', stop.signal);
+          const rule = await ask('Rule: ', ruleProblem, stop.signal);
           try {
             return await finish(pasted(wallet, rule));
           } catch (e) {
@@ -481,15 +499,35 @@ shops
 try {
   await program.parseAsync();
 } catch (e) {
-  if (!(e instanceof PennyError)) throw e;
-  // Only while signing: nothing has been sent yet, so nothing can have been paid.
-  const byChain = e.code === 'SIGNING_FAILED' && refusedByChain(e);
-  say(
-    e.code === 'DEVICE_REVOKED' && !e.message.includes('login')
-      ? `This terminal was removed from the wallet. Pair it again: ${loginCommand(isLocal())}`
-      : byChain
-        ? "The chain refused this payment: it breaks this terminal's daily limit or seller list. Nothing was paid."
-        : e.message,
-  );
-  process.exitCode = byChain || REFUSED.has(e.code) ? 3 : 1;
+  process.exitCode = explain(e);
+}
+
+/** Says what went wrong and answers the exit code. */
+function explain(e: unknown): number {
+  if (!(e instanceof PennyError)) {
+    if (!unreachable(e)) throw e;
+    say('Could not connect. Check your internet connection, then try again.');
+    return 1;
+  }
+  if (e.code === 'DEVICE_REVOKED' && !e.message.includes('login')) {
+    say(`This terminal was removed from the wallet. Pair it again: ${loginCommand(isLocal())}`);
+    return 3;
+  }
+  // While signing, nothing has been sent yet, so nothing can have been paid.
+  if (e.code === 'SIGNING_FAILED' && e.cause !== undefined) {
+    if (refusedByChain(e)) {
+      say(
+        "The chain refused this payment: it breaks this terminal's daily limit or seller list. Nothing was paid.",
+      );
+      return 3;
+    }
+    say(
+      unreachable(e)
+        ? 'The connection to Stellar testnet dropped before the payment was signed. Nothing was paid. Try again.'
+        : `${e.message}: ${rootCause(e)}. Nothing was paid.`,
+    );
+    return 1;
+  }
+  say(e.message);
+  return REFUSED.has(e.code) ? 3 : 1;
 }

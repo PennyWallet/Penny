@@ -393,6 +393,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Why a script:** it needs no API key, does the same thing every time, and shows the worst case, since the limits mustn't depend on the agent's judgement. The README says it isn't an AI model.
 - **Why a control run:** the same trick first works on a terminal without approved sellers, so the refusal can't be mistaken for an outage.
 - **Rejected:** *a real AI model* (needs a paid key and may refuse the trick by itself, which proves nothing about the wallet); *running against `pnpm demo`* (needs setup first).
+- **An outage is never called a refusal:** the run passes only if the chain's own refusal was seen, and payments that were never signed are tried again, up to three times.
 - **Trade-off:** it needs the live site to be up, and each run takes 2 USDC from the live faucet, which allows 30 claims an hour.
 - **Revisit if:** the live site moves or the faucet runs low.
 

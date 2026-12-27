@@ -358,3 +358,9 @@ Live web app and terminal, both naming `CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2
 - Terminal that may pay any seller: the page's order was paid, `02c4ec5f26606d7a2b7d1d6fca47d727334d1da60687954ff081426729a5fd0d` (2.00 to 1.75).
 - Terminal with one approved seller: refused by the program, then by the chain with its list deleted; balance stayed 1.75. It then paid its approved seller, `a51b8a51b78250fbb303ee5268d91e66dcdb0d8c368af187fa9fb6d8dd773b60`.
 - A person's first try at pairing with `--seller` on the live site (same day) was refused correctly: the browser had shown the web app cached from before the redeploy, which dropped the list, so rule 3 lacked our policy. After a reload, rule 4 had it (R9.70).
+
+## 2026-12-28 · R9.68, R9.70: clearer pairing, live
+Web app redeployed from Penny-web `a334b5a`. On the live site a new wallet (`CD3JW6ND2P2LLYSFQUIT7V6JF7GSZZVIVFL6NZS47VPDZYI5AFMB7CXZ`, simulated passkey) paired a terminal with two sellers, paid one and was refused for a third.
+- Update behaviour, in Chromium with two local builds: an untouched `/approve` reloaded itself and kept its link; a touched one offered Reload; `/pay` stayed as it was.
+- A browser that still holds a version from before this one shows the old page once more, because the old page has no code to notice the update.
+- The user's run of `pnpm demo:agent` failed on its last payment with "Could not sign the payment". Five repeats of that step passed. The cause wasn't shown, so it's unproven; it wasn't a chain refusal, and a later run hit a real network outage. The terminal now names a lost connection, and the demo tries again.

@@ -152,7 +152,9 @@ describe('login: approved sellers', () => {
     expect(parseApproveFragment(new URL(login.link(pending)).hash).sellers).toEqual([seller]);
     const finish = () => login.finish({ contractId: WALLET, ruleId: 3 });
     // An older web app ignores the list and adds a plain rule.
-    await expect(finish()).rejects.toThrow(/did not limit this device/);
+    await expect(finish()).rejects.toThrow(
+      /Rule 3 would let this terminal pay anyone.*revoke rule 3/,
+    );
     policies = [config.spendingLimitPolicy, SELLER_POLICY];
     await expect(finish()).rejects.toThrow(/sellers on-chain are not the ones/);
     expect(await platform.store.wallet.get()).toBeUndefined();

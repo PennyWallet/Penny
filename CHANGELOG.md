@@ -23,6 +23,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Fixes: a second web app tab no longer fails the first tab's payment, clearing history no longer resets a site's daily limit, and two `stellar-pay` commands can't pay at once after a crash. The live `/relay` and `/rpc` limit each visitor.
 - `stellar-pay shops`: an optional list of the only shops the terminal may pay.
 - `pnpm demo:agent`: a web page tricks a scripted agent into paying the wrong seller, and the chain stops it. `stellar-pay` now says when the chain refused a payment, and exits with 3.
+- Clearer pairing: an open web app page moves to the new version by itself or offers to reload, and `stellar-pay` explains a wrong paste, an outdated page and a lost connection.
 - A ready-made ZIP of the Chrome extension for the live testnet site.
 - `contracts/site-budget`: a Rust policy that limits which sellers a device can pay and how much each can take, enforced on-chain.
 - `stellar-pay login --seller`: a terminal that can pay only the sellers you approve with your passkey, enforced by that policy. Works on the live site.

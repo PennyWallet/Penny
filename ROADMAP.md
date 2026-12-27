@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 6 / 8 | 🟡 A terminal can be limited on-chain to approved sellers (R8.01); command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 4 / 8 | 57 / 62 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **90 / 94** | **67 / 75** | |
+| 9. Submission | Dec 28–29 | 4 / 8 | 59 / 62 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **90 / 94** | **69 / 75** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -311,9 +311,9 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.65** `P1` **(User asked, 2026-12-27)** Fix what the audit against the hackathon rules found: the audit wording, which wallets the standard facilitator refuses, Stipend in the comparison, and GitHub topics · Done when: README and submission say only what can be checked · Evidence: OpenZeppelin's v0.7.0 audit page and Stipend's README read 2026-12-27; topics read back from all five repos
 - [x] **R9.66** `P1` Offer approved sellers on the live site: put the policy's address in the live web app and in the terminal's live settings, redeploy, pay once by hand · Req: L8 · Needs: R8.01, the user's OK to redeploy and to keep that address in tracked config (Decision D47 avoids it) · Done when: a live terminal pays an approved seller and the chain refuses another · Evidence: user OK 2026-12-27; web app redeployed; live terminal paid `0e1e0727…2ef6`, chain refused another seller with `Error(Auth, InvalidAction)` (spike notes). Done with a simulated passkey, not by hand
 - [ ] **R9.67** `P1` Run the Rust contract's tests on pull requests · Req: L8 · Needs: the user's OK to edit `.github/workflows` · Done when: a pull request that breaks a contract test fails its check
-- [ ] **R9.68** `P1` `stellar-pay pay` with no network prints a raw Node error (`fetch failed`); say the site can't be reached and nothing was paid · Done when: a test shows the message and exit 1
+- [x] **R9.68** `P1` `stellar-pay pay` with no network prints a raw Node error (`fetch failed`); say the site can't be reached and nothing was paid · Done when: a test shows the message and exit 1 · Evidence: `unreachable.test.ts`; simulated outages give a clear message and exit 1
 - [x] **R9.69** `P1` **(User asked, 2026-12-27)** `pnpm demo:agent`: a web page tricks an agent into paying the wrong seller, and the chain stops it; `stellar-pay` says when the chain refused · Req: L8 · Evidence: live run, unrestricted terminal paid `02c4ec5f…fd0d`, restricted one refused by the chain and still paid its seller `a51b8a51…3b60`; `gullible-agent.test.ts`, `chain-refusal.test.ts`
-- [ ] **R9.70** `P1` Pairing with `--seller` is easy to get wrong by hand (found by the user, 2026-12-27): a browser that kept the old web app drops the list, and the terminal's wallet prompt takes any text · Done when: the web app reloads itself after an update, and the terminal says what to do in both cases
+- [x] **R9.70** `P1` Pairing with `--seller` is easy to get wrong by hand (found by the user, 2026-12-27): a browser that kept the old web app drops the list, and the terminal's wallet prompt takes any text · Done when: the web app reloads itself after an update, and the terminal says what to do in both cases · Evidence: Penny-web#33, `app-update.test.ts`, `pasted.test.ts`, `login.test.ts`; user OK 2026-12-27, web app redeployed; live pairing and payment, and the update tried in Chromium (spike notes)
 
 ---
 
@@ -339,6 +339,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-28 | Claude (as Teescom) | R9.68, R9.70 (done), R9.69 (follow-up) | The user said "Fix and redeploy": the web app moves to a new version by itself or offers to, the terminal explains wrong pastes, an outdated page and a lost connection, and the agent demo never calls an outage a refusal. Web app redeployed and checked live |
 | 2026-12-27 | Claude (as Teescom) | R9.69 (new, done), R9.70 (new) | The user said "Build the demo": `pnpm demo:agent` shows a tricked agent losing money from an open terminal and being stopped by the chain on one with approved sellers. Run on the live site. The agent is a script, not an AI model |
 | 2026-12-27 | Claude (as Teescom) | R9.66 (done), R9.68 (new) | The user said "Put it live": approved sellers now work on the live site. The policy's address is in the live web app's settings and the terminal's; the web app was redeployed. On the live site a terminal paid an approved seller, and the chain refused another. The shops were not redeployed |
 | 2026-12-27 | Claude (as Teescom) | R8.01 (done), R9.66, R9.67 (new) | The user approved connecting the seller policy. `stellar-pay login --seller` now pairs a terminal that can pay only approved sellers, and the chain enforces it even when the terminal's files are changed. The full testnet run passed, 29 steps. It works locally; the live site and running the Rust tests on GitHub wait for the user's OK |
