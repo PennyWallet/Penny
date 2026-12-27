@@ -25,7 +25,7 @@ The agent gets its own key and its own daily limit. The smart account enforces t
 
 | A demo shop answers 402 with a price | Penny asks before paying a new site |
 |---|---|
-| ![The demo shop: "Shops that charge per request", with the 402 exchange shown on the right](docs/screenshots/demo-shop.jpg) | ![Penny's approval sheet: pay 0.05 USDC to localhost, the payee address, 4.95 USDC left today, a "Trust this site for 30 days" checkbox, Cancel and Pay](docs/screenshots/approval-sheet.jpg) |
+| ![The demo shop: "Shops that charge per request", with the 402 exchange shown on the right](docs/screenshots/demo-shop.jpg) | ![Penny's approval sheet: pay 0.05 USDC to penny-shops.vercel.app, the payee address, 4.70 USDC left today, a "Trust this site for 30 days" checkbox, Cancel and Pay](docs/screenshots/approval-sheet.jpg) |
 
 ## Who it's for
 - Developers whose agents and scripts buy things, and who want a ceiling the software can't get past.
@@ -51,12 +51,55 @@ What it costs to run, who might pay for it, and what's missing before real money
 | Web app (passkey wallet) | https://penny-wallet-app.vercel.app |
 | Demo shops, faucet, facilitator, `/relay` | https://penny-shops.vercel.app |
 
-Create a wallet in the web app, tap **Get test funds**, then open an article in the demo shops and pay it. For the extension on the live site, build it with `pnpm --filter @penny/extension build:live` and load `apps/extension/.output/chrome-mv3-live` (same steps as below). It's testnet only. The live demo depends on Stellar's shared testnet services: if a payment fails, check https://penny-shops.vercel.app/health. How it's hosted: [Decision D25](Decision.md).
+It's testnet only, and it depends on Stellar's shared testnet services: if a payment fails, check https://penny-shops.vercel.app/health. How it's hosted: [Decision D25](Decision.md).
 
 If the site never loads on your network, your DNS may send `*.vercel.app` to a Vercel address your network blocks. Use a VPN, or point both hosts at another Vercel edge address (`76.76.21.21 penny-wallet-app.vercel.app` and `76.76.21.21 penny-shops.vercel.app` in your hosts file).
 
+### Try it in the web app
+Nothing to install. You need a browser with a passkey available.
+
+1. Open the [web app](https://penny-wallet-app.vercel.app), choose **Create a wallet**, type a name for the passkey, choose **Create wallet with a passkey**, and confirm. Then allow this browser its daily limit. The fees are paid for you.
+2. Choose **Get test funds**. The demo faucet sends 2 testnet USDC.
+3. Open the [demo shops](https://penny-shops.vercel.app) and pick an article or file. Its **Pay with Penny** link opens the web app's payment sheet; approve, and the content opens.
+4. In **Devices**, you can see the web app's own limit and revoke a device.
+
+### Get the code
+The terminal and the extension aren't published anywhere yet, so both run from a copy of this repo. You need Node 22.13+, pnpm 11 (`corepack enable` gives you the pinned version) and git.
+
+```bash
+git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
+cd Penny
+pnpm install
+```
+
+Cloned without `--recurse-submodules`? The first `pnpm install` fetches the missing parts, then asks you to run it again. A ZIP download won't work, because it leaves those parts out.
+
+### Try it from a script or an agent
+1. Make a wallet in the web app first (above), with test funds.
+2. Pair this terminal: `node apps/cli/bin/stellar-pay.mjs login`. Check that the code matches the one in the web app, then approve with your passkey.
+3. Pay: `node apps/cli/bin/stellar-pay.mjs pay https://penny-shops.vercel.app/article/hello-paid-web --yes`. The article goes to stdout; the price and transaction go to stderr.
+4. Try something too expensive: the 0.25 USDC files are refused with exit code 3, because `--yes` stops at 0.10 unless you pass `--max`.
+
+It also works as a Stellar CLI plugin, because the Stellar CLI runs any program on your PATH named `stellar-<name>`. Link ours once, from Penny's folder, into any folder on your PATH:
+
+```bash
+ln -s "$PWD/apps/cli/bin/stellar-pay.mjs" ~/.local/bin/stellar-pay
+```
+
+Then `stellar pay pay <url> --yes` works, and so do `stellar pay login` and `stellar pay balance`.
+
+All commands: [`apps/cli/README.md`](apps/cli/README.md).
+
+### Try it in the extension
+1. Build it: `pnpm --filter @penny/extension build:live`.
+2. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/.output/chrome-mv3-live`. (`.output` is a hidden folder; on a Mac, press Command-Shift-G in the file window and paste the full path.) Its ID is fixed (`efghkpaamaajflddokelkoifbnekblel`), so the web app knows it.
+3. In the Chrome profile that has your wallet, click the Penny icon, then **Connect to your Penny wallet**. Check that the 6-character code in the small window matches the one the web app shows, then approve with your passkey. The extension checks on-chain that its key was really added.
+4. Open an [article in the demo shops](https://penny-shops.vercel.app/article/hello-paid-web). The page answers 402, Penny asks, you approve, and the tab reloads with the article.
+5. To let Penny pay on other sites, open the popup there and choose **Let Penny pay on this site**. The extension only sees the demo shops until you do.
+6. To see a greedy site get stopped, open <https://penny-shops.vercel.app/drain>. Every page takes 0.09 USDC and opens the next one. Penny asks when payments come too fast and refuses once the site reaches 1 USDC in a day. Do this last: the articles and files are on the same site, so Penny won't pay them until 24 hours have passed. These two limits are checks in Penny, not on-chain.
+
 ## How to run
-You need Node 22.13+, pnpm 11 (`corepack enable` gives you the pinned version), git, and Chrome (or another Chromium browser) with a passkey available. Everything runs on your machine against Stellar testnet. No accounts or API keys are needed.
+This runs all of Penny on your own machine (web app, shops, facilitator, faucet) against Stellar testnet. You need Node 22.13+, pnpm 11 (`corepack enable` gives you the pinned version), git, and Chrome (or another Chromium browser) with a passkey available. No accounts or API keys are needed.
 
 ```bash
 git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
@@ -76,36 +119,16 @@ pnpm demo
   It prints only public addresses and transaction hashes, takes a minute or two, and is safe to run again.
 - `pnpm demo` checks what a payment needs (RPC, the x402 facilitator, the faucet's balance, the merchants' trustlines, the fee sponsor) and says which one is down. It then starts the demo shops at <http://localhost:8787>, the Penny web app at <http://localhost:5173>, and builds the extension.
 
-Cloned without `--recurse-submodules`? The first `pnpm install` fetches the missing parts, then asks you to run it again. A ZIP download won't work, because it leaves those parts out.
+The guides above work here too, with these changes:
 
-### Try it in the web app
-1. Open <http://localhost:5173>, choose **Create a wallet**, type a name for the passkey, choose **Create wallet with a passkey**, and confirm. Then allow this browser its daily limit. The fees are paid for you.
-2. Choose **Get test funds**. The demo faucet sends 2 testnet USDC.
-3. Open <http://localhost:8787> and pick an article or file. Its **Pay with Penny** link opens the web app's payment sheet; approve, and the content opens.
-4. In **Devices**, you can see the web app's own limit and revoke a device.
+| | Live | On your machine |
+|---|---|---|
+| Web app | https://penny-wallet-app.vercel.app | <http://localhost:5173> |
+| Demo shops | https://penny-shops.vercel.app | <http://localhost:8787> |
+| Terminal | `stellar-pay.mjs login` | `stellar-pay.mjs --local login`, and `--local` on every other command |
+| Extension folder | `chrome-mv3-live` | `chrome-mv3`, which `pnpm demo` builds |
 
-### Try it from a script or an agent
-1. Make a wallet in the web app first (above), with test funds.
-2. Pair this terminal: `node apps/cli/bin/stellar-pay.mjs --local login`. Check that the code matches the one in the web app, then approve with your passkey.
-3. Pay: `node apps/cli/bin/stellar-pay.mjs --local pay http://localhost:8787/article/hello-paid-web --yes`. The article goes to stdout; the price and transaction go to stderr.
-4. Try something too expensive: the 0.25 USDC files are refused with exit code 3, because `--yes` stops at 0.10 unless you pass `--max`.
-
-It also works as a Stellar CLI plugin, because the Stellar CLI runs any program on your PATH named `stellar-<name>`. Link ours once, from Penny's folder, into any folder on your PATH:
-
-```bash
-ln -s "$PWD/apps/cli/bin/stellar-pay.mjs" ~/.local/bin/stellar-pay
-```
-
-Then `stellar pay pay <url> --yes` works, and so do `stellar pay login` and `stellar pay balance`.
-
-Leave out `--local` to use the live site. All commands: [`apps/cli/README.md`](apps/cli/README.md).
-
-### Try it in the extension
-1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `apps/extension/.output/chrome-mv3`. (`.output` is a hidden folder; on a Mac, press Command-Shift-G in the file window and paste the full path.) Its ID is fixed (`efghkpaamaajflddokelkoifbnekblel`), so the web app knows it.
-2. Click the Penny icon, then **Connect to your Penny wallet**. Check that the 6-character code in the small window matches the one the web app shows, then approve with your passkey. The extension checks on-chain that its key was really added.
-3. Open an article on <http://localhost:8787>. The page answers 402, Penny asks, you approve, and the tab reloads with the article.
-4. To let Penny pay on other sites, open the popup there and choose **Let Penny pay on this site**. The extension only sees the demo shops until you do.
-5. To see a greedy site get stopped, open <http://localhost:8787/drain>. Every page takes 0.09 USDC and opens the next one. Penny asks when payments come too fast and refuses once the site reaches 1 USDC in a day. Do this last: the articles and files are on the same site, so Penny won't pay them until 24 hours have passed. These two limits are checks in Penny, not on-chain.
+A passkey belongs to one web address, so a wallet made on the live site doesn't open on localhost. Make a new one there. Both extension builds have the same ID, so load one at a time.
 
 ### Checks
 | Command | What it does |

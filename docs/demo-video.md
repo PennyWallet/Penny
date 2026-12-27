@@ -29,7 +29,7 @@ Do this once, about 15 minutes ahead. Run every command from Penny's folder, in 
    alias stellar-pay="node $PWD/apps/cli/bin/stellar-pay.mjs"
    ```
 
-5. For scene 5, load the live extension and connect it (steps in the [README](../README.md#try-it-in-the-extension), but build it with `pnpm --filter @penny/extension build:live` and load `chrome-mv3-live`). Both builds look the same in Chrome: under **Details**, **Source** should end in `chrome-mv3-live`. In the popup, **Trust this site** must be off for the shops, or it won't ask.
+5. For scene 5, load the live extension and connect it (steps in the [README](../README.md#try-it-in-the-extension)). Both builds look the same in Chrome: under **Details**, **Source** should end in `chrome-mv3-live`. In the popup, **Trust this site** must be off for the shops, or it won't ask.
 6. Open the failed transaction from scene 4 in a spare tab: <https://stellar.expert/explorer/testnet/tx/7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4>.
 7. Make the text big (terminal 20 pt or more, browser zoom 125%), turn on Do Not Disturb, and hide bookmarks, other tabs and anything personal.
 
