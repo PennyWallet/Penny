@@ -431,6 +431,7 @@ docs/
 ├─ spike-notes.md                 # answers to every [VERIFY] item, with tx hashes or code links
 ├─ security-pass.md               # R7.05: Constraints checks, secrets scan, bundle check, threat-table evidence, findings
 ├─ design.md                      # R5.15: art direction, tokens, type, components, motion rules for the PWA
+├─ try-penny.md                  # R9.76: five-minute guide for outside testers
 ├─ accept-penny.md                # R8.08: seller guide
 ├─ costs-and-pricing.md           # R9.27: measured fees, pricing ideas, mainnet blockers
 ├─ submission.md                 # DoraHacks submission text, ready to paste (R9.07; the user submits)
