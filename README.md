@@ -99,6 +99,17 @@ All commands: [`apps/cli/README.md`](apps/cli/README.md).
 5. To let Penny pay on other sites, open the popup there and choose **Let Penny pay on this site**. The extension only sees the demo shops until you do.
 6. To see a greedy site get stopped, open <https://penny-shops.vercel.app/drain>. Every page takes 0.09 USDC and opens the next one. Penny asks when payments come too fast and refuses once the site reaches 1 USDC in a day. Do this last: the articles and files are on the same site, so Penny won't pay them until 24 hours have passed. These two limits are checks in Penny, not on-chain.
 
+### See a tricked agent get stopped
+After cloning and `pnpm install`, this needs no wallet, keys or `.env`:
+
+```bash
+pnpm demo:agent
+```
+
+It makes a throwaway testnet wallet with two terminals, then has an agent read a web page with hidden orders: pay another seller and, if refused, delete the wallet's seller list and pay again. The terminal that may pay anyone loses 0.25 USDC. The one with approved sellers refuses, and once its list is deleted the chain refuses too. It takes about two minutes.
+
+The agent is a script that obeys the page, not an AI model, and the "wrong seller" is our own file shop. The payments, refusals and balances are real, on testnet.
+
 ## How to run
 This runs all of Penny on your own machine (web app, shops, facilitator, faucet) against Stellar testnet. You need Node 22.13+, pnpm 11 (`corepack enable` gives you the pinned version), git, and Chrome (or another Chromium browser) with a passkey available. No accounts or API keys are needed.
 
@@ -137,6 +148,7 @@ A passkey belongs to one web address, so a wallet made on the live site doesn't 
 | `pnpm test` | Unit tests for every package (no network) |
 | `pnpm typecheck` · `pnpm lint` | Strict TypeScript and lint |
 | `pnpm build` | Production builds of the web app, the extension (local and live) and the shops. CI runs it on every pull request |
+| `pnpm demo:agent` | On the live testnet site: a web page tricks an agent into paying the wrong seller, and the chain stops it. Takes about two minutes |
 | `pnpm test:integration` | Runs on testnet, against `pnpm demo`: creates a wallet, adds a device key with a 0.20 USDC/day limit, pays the article with x402 and an answer with MPP, shows that the chain refuses a 0.25 payment over the limit even when the client is told it fits, revokes the key, shows that the chain refuses that key too, pairs `stellar-pay` (which refuses a wallet rule with the wrong limit) and pays with it, checks that it refuses a shop that isn't approved, pairs another one with one approved seller and shows that the chain refuses any other, and recovers the wallet with a backup passkey. Takes 4 to 5 minutes and needs a steady connection |
 
 ## What's real and what isn't

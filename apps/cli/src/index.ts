@@ -25,6 +25,7 @@ import {
 import { Command, InvalidArgumentError } from 'commander';
 import qrcode from 'qrcode-terminal';
 import { createApprover } from './approver.js';
+import { refusedByChain } from './chain-refusal.js';
 import { loadConfig, loginCommand } from './config.js';
 import { configDir, createFileStorage } from './file-store.js';
 import { createLogin } from './login.js';
@@ -481,10 +482,14 @@ try {
   await program.parseAsync();
 } catch (e) {
   if (!(e instanceof PennyError)) throw e;
+  // Only while signing: nothing has been sent yet, so nothing can have been paid.
+  const byChain = e.code === 'SIGNING_FAILED' && refusedByChain(e);
   say(
     e.code === 'DEVICE_REVOKED' && !e.message.includes('login')
       ? `This terminal was removed from the wallet. Pair it again: ${loginCommand(isLocal())}`
-      : e.message,
+      : byChain
+        ? "The chain refused this payment: it breaks this terminal's daily limit or seller list. Nothing was paid."
+        : e.message,
   );
-  process.exitCode = REFUSED.has(e.code) ? 3 : 1;
+  process.exitCode = byChain || REFUSED.has(e.code) ? 3 : 1;
 }

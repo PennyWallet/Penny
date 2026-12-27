@@ -387,6 +387,15 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
 
+## T30. The tricked-agent demo uses a scripted agent and the live site (2026-12-27, R9.69, asked by the user)
+- **Context:** judges should see why approved sellers matter, without setting anything up.
+- **Choice:** `pnpm demo:agent` runs the real `stellar-pay` program against the live testnet site, with a throwaway wallet held by a software passkey. The agent is a script that obeys the page, including deleting the terminal's own seller list.
+- **Why a script:** it needs no API key, does the same thing every time, and shows the worst case, since the limits mustn't depend on the agent's judgement. The README says it isn't an AI model.
+- **Why a control run:** the same trick first works on a terminal without approved sellers, so the refusal can't be mistaken for an outage.
+- **Rejected:** *a real AI model* (needs a paid key and may refuse the trick by itself, which proves nothing about the wallet); *running against `pnpm demo`* (needs setup first).
+- **Trade-off:** it needs the live site to be up, and each run takes 2 USDC from the live faucet, which allows 30 claims an hour.
+- **Revisit if:** the live site moves or the faucet runs low.
+
 ## D47. A terminal asks for its approved sellers when it pairs, and accepts nothing less (2026-12-27, R8.01, approved by the user)
 - **Context:** the seller policy (D46) worked on testnet but no device carried it. Terminals are where agents pay without anyone watching.
 - **Choice:** `stellar-pay login --seller <paid page>` (repeatable, up to 10) reads each page's 402 for the address it wants paid, and puts those addresses in the pairing link. The web app lists them, and the passkey adds the device's rule with both policies: the daily limit, and ours with `default_limit` 0.
