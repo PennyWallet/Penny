@@ -17,6 +17,7 @@ node apps/cli/bin/stellar-pay.mjs pay https://penny-shops.vercel.app/article/hel
 | `pay <url>` | Pays and prints the content. Asks first, unless you pass `--yes` |
 | `pay <url> --yes [--max 0.10]` | Never asks. Refuses anything above `--max` (0.10 USDC unless you say otherwise) |
 | `shops` | Lists the approved shops. `shops add <address>`, `shops remove <address>`, `shops off` |
+| `limits --on-chain [--wallet <address>]` | Reads every device's limit and approved sellers from the wallet's contract, and says which checks aren't on-chain. Works for any Penny wallet, without pairing |
 | `balance` · `limits` · `history` | Add `--json` for scripts |
 
 To use it as a Stellar CLI plugin, put a link named `stellar-pay` in a folder on your PATH. Then `stellar pay <command>` runs it:

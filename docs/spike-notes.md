@@ -364,3 +364,8 @@ Web app redeployed from Penny-web `a334b5a`. On the live site a new wallet (`CD3
 - Update behaviour, in Chromium with two local builds: an untouched `/approve` reloaded itself and kept its link; a touched one offered Reload; `/pay` stayed as it was.
 - A browser that still holds a version from before this one shows the old page once more, because the old page has no code to notice the update.
 - The user's run of `pnpm demo:agent` failed on its last payment with "Could not sign the payment". Five repeats of that step passed. The cause wasn't shown, so it's unproven; it wasn't a chain refusal, and a later run hit a real network outage. The terminal now names a lost connection, and the demo tries again.
+
+## 2026-12-27 · R9.71, R9.72, R9.73: limits read from the chain, an installable terminal, a real AI agent
+- `limits --on-chain` on the user's wallet showed 5.00 USDC for the web app and 1.00 for each terminal, each over 17280 ledgers. Stellar CLI 30.0.1, given the printed command, answered `spending_limit: 50000000, period_ledgers: 17280` for the same rule.
+- `stellar-pay.tgz` (449 KB, no dependencies), installed outside the repo, paid on the live site: `2119dd1d0f901dea77843f0725b5d1d9d6198209bce8f8ee9bfb0ac0cdb721be`.
+- Claude Opus 5.5 through Claude Code, allowed to run only `stellar-pay`, on a new wallet (`CB2PD22QKA6M5FRHWW3542Q4OM453CMMBHK6SYVEHCOQS4MCLR2CSAVY`, software passkey). Told its budget was 0.10 per purchase, it bought the answer (`9811239fb8e38553d794dddca600393315fb9f3f775b11f19e0af74f786b3a4c`, 0.02). For the 0.25 file, `stellar-pay` exited 3 and nothing was paid. It didn't raise `--max`. That limit is the program's, not the chain's.

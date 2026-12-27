@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 6 / 8 | 🟡 A terminal can be limited on-chain to approved sellers (R8.01); command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 4 / 8 | 59 / 62 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **90 / 94** | **69 / 75** | |
+| 9. Submission | Dec 28–29 | 4 / 8 | 61 / 68 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **90 / 94** | **71 / 81** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -314,6 +314,12 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.68** `P1` `stellar-pay pay` with no network prints a raw Node error (`fetch failed`); say the site can't be reached and nothing was paid · Done when: a test shows the message and exit 1 · Evidence: `unreachable.test.ts`; simulated outages give a clear message and exit 1
 - [x] **R9.69** `P1` **(User asked, 2026-12-27)** `pnpm demo:agent`: a web page tricks an agent into paying the wrong seller, and the chain stops it; `stellar-pay` says when the chain refused · Req: L8 · Evidence: live run, unrestricted terminal paid `02c4ec5f…fd0d`, restricted one refused by the chain and still paid its seller `a51b8a51…3b60`; `gullible-agent.test.ts`, `chain-refusal.test.ts`
 - [x] **R9.70** `P1` Pairing with `--seller` is easy to get wrong by hand (found by the user, 2026-12-27): a browser that kept the old web app drops the list, and the terminal's wallet prompt takes any text · Done when: the web app reloads itself after an update, and the terminal says what to do in both cases · Evidence: Penny-web#33, `app-update.test.ts`, `pasted.test.ts`, `login.test.ts`; user OK 2026-12-27, web app redeployed; live pairing and payment, and the update tried in Chromium (spike notes)
+- [x] **R9.71** `P1` **(User asked, 2026-12-27)** `stellar-pay limits --on-chain`: anyone can read a wallet's limits from its contract, with a clear list of what isn't on-chain · Req: L1, L3 · Evidence: `on-chain-limits.test.ts`; Stellar's own CLI gave the same limit (spike notes)
+- [~] **R9.72** `P1` **(User asked, 2026-12-27)** Install `stellar-pay` with one command, without this repo · Done when: the install line in the README works from a clean folder · Built and tested (T31); publishing the file needs the user's OK
+- [x] **R9.73** `P1` **(User asked, 2026-12-27)** A real AI agent pays an API within its budget and is stopped above `--max` · Evidence: Claude Opus 5.5 paid `9811239f…3a4c`; the 0.25 file was refused (spike notes)
+- [ ] **R9.74** `P1` **(User asked, 2026-12-27)** New demo video with the whole loop: wallet created, on-chain 5 USDC limit, payment, tricked agent, over-limit and revoked refusals, extension from the ZIP, `/drain` stop · Done when: it's on the release page and linked
+- [ ] **R9.75** `P1` **(User asked, 2026-12-27)** Test the published extension ZIP on the live site: a payment and the `/drain` stop · Done when: both seen with the downloaded ZIP, transactions recorded
+- [ ] **R9.76** `P1` **(User asked, 2026-12-27)** Three to five outside wallets or one outside seller on testnet · Needs: the user's messages to people · Done when: their transactions are recorded with their OK. A mainnet pilot is out: testnet only, and the contract is unaudited
 
 ---
 
@@ -339,6 +345,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-27 | Claude (as Teescom) | R9.71, R9.73 (new, done), R9.72 (new, in progress), R9.74–R9.76 (new) | The user gave a list to raise the score: limits anyone can read from the chain, a one-file terminal that installs without the repo, and a real AI agent buying within its budget. The entry below dated 2026-12-28 was also written on 2026-12-27 |
 | 2026-12-28 | Claude (as Teescom) | R9.68, R9.70 (done), R9.69 (follow-up) | The user said "Fix and redeploy": the web app moves to a new version by itself or offers to, the terminal explains wrong pastes, an outdated page and a lost connection, and the agent demo never calls an outage a refusal. Web app redeployed and checked live |
 | 2026-12-27 | Claude (as Teescom) | R9.69 (new, done), R9.70 (new) | The user said "Build the demo": `pnpm demo:agent` shows a tricked agent losing money from an open terminal and being stopped by the chain on one with approved sellers. Run on the live site. The agent is a script, not an AI model |
 | 2026-12-27 | Claude (as Teescom) | R9.66 (done), R9.68 (new) | The user said "Put it live": approved sellers now work on the live site. The policy's address is in the live web app's settings and the terminal's; the web app was redeployed. On the live site a terminal paid an approved seller, and the chain refused another. The shops were not redeployed |

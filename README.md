@@ -179,6 +179,24 @@ Penny calls only the endpoints in its config: Soroban RPC, Horizon testnet, the 
 
 A payment takes about 9 to 15 s on testnet. Our target was 5 s, and we missed it: 5 to 10 s of that is the merchant's facilitator waiting for the transaction to land in a ledger, since Penny shows the content only after it's settled. The approval window is ready in about 0.6 s (target 0.5 s). Details: [`docs/spike-notes.md`](docs/spike-notes.md).
 
+## Check the limits yourself
+Read any Penny wallet's rules from its contract. You don't need a wallet or a paired terminal:
+
+```bash
+node apps/cli/bin/stellar-pay.mjs limits --on-chain --wallet CB2PD22QKA6M5FRHWW3542Q4OM453CMMBHK6SYVEHCOQS4MCLR2CSAVY
+```
+
+For each device it prints the daily limit, what was spent and the approved sellers, then lists the checks that are only in Penny's software. It also prints a command that reads the same limit with Stellar's own CLI, so you don't have to trust Penny's program.
+
+| Limit | Where it's enforced |
+|---|---|
+| Daily limit per device (5 USDC; 1 USDC for a terminal) | On-chain |
+| Approved sellers (`login --seller`) | On-chain, by our own unaudited policy |
+| A device can call only the USDC contract; a revoked device can't pay | On-chain |
+| `--max`, 0.10 USDC auto-pay, 1 USDC per site a day, trusted sites, approved shops, mute | In Penny's software only |
+
+The passkey itself has no spending limit on-chain. Penny never uses it to pay, only to add and remove devices.
+
 ## On-chain evidence (Stellar testnet)
 Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
@@ -191,6 +209,7 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | Our own policy refuses a seller that isn't approved (failed transaction, error 4306) | `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a` |
 | The same key, under the limit, succeeds (control) | `9f06e6481fcf9be858936961825554a7dac9480b1289f43277a418d4d55019ea` |
 | `stellar-pay` pays the live site: an MPP answer, then an x402 article | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df`, `01a312c9353b82f8b05e882a728b5cb430d4ca35e60c0c5ec55cb1d0df06623b` |
+| An AI agent (Claude Opus 5.5, run through Claude Code with only `stellar-pay` allowed) buys an answer for 0.02; Penny then refused a 0.25 file at `--max 0.10` | `9811239fb8e38553d794dddca600393315fb9f3f775b11f19e0af74f786b3a4c` |
 | Wallet deployed with fees paid by `/relay` | `eb2046f1664e79ea5ea337dead7cfbb26f36bde99e07080b20ae502951e6907a` |
 | Integration run: wallet, then 0.10/day rule, faucet, article, revoke | `3020b00dd594ebc9a1859346c281f6979f69a71de01f735d4d6d46738b6fa378`, `15f6bc44f3e5b052197b80fef21168094bad2189ca1233aed1d1d89a8a7ce36e`, `f95dee0b74f1584de0fba8f0935f69da5138ad314ab58f6a8365dec5c0c5e544`, `3b0a286569aa63f9895aea2c8ec7ac1946263b7521fe061f3c0e4cfbbaf31ad2`, `0b7408402df2f41f29c68779d671ca49dee6826b50285802d5a24d6ee47a7dd9` |
 | A device revoked, then its payment refused as "disconnected" | `031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447` |

@@ -29,6 +29,7 @@ import { refusedByChain } from './chain-refusal.js';
 import { loadConfig, loginCommand } from './config.js';
 import { configDir, createFileStorage } from './file-store.js';
 import { createLogin } from './login.js';
+import { onChainLimits } from './on-chain-limits.js';
 import { ruleProblem, walletProblem } from './pasted.js';
 import { startPairingServer } from './pairing-server.js';
 import { nodePlatform } from './platform.js';
@@ -368,8 +369,24 @@ program
   .command('limits')
   .description("this terminal's daily limit and what is left of it")
   .option('--json', 'print JSON')
-  .action(async (o: { json?: boolean }) => {
+  .option(
+    '--on-chain',
+    "read every device's limit from the wallet's contract, and say what isn't on-chain",
+  )
+  .option('--wallet <address>', 'with --on-chain: any Penny wallet, even one not paired here')
+  .action(async (o: { json?: boolean; onChain?: boolean; wallet?: string }) => {
     const a = app();
+    if (o.wallet !== undefined && o.onChain !== true)
+      return program.error('error: --wallet needs --on-chain');
+    if (o.onChain === true) {
+      if (o.json === true) return program.error('error: --on-chain has no JSON output');
+      const why = o.wallet === undefined ? undefined : walletProblem(o.wallet);
+      if (why !== undefined) throw new PennyError('INVALID_REQUEST', why);
+      const id = o.wallet?.trim() ?? (await paired(a.platform)).wallet.contractId;
+      const io = rpcChainIo(a.config, { walletContractId: () => Promise.resolve(id) });
+      for (const line of await onChainLimits(io, id, a.config)) out(line);
+      return;
+    }
     const { device } = await paired(a.platform);
     const u = await a.penny.wallet.capUsage(device);
     const cap = formatUsdc(device.capPerPeriod);
