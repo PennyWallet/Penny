@@ -33,14 +33,14 @@ The key is in `~/.config/penny/device.json`, readable only by you, but not encry
 Give `login` a paid page from each seller this terminal may pay:
 
 ```bash
-node apps/cli/bin/stellar-pay.mjs --local login --seller http://localhost:8787/article/hello-paid-web
+node apps/cli/bin/stellar-pay.mjs login --seller https://penny-shops.vercel.app/article/hello-paid-web
 ```
 
 It reads who each page asks to be paid, without paying. The web app shows those addresses, and your passkey puts them on-chain, up to 10. The chain refuses a payment to anyone else, even if someone edits this program's files or copies its key.
 
-- **Only with `--local` for now.** The live wallet doesn't offer it yet. `pnpm demo` prints the `export SITE_BUDGET_POLICY=…` line to run first.
 - A seller is an address, not a site. One shop can use several, so give a page for each. The demo shops use one for articles, one for answers and one for files.
 - Each seller can take up to the daily limit. To change the list, pair again and revoke the old device.
+- With `--local`, first run the `export SITE_BUDGET_POLICY=…` line that `pnpm demo` prints.
 
 ## Approved shops
 This list is by site and lives in this program. You can use it with or without approved sellers. Until you make one, `--yes` pays any site you give it, up to `--max`. To allow only shops you choose:

@@ -21,8 +21,8 @@ import { startPairingServer } from './pairing-server.js';
 import { nodePlatform } from './platform.js';
 
 const WALLET = 'CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F';
-const SELLER_POLICY = 'CCIEFYODK5F2R2QKX6POMLCQLKM4YRVURS2D7RXLFFRG7DDS4EEX4F2X';
-const config = loadConfig({ SITE_BUDGET_POLICY: SELLER_POLICY }, false);
+const config = loadConfig({}, false);
+const SELLER_POLICY = config.siteBudgetPolicy ?? '';
 
 async function setup(
   rule: () => OnChainRule | undefined,

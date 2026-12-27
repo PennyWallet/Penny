@@ -14,6 +14,8 @@ const LIVE = {
   PWA_ORIGIN: 'https://penny-wallet-app.vercel.app',
   MERCHANTS_ORIGIN: 'https://penny-shops.vercel.app',
   RELAYER_URL: 'https://penny-shops.vercel.app/relay',
+  // Our seller policy, the same one the live web app uses (D47). Replace both after a testnet reset.
+  SITE_BUDGET_POLICY: 'CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD',
 };
 
 /** What to type to pair. Without `--local` it would pair with the live site instead of the local one. */
