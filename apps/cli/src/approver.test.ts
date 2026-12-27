@@ -69,4 +69,17 @@ describe('approver', () => {
     const a = createApprover({ yes: false, max: 10n, confirm: undefined });
     await expect(a.ask(req(1n), ask)).rejects.toThrow(/--yes/);
   });
+
+  it('refuses a seller the terminal was not paired for, whatever the shop is called', async () => {
+    const pay = (payTo: string) =>
+      createApprover({
+        yes: true,
+        max: undefined,
+        shops: ['https://shop.test'],
+        sellers: [{ address: 'GGOOD', name: 'shop.test' }],
+        confirm: undefined,
+      }).ask({ ...req(10n), payTo }, ask);
+    expect(await pay('GGOOD')).toEqual(yes);
+    await expect(pay('GOTHER')).rejects.toMatchObject({ code: 'USER_REJECTED' });
+  });
 });

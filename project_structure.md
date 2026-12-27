@@ -130,7 +130,9 @@ packages/core/
 │  │  └─ cap-usage.test.ts
 │  ├─ pairing/
 │  │  ├─ pairing.ts               # pairing code, approve URL, on-chain verification
-│  │  └─ pairing.test.ts
+│  │  ├─ pairing.test.ts
+│  │  ├─ sellers.ts               # approved sellers: link format, policy settings, exact on-chain match (D47)
+│  │  └─ sellers.test.ts
 │  ├─ receipts/
 │  │  ├─ receipts.ts              # receipt state machine, reconcile on startup
 │  │  └─ receipts.test.ts
@@ -214,6 +216,7 @@ apps/web/
    │  ├─ Link.tsx                 # in-app <a> without reload
    │  ├─ Page.tsx                 # page heading and lead
    │  ├─ Feedback.tsx             # presentation only: Loading/Skeleton, Notice, Tick, StepRuler, ProgressLedger
+   │  ├─ SellerList.tsx           # the sellers a device may pay: name and full address (D47)
    │  ├─ Access.tsx               # R8.03: who can use this wallet; add a backup passkey, recovery link, remove
    │  ├─ WalletLink.tsx           # a wallet or recovery link as QR code and text
    │  └─ OpenElsewhere.tsx        # R5.14, D26: handoff link + QR code for opening the wallet in another browser
@@ -360,7 +363,7 @@ apps/cli/
 
 ## 8. `contracts/site-budget` `[P1]`: per-seller budget policy (Rust)
 
-Built and proven on testnet, not installed on device rules yet (R8.01, D46).
+Deployed by `pnpm run setup`; carried by terminals paired with `login --seller` (R8.01, D46, D47).
 
 ```
 contracts/site-budget/
@@ -389,7 +392,9 @@ scripts/                         # private workspace package @penny/scripts (Dec
 │  ├─ env-file.ts                 # parse, render (in .env.example's layout) and merge env files for setup
 │  ├─ env-file.test.ts
 │  ├─ contract-exists.ts          # setup's on-chain check: only "not found" means missing, an RPC outage is reported as one
-│  └─ contract-exists.test.ts
+│  ├─ contract-exists.test.ts
+│  ├─ site-budget-contract.ts     # setup: creates our seller policy from its code hash and pays its rent (D47)
+│  └─ site-budget-contract.test.ts
 ├─ demo.ts                        # [P0] `pnpm demo [--env f] [--no-extension]`: starts merchants, prints /health, builds the extension, starts the PWA, prints URLs
 ├─ integration.ts                 # [P0] scripted testnet run (pnpm test:integration): wallet, device, faucet, x402, over-cap and revoked refused on-chain; prints tx hashes
 ├─ site-budget.ts                 # [P1] testnet proof of contracts/site-budget: approved seller paid, others refused on-chain; prints tx hashes

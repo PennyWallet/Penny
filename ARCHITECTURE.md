@@ -144,14 +144,14 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - **Expiry is set in seconds, not a fixed ledger count** (CH6): `expirySeconds = min(merchantTimeout ?? 120, 120)`, converted to a ledger number using the average close time of recent ledgers read from RPC. Ledgers got faster in Protocol 28, so fixed ledger counts are wrong.
 
 ### 5.4 P1: per-seller budget policy (Rust, CH11, D18, D46)
-**Built and proven on testnet; not installed on Penny's device rules yet (R8.01).** Interface, errors and build steps: `contracts/site-budget/README.md`.
+**Installed on a terminal's rule when it pairs with `--seller` (D47). Other devices don't carry it.** Interface, errors and build steps: `contracts/site-budget/README.md`.
 - A policy for the `dev:<id>` rule, next to OpenZeppelin's spending-limit policy, which stays the total daily cap. Both must pass.
 - Settings per `(smart_account, context_rule_id)`: `{ default_limit, period_ledgers, sellers: Map<payee, limit> }`. A listed seller has its own budget; any other gets `default_limit`. `default_limit` 0 means approved sellers only; 1 USDC a day is the per-site budget of L8.
 - Spending per `(smart_account, context_rule_id, payee)`, in 24 slots of a rolling period, in temporary storage that outlives the period. It may count up to one slot too long, never too short.
 - Only the owner's passkey can change the list: a device's rule covers the USDC contract and nothing else.
 - `enforce` emits no event, so our facilitator needs no change. A repeat payment costs about 52,000 stroops, against about 48,000 without this policy.
 - The contract doesn't extend its own instance or code. Whoever deploys it pays that rent and renews it.
-- Until it's installed, the per-site budget is enforced client-side (§6.3) and the README says so.
+- Penny installs it with `default_limit` 0 and each approved seller at the device's daily limit, so it decides who can be paid. The 1 USDC per-site budget is still client-side on every device (§6.3), and the README says so.
 
 ### 5.5 Rebuild from an empty testnet (CH10)
 `pnpm run setup` must succeed on a freshly reset testnet. (`pnpm setup` without `run` is pnpm's own built-in command and never reaches our script.)
@@ -159,7 +159,7 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - Creates **USDC trustlines** for every G-address that receives USDC (merchants, faucet), then funds the faucet with testnet USDC bought on the **testnet DEX** with friendbot XLM (spike R2.10). If the DEX has no liquidity, setup stops and names the one manual step: send USDC to the faucet address, then rerun.
 - `RELAY_SPONSOR_SECRET` is generated and friendbot-funded like the facilitator (D24). `RELAYER_API_KEY` (OZ Channels) is unused in the MVP and left empty.
 - Reads shared contract IDs (verifiers, spending-limit policy, account WASM hash) from config, checks they exist on-chain, and fails with a clear message if SDF has redeployed them.
-- Deploys our own contracts (site-budget, if built) and **extends their TTL**.
+- Creates our seller policy from the hash of its code (`scripts/lib/site-budget-contract.ts`), or reuses the one in `.env`, and **pays its rent for 30 days**. If the code isn't on testnet it uploads a local build with that exact hash; without one, setup finishes and only `login --seller` is off (D47).
 - Never relies on IDs or hashes from a previous run. The README's transaction hashes are evidence, not dependencies.
 
 ---
@@ -310,7 +310,7 @@ store DeviceKey + WalletRecord
 
 The matching code stops a malicious link from registering an attacker's key: the user only approves if the code on the device matches the code in the PWA. The PWA also refuses a link whose `cb` isn't an extension ID or a loopback URL, and a cap above the surface's default (T23); devices read the rule over RPC (`get_context_rule` by simulation).
 
-`verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A paired device also gives the limit it asked for: the policy must hold exactly that amount over one day (D45). A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
+`verifyPairing` accepts a callback only if the rule exists on `contractId`, is `CallContract(USDC SAC)`, has **exactly one** signer (`External`, our Ed25519 verifier, the exact device key bytes) and carries the spending-limit policy. A paired device also gives the limit it asked for: the policy must hold exactly that amount over one day (D45). A terminal that asked for approved sellers (`sellers=address~host,…` in the link) also needs our policy on the rule, with exactly that list and nobody else allowed (D47). A failed chain read is `NETWORK_ERROR`, never success. `pk` is base32 over the **raw** 32-byte key; the code is RFC 4648 base32, no padding.
 
 ### 6.8 Platform abstraction
 
@@ -516,7 +516,7 @@ How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab trans
 Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, which aren't supported yet."
 
 ### 8.3 CLI (`apps/cli`, P1)
-- `stellar-pay login [--print]`: generate a device key and pair through the PWA (§6.7). Default cap 1 USDC/day.
+- `stellar-pay login [--print] [--seller <url>]…`: generate a device key and pair through the PWA (§6.7). Default cap 1 USDC/day. `--seller` reads who that paid page asks to be paid; the chain then lets this terminal pay only those sellers (D47).
 - `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
 - Runs from source through `tsx`; state in two 0600 files (D35).
 - `stellar-pay balance | limits | history`.
@@ -644,7 +644,7 @@ ACCOUNT_WASM_HASH=c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9
 WEBAUTHN_VERIFIER=…          # from the kit's deployment docs; checked on-chain by setup
 ED25519_VERIFIER=…
 SPENDING_LIMIT_POLICY=…
-SITE_BUDGET_POLICY=…         # P1, written by setup if built
+SITE_BUDGET_POLICY=…         # P1, created and written by setup (D47)
 RELAYER_URL=http://localhost:8787/relay
 RELAY_SPONSOR_SECRET=…       # secret, merchants server only; pays /relay fees (D24)
 RELAYER_API_KEY=             # OZ Channels; unused in the MVP (D24)
@@ -684,7 +684,7 @@ Judges: open `http://localhost:5173`, create a wallet, press "Get test funds", t
 
 ## 15. Decision log
 
-The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D46**); library choices are **T1–T29**. Add new decisions there, not here.
+The reasons behind every design and library choice now live in **`Decision.md`**: context, the choice, why, what was rejected, the trade-off and when to revisit. Pattern decisions keep their IDs (**D1–D47**); library choices are **T1–T29**. Add new decisions there, not here.
 
 | ID | Decision (one line) |
 |---|---|
@@ -734,6 +734,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D44 | Approved shops are checked in the terminal's approver, and only a person can widen the list |
 | D45 | A paired device checks its daily limit on-chain, not only that it has one |
 | D46 | One Rust policy holds both the per-seller budget and the approved-seller list |
+| D47 | A terminal asks for its approved sellers when it pairs, and accepts nothing less |
 
 ---
 

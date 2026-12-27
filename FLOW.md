@@ -143,7 +143,9 @@ sequenceDiagram
   E-->>U: ready
 ```
 
-The pairing URL carries only a **public** key, in the URL **fragment** (never sent to a server). The callback is never trusted on its own: step 10 checks the key and the daily limit on the chain (D45). The PWA only sends the callback to an extension ID or a loopback URL on this machine, refuses caps above the surface's default, and re-reads the link if the fragment changes (T23).
+The pairing URL carries only a **public** key, in the URL **fragment** (never sent to a server). The callback is never trusted on its own: step 10 checks the key and the daily limit on the chain (D45), and for a terminal that asked for approved sellers, the exact list (D47). The PWA only sends the callback to an extension ID or a loopback URL on this machine, refuses caps above the surface's default, and re-reads the link if the fragment changes (T23).
+
+**Approved sellers (terminal, D47):** `login --seller <paid page>` fetches the page, without paying, and takes the address from its price. The link then also carries `sellers=address~host,…`. The passkey puts the addresses on-chain as a second policy on the device's rule. The host names stay local, as labels in the web app and the terminal.
 
 CLI differences: the callback is a loopback HTTP server that answers only the web app's origin; with `--print`, the user copies the wallet address and rule number from the PWA into the terminal. The key is a 0600 file, not a non-extractable browser key (D35).
 
@@ -346,6 +348,7 @@ stateDiagram-v2
 | Device list, caps | Chain (mirrored) | IndexedDB `devices` | Already public on-chain | Refreshed from chain |
 | Payment receipts | Pipeline | IndexedDB `receipts` (origin + path, **no query string**) | No (tx hashes are public on-chain) | Until "Clear history", and at least 24 hours (the site budget is counted from them) |
 | Signed payload | Signer | On the receipt until final state | Only to the merchant being paid | Deleted at final state |
+| Approved sellers (terminal, D47) | User, with the passkey | Chain: our policy on the device's rule. Copies with names: `state.json`, and Dexie in the web app that approved it | The chain is the source | Until the device is revoked |
 | Approved shops (terminal, D44) | User | `state.json` in the CLI's folder | No | Until changed |
 | Site rules, settings | User | IndexedDB `kv` | No | Until changed |
 | Balance, cap usage | Chain | Memory cache (15 s) | n/a | 15 s |

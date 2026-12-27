@@ -21,9 +21,14 @@ import { startPairingServer } from './pairing-server.js';
 import { nodePlatform } from './platform.js';
 
 const WALLET = 'CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F';
-const config = loadConfig({}, false);
+const SELLER_POLICY = 'CCIEFYODK5F2R2QKX6POMLCQLKM4YRVURS2D7RXLFFRG7DDS4EEX4F2X';
+const config = loadConfig({ SITE_BUDGET_POLICY: SELLER_POLICY }, false);
 
-async function setup(rule: () => OnChainRule | undefined, limit = () => 10_000_000n) {
+async function setup(
+  rule: () => OnChainRule | undefined,
+  limit = () => 10_000_000n,
+  budgets = () => new Map<string, bigint>(),
+) {
   const storage = createFileStorage(await mkdtemp(join(tmpdir(), 'penny-cli-')));
   const platform = nodePlatform(storage);
   const chain = {
@@ -31,6 +36,12 @@ async function setup(rule: () => OnChainRule | undefined, limit = () => 10_000_0
     rules: {
       getRule: () => Promise.resolve(rule()),
       getLimit: () => Promise.resolve({ amount: limit(), periodLedgers: DAILY_LIMIT_LEDGERS }),
+      getSellers: () =>
+        Promise.resolve({
+          defaultLimit: 0n,
+          periodLedgers: DAILY_LIMIT_LEDGERS,
+          budgets: budgets(),
+        }),
     },
   };
   const penny = createPenny(platform, config, chain as never);
@@ -121,6 +132,41 @@ describe('login: the daily limit', () => {
     expect(await platform.store.wallet.get()).toBeUndefined();
     limit = 10_000_000n;
     expect((await finish()).capPerPeriod).toBe(10_000_000n);
+  });
+});
+
+describe('login: approved sellers', () => {
+  const seller = { address: config.usdcIssuer, name: 'shop.test' };
+
+  it('asks for them in the link, and saves nothing until the chain holds exactly that list', async () => {
+    let key = new Uint8Array(32);
+    let policies = [config.spendingLimitPolicy];
+    let budgets = new Map<string, bigint>();
+    const { login, platform } = await setup(
+      () => ({ ...goodRule(key), policies }),
+      () => 10_000_000n,
+      () => budgets,
+    );
+    const pending = await login.start('agent', [seller]);
+    key = keyBytes(pending.publicKey);
+    expect(parseApproveFragment(new URL(login.link(pending)).hash).sellers).toEqual([seller]);
+    const finish = () => login.finish({ contractId: WALLET, ruleId: 3 });
+    // An older web app ignores the list and adds a plain rule.
+    await expect(finish()).rejects.toThrow(/did not limit this device/);
+    policies = [config.spendingLimitPolicy, SELLER_POLICY];
+    await expect(finish()).rejects.toThrow(/sellers on-chain are not the ones/);
+    expect(await platform.store.wallet.get()).toBeUndefined();
+    budgets = new Map([[seller.address, 10_000_000n]]);
+    expect((await finish()).sellers).toEqual([seller]);
+    // Kept in the file, so every later payment is checked against it.
+    expect((await platform.store.devices.list()).at(-1)?.sellers).toEqual([seller]);
+  });
+
+  it('without a list, works as before', async () => {
+    let key = new Uint8Array(32);
+    const { login } = await setup(() => goodRule(key));
+    key = keyBytes((await login.start('t')).publicKey);
+    expect(await login.finish({ contractId: WALLET, ruleId: 3 })).not.toHaveProperty('sellers');
   });
 });
 

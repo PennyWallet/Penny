@@ -336,3 +336,13 @@ Not part of the day 1 spike (P1).
 - **Rent trap:** the first version extended the contract's own lifetime inside `enforce`. Thirty days of rent for the code went onto the first payment, and the facilitator refused it as `fee_exceeds_maximum`. Doing it in `install` instead broke `/relay`'s 2 XLM ceiling. The deployer pays it now.
 - **Fees in an earlier run of the same build:** 154,979 stroops for the first payment to a seller and 52,211 for a repeat, against about 48,300 for a repeat payment without the policy.
 - **Two of the runs of this build failed for other reasons:** a wrong check in the script, and a testnet call that got no answer.
+
+## 2026-12-27 · R8.01: a terminal paired with approved sellers
+The policy is now installed by Penny itself (`login --seller`, D47). `pnpm test:integration` against `pnpm demo`: all 29 steps passed.
+- **Setup** created a contract from the code hash: `CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD`. A second run of setup reused it.
+- **Paired** with the article seller only (both policies on one rule): `82572f9c5875d1191571e0cbc7f2e8733b838cd07d7f125ba55870c00cd2963c`. `/relay` paid the fee within its normal ceiling.
+- **Paid** that seller 0.05 USDC: `3940ed572856523a08d39e4cc5bcaa0b05736cc3de4cdc927df46173e264c1aa`.
+- **Another seller:** the terminal refused before signing. With the list deleted from the terminal's file, the payment failed at the chain's check, the balance didn't move, and the approved seller could still be paid right after.
+- **Revoked** with both policies on the rule: `f252fba6d6e5faa6f9f3d8cd1fc3288c616ca0c64b2b9afe60b14e8232ec2975`.
+- **Real web page:** in a test Chromium with a simulated passkey, `/approve` listed two sellers, the terminal paired, paid one of them (0.02) and refused a third.
+- **An earlier run stopped at the revoke step** with the message `[object Object]`. The rule was still on-chain and untouched. It didn't happen again on a fresh wallet or in the full rerun, and `/relay` logged no error, so the likely cause is the shared testnet RPC. Not proven.

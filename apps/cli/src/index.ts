@@ -13,9 +13,11 @@ import {
   activeDevice,
   createPenny,
   formatUsdc,
+  MAX_SELLERS,
   parseUsdc,
   PennyError,
   rpcChainIo,
+  type ApprovedSeller,
   type DeviceKey,
   type PennyErrorCode,
   type WalletRecord,
@@ -102,6 +104,33 @@ async function paired(
   return { wallet, device };
 }
 
+const sayAll = (sellers: readonly ApprovedSeller[]) => {
+  for (const s of sellers) say(`  ${s.address}  ${s.name}`);
+};
+
+/** Who each page asks to be paid. Two pages of one seller count once. */
+async function sellersOf(
+  penny: ReturnType<typeof app>['penny'],
+  urls: string[],
+): Promise<ApprovedSeller[]> {
+  for (const url of urls)
+    if (!URL.canParse(url) || !/^https?:$/.test(new URL(url).protocol))
+      return program.error(`error: not a web address: ${url}`);
+  const found = await Promise.all(urls.map((url) => penny.sellerAt(url)));
+  const unique = [...new Map(found.map((s) => [s.address, s])).values()];
+  if (unique.length > MAX_SELLERS)
+    return program.error(`error: at most ${MAX_SELLERS} sellers for one terminal`);
+  return unique;
+}
+
+interface LoginOptions {
+  print?: boolean;
+  wallet?: string;
+  rule?: string;
+  name: string;
+  seller: string[];
+}
+
 program
   .command('login')
   .description('pair this terminal with your Penny wallet (up to 1 USDC a day)')
@@ -109,24 +138,48 @@ program
   .option('--wallet <address>', 'finish a printed pairing: the wallet the web app showed')
   .option('--rule <number>', 'finish a printed pairing: the rule the web app showed')
   .option('--name <name>', 'how this device appears in your wallet', `Terminal on ${hostname()}`)
-  .action(async (o: { print?: boolean; wallet?: string; rule?: string; name: string }) => {
+  .option(
+    '--seller <url>',
+    'only let this terminal pay the seller of this paid page, enforced on-chain (repeat for more)',
+    collect,
+    [],
+  )
+  .action(async (o: LoginOptions) => {
     const a = app();
     const login = createLogin({ ...a, newId: () => randomBytes(3).toString('hex') });
     const done = (d: DeviceKey) => {
       say(`Paired. This terminal can pay up to ${formatUsdc(d.capPerPeriod)} USDC a day.`);
       say('Remove it any time under Devices in the web app.');
-      say('To let it pay only shops you choose: stellar-pay shops add <address>');
+      if (d.sellers === undefined)
+        return say('To let it pay only sellers you choose, pair again with --seller <url>.');
+      say('The chain lets it pay only these sellers:');
+      sayAll(d.sellers);
     };
     const pasted = (wallet: string, rule: string) => ({
       contractId: wallet.trim(),
       ruleId: /^\d{1,9}$/.test(rule.trim()) ? Number(rule) : -1,
     });
     if (o.wallet !== undefined || o.rule !== undefined) {
+      if (o.seller.length > 0)
+        return program.error('error: --seller belongs to the login that starts the pairing');
       const answer = pasted(o.wallet ?? '', o.rule ?? '');
       return done(await a.storage.withLock(() => login.finish(answer)));
     }
 
-    const pending = await a.storage.withLock(() => login.start(o.name.slice(0, 64)));
+    // Before the user goes anywhere: a wallet can't add this terminal with a list if there is no policy for it.
+    if (o.seller.length > 0 && a.config.siteBudgetPolicy === undefined)
+      throw new PennyError(
+        'INVALID_REQUEST',
+        isLocal()
+          ? 'Approved sellers need SITE_BUDGET_POLICY: `pnpm demo` prints the line to run first.'
+          : "The live wallet doesn't offer approved sellers yet. They work with --local.",
+      );
+    const sellers = o.seller.length === 0 ? undefined : await sellersOf(a.penny, o.seller);
+    if (sellers !== undefined) {
+      say('This terminal asks to pay only these sellers:');
+      sayAll(sellers);
+    }
+    const pending = await a.storage.withLock(() => login.start(o.name.slice(0, 64), sellers));
     const code = await a.penny.pairing.code(pending.publicKey);
     const finish = (answer: unknown) => a.storage.withLock(() => login.finish(answer));
     const steps = (url: string) => {
@@ -234,6 +287,7 @@ program
           yes: o.yes === true,
           max: o.max,
           shops: await a.storage.shops.get(),
+          sellers: device.sellers,
           confirm: interactive() ? async (q) => /^y(es)?$/i.test(await question(q)) : undefined,
         });
         let res: Response;
@@ -310,10 +364,15 @@ program
           spent,
           remaining: left,
           onChain: true,
+          sellers: device.sellers ?? null,
           estimated: u.estimated,
         }),
       );
     out(`${left} USDC left of ${cap} a day (${spent} spent in the last 24 hours)`);
+    if (device.sellers !== undefined) {
+      out('Only these sellers, enforced on-chain:');
+      for (const s of device.sellers) out(`  ${s.address}  ${s.name}`);
+    }
     if (u.estimated) out('Estimated from this terminal, because the chain could not be read.');
   });
 

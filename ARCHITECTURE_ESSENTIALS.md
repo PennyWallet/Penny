@@ -43,7 +43,7 @@
 - Rule `owner`: `Default` context, **passkey** signer. Admin only (add/revoke devices; changing a cap isn't built, R8.04).
 - Rule `owner:backup` (optional, D36): a second passkey, alone in its own rule. Never add it to rule 0: that would need both.
 - Rule IDs are never reused and the contract's count is of live rules: list with `Penny.access()`, don't loop to the count.
-- Rule `dev:<id>` per surface: `CallContract(USDC SAC)`, **Ed25519 device key**, **spending-limit policy** (5 USDC/day web and extension, 1 USDC/day CLI) [+ per-seller budget policy, built and proven but not installed yet, D46].
+- Rule `dev:<id>` per surface: `CallContract(USDC SAC)`, **Ed25519 device key**, **spending-limit policy** (5 USDC/day web and extension, 1 USDC/day CLI) + our seller policy on terminals paired with `login --seller` (approved sellers only, D46, D47).
 - Revoke = remove the `dev:<id>` rule (passkey, in the PWA).
 - Signature expiry: `min(merchant timeout, 120 s)`, converted to ledgers from recent close times.
 - Fallback if smart-account payers fail (spike): `Delegated(G)` signers → per-device "pocket" float.
@@ -85,7 +85,7 @@
 - **PWA**: `/onboard`, `/`, `/pay?url=`, `/approve` (pairing), `/devices`, `/history`, `/settings`.
 - **Pairing**: device shows a 6-char code → PWA `/approve` shows the same code → passkey adds the rule → callback (extension: `externally_connectable`; CLI: loopback; `--print`: paste) → device **verifies on-chain**.
 - **Extension**: background worker owns core and keys; page-load **GET** 402 → re-fetch, parse, decide, sign once → **single-use DNR header rule → reload**. One approval window per origin; mute after 3 rejections; `!` badge when a page couldn't be paid (counting paid items inside a page isn't built, R6.10); off in incognito; reconcile in-flight receipts on startup.
-- **CLI (built, D35)**: `login [--print]`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`, `shops` (optional approved list, client-side, D44). Content on stdout, messages on stderr, exit 3 = refused, 4 = may be paid.
+- **CLI (built, D35)**: `login [--print] [--seller <url>]…`, `pay <url> [--max] [--yes]`, `balance`, `limits`, `history`, `shops` (optional approved list, client-side, D44). Content on stdout, messages on stderr, exit 3 = refused, 4 = may be paid.
 - **Merchants** (:8787) also runs **our own x402 facilitator** in-process (D23: official scheme, fee ceiling 5M stroops, allows only our policy's `spending_limit_enforced` event).
 - **Merchants routes**: `/article` x402 0.05 · `/ai/answer` MPP 0.02 (needs `MPP_SECRET_KEY`) · `/files` x402 0.25 · `/drain` free start page, `/drain/:n` x402 0.09 each (greedy-site demo) · `POST /faucet` 2 USDC · `POST /relay` · `/facilitator/*` (open to other testnet shops, D34) · `POST /rpc` (live web app's reads, D25, D43) · `GET /health`.
 

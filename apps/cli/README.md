@@ -13,6 +13,7 @@ node apps/cli/bin/stellar-pay.mjs pay https://penny-shops.vercel.app/article/hel
 |---|---|
 | `login` | Opens the web app; check the code matches and approve with your passkey |
 | `login --print` | For a server without a browser: prints a link and QR code. Finish with `login --wallet <address> --rule <number>` |
+| `login --seller <paid page>` | The same, but the chain lets this terminal pay only that page's seller. Repeat it for more |
 | `pay <url>` | Pays and prints the content. Asks first, unless you pass `--yes` |
 | `pay <url> --yes [--max 0.10]` | Never asks. Refuses anything above `--max` (0.10 USDC unless you say otherwise) |
 | `shops` | Lists the approved shops. `shops add <address>`, `shops remove <address>`, `shops off` |
@@ -28,8 +29,21 @@ In scripts, the content goes to stdout and every message to stderr. Exit codes: 
 
 The key is in `~/.config/penny/device.json`, readable only by you, but not encrypted. Whoever copies it can spend up to the daily limit until you remove the device. `PENNY_CONFIG_DIR` moves the folder, and `PENNY_DEVICE_SECRET` supplies the key from a secret store.
 
+## Approved sellers, enforced on-chain
+Give `login` a paid page from each seller this terminal may pay:
+
+```bash
+node apps/cli/bin/stellar-pay.mjs --local login --seller http://localhost:8787/article/hello-paid-web
+```
+
+It reads who each page asks to be paid, without paying. The web app shows those addresses, and your passkey puts them on-chain, up to 10. The chain refuses a payment to anyone else, even if someone edits this program's files or copies its key.
+
+- **Only with `--local` for now.** The live wallet doesn't offer it yet. `pnpm demo` prints the `export SITE_BUDGET_POLICY=…` line to run first.
+- A seller is an address, not a site. One shop can use several, so give a page for each. The demo shops use one for articles, one for answers and one for files.
+- Each seller can take up to the daily limit. To change the list, pair again and revoke the old device.
+
 ## Approved shops
-Until you make a list, `--yes` pays any site you give it, up to `--max`. To allow only shops you choose:
+This list is by site and lives in this program. You can use it with or without approved sellers. Until you make one, `--yes` pays any site you give it, up to `--max`. To allow only shops you choose:
 
 ```bash
 node apps/cli/bin/stellar-pay.mjs shops add https://penny-shops.vercel.app

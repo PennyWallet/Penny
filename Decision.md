@@ -25,7 +25,7 @@ Revisit if: the condition that should reopen it
 ## Index
 | Area | IDs |
 |---|---|
-| Architecture and security patterns | D1–D46 |
+| Architecture and security patterns | D1–D47 |
 | Tech stack and libraries | T1–T29 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
@@ -187,7 +187,7 @@ Accepted · 2026-12-21
 - **Revisit if:** we move to mainnet.
 
 ## D18. Per-site budget policy in Rust, gated on the spike
-Accepted · 2026-12-21 · *Spike passed; built 2026-12-27 and widened to approved sellers by D46. Not installed on device rules yet (R8.01)*
+Accepted · 2026-12-21 · *Spike passed; built 2026-12-27 and widened to approved sellers by D46, and installed on terminals that ask for it (D47)*
 - **Context:** the per-site budget is client-side only, so a compromised client could still give one site the whole cap. Also, the project otherwise has no Soroban code, in a Soroban hackathon.
 - **Choice:** a small policy contract keyed by `(account, rule, payee)`, built only if the spike passes by Dec 22.
 - **Why:** it enforces the site budget on-chain and shows real Rust work with tests.
@@ -387,6 +387,19 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
 
+## D47. A terminal asks for its approved sellers when it pairs, and accepts nothing less (2026-12-27, R8.01, approved by the user)
+- **Context:** the seller policy (D46) worked on testnet but no device carried it. Terminals are where agents pay without anyone watching.
+- **Choice:** `stellar-pay login --seller <paid page>` (repeatable, up to 10) reads each page's 402 for the address it wants paid, and puts those addresses in the pairing link. The web app lists them, and the passkey adds the device's rule with both policies: the daily limit, and ours with `default_limit` 0.
+- **Checked on-chain by the terminal:** the rule must carry our policy with exactly the list asked for. An older web app drops the list it doesn't know and adds a plain rule, so the terminal refuses that pairing. An unreadable list is a network error, never a pass.
+- **Nobody drops the list silently:** a damaged list makes the link invalid, and a web app without the policy's address refuses to add the device.
+- **Each seller's budget is the daily limit** (1 USDC). For now the list says who, and the daily limit says how much. The contract supports smaller budgets per seller.
+- **Names are only labels:** the terminal supplies the host name, so the web app always shows the full address and says which of the two the chain checks.
+- **The terminal also refuses first,** for a clear message before signing. Deleting its list changes nothing on-chain; the testnet run does exactly that.
+- **Setup deploys from the code's hash,** never from an earlier address. If that code isn't on testnet, it needs a local build with the same hash; without one, setup finishes and only this feature is off.
+- **Trade-offs:** changing the list means pairing again. A shop that changes its address stops being paid. A shop with several addresses needs one `--seller` per address. The first payment to each seller costs the facilitator more (D46).
+- **Rejected:** *a list for every device* (people in a browser choose sites as they go); *editing the list from the web app* (more owner calls and screens, days before the deadline); *sending site names to the chain* (it can't check them).
+- **Revisit if:** users ask to edit the list without pairing again, or shops change addresses often.
+
 ## D46. One Rust policy holds both the per-seller budget and the approved-seller list (2026-12-27, R8.01, asked by the user)
 - **Context:** the per-site budget (D18) and the approved shops (D44) are client checks. A copied device key ignores both and can give one seller the whole daily limit. D18 rejected an allowlist because the budget covered the real risk. Agents are now the first customer (D37), and choosing who an agent may pay matters as much to them as how much.
 - **Choice:** one policy contract, `contracts/site-budget`. Each listed seller has a budget per period, and `default_limit` covers everyone else; zero means approved sellers only. OpenZeppelin's spending-limit policy stays on the rule as the total cap.
@@ -395,7 +408,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **No rent on a payment:** the first version extended the contract's own lifetime inside `enforce`. That put 30 days of rent for the code on the first payment, and our facilitator refused it as over its fee ceiling. The deployer pays that rent now, as with OpenZeppelin's policies.
 - **Types copied, not imported:** the account's types are mirrored in `src/account.rs`, because the `stellar-accounts` crate isn't on the allowlist. A mismatch makes every call fail, never pass; the testnet run proves they match v0.8.0.
 - **Trade-off:** the list holds addresses, while people think in sites. One seller can use several addresses, and one address can serve several sites. The app has to show both.
-- **Not done:** no device carries it. Installing it changes the on-chain rules, pairing checks and setup, which needs the user's OK.
+- **Installed on devices by:** D47.
 - **Revisit if:** OpenZeppelin ships an equivalent audited policy.
 
 ## D45. A paired device checks its daily limit on-chain, not only that it has one (2026-12-26, R9.61, approved by the user)
@@ -413,7 +426,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Widening needs a person:** `shops add` and `shops off` ask at a terminal and refuse without one. `shops remove` doesn't.
 - **Trade-off:** it's a client check. An agent that can edit files or fake a terminal can change the list, and a copied key ignores it. The on-chain daily limit covers those cases.
 - **Rejected:** *a list enforced on-chain* (a new policy contract, days before the deadline); *on by default* (existing scripts would stop paying).
-- **Revisit if:** the on-chain site budget (L8) is built. *It is, since 2026-12-27: D46. This list stays until devices carry that policy.*
+- **Revisit if:** the on-chain site budget (L8) is built. *It is, since 2026-12-27: `login --seller` (D47). This list stays for terminals paired without one, and because it can be changed without pairing again.*
 
 ## D43. A request limit per visitor on `/relay` and `/rpc`, on the live site only (2026-12-25, R9.57, R9.58, asked by the user)
 - **Context:** `/relay` allowed 20 requests a minute for everyone together, so one visitor could lock all others out of making a wallet. `/rpc` had no limit.
