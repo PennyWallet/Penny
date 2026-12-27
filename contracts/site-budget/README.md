@@ -1,5 +1,58 @@
-# site-budget: planned, not built
+# site-budget: per-seller budgets, enforced on-chain
 
-This folder is a placeholder with no contract code. `pnpm run setup` deploys nothing from it, and nothing in Penny uses it.
+A Soroban policy for OpenZeppelin smart accounts (`stellar-accounts` v0.8.0). It sits on a device's rule next to OpenZeppelin's spending-limit policy. That one caps what the device spends in total. This one decides who the device can pay, and how much each seller can take per period. Both have to pass.
 
-The plan is a policy that limits how much a device can pay one site per day, enforced on-chain ([ROADMAP R8.01](../../ROADMAP.md), [Decision D18](../../Decision.md)). Today that limit (1 USDC a day per site) is a check in Penny's client. The daily limit per device is already on-chain, through OpenZeppelin's deployed policy.
+**Status:** tested, deployed to testnet and proven there on a real smart account. **Not used by Penny's apps yet:** `pnpm run setup` doesn't deploy it, and devices you add today don't carry it ([ROADMAP R8.01](../../ROADMAP.md), [Decision D46](../../Decision.md)). Nobody has audited it.
+
+## Settings
+| Setting | Meaning |
+|---|---|
+| `sellers` | Up to 50 addresses, each with its own budget per period. A budget of 0 blocks that seller |
+| `default_limit` | The budget of every other seller. 0 means the device pays approved sellers only |
+| `period_ledgers` | A rolling period of up to 30 days (17,280 ledgers a day) |
+
+Amounts are in the token's base units (USDC has 7 decimals).
+
+## Functions
+- The smart account calls `install`, `enforce` and `uninstall` (OpenZeppelin's `Policy` interface).
+- The owner calls `set_seller`, `remove_seller` and `set_default_limit` through the account. A device's rule covers the token contract only, so its key can't change its own list.
+- Anyone can read `get_config` and `get_usage`.
+
+## Behaviour worth knowing
+- Only a plain `transfer` of the rule's token passes. Everything else is refused, including `approve`.
+- Spending is counted in 24 slots per period. A payment can count for up to one slot too long (an hour, for a day), never too short. Storage stays the same size however many payments there are.
+- Changing a budget, or removing and adding the policy on the same rule, doesn't reset what a seller was already paid.
+- A muxed address counts as the account behind it, so a seller can't get a new budget by numbering its address.
+- `enforce` emits no event. x402 facilitators refuse a payment that emits events they don't know.
+- The contract never pays its own storage rent. Thirty days of rent for its code costs over 2 XLM, and on a payment it would land on the shop's facilitator. Whoever deploys the contract pays it, and has to renew it.
+
+## Errors
+| Code | Name |
+|---|---|
+| 4300 | `NotInstalled` |
+| 4301 | `AlreadyInstalled` |
+| 4302 | `InvalidParams` |
+| 4303 | `TooManySellers` |
+| 4304 | `OnlyCallContractAllowed` |
+| 4305 | `NotAllowed` |
+| 4306 | `SellerNotApproved` |
+| 4307 | `BudgetExceeded` |
+
+## Build and test
+Needs Rust with the `wasm32v1-none` target, and Stellar CLI 30 or newer to build.
+
+```bash
+cargo test
+stellar contract build
+```
+
+19 tests cover the limits (exactly at, and one unit over), the rolling period, authorization, malformed calls and very large amounts. One of them checks 2,000 random payments against a simple model.
+
+## Prove it on testnet
+With `pnpm run setup` done and `pnpm demo` running, from the repo root:
+
+```bash
+pnpm --filter @penny/scripts exec tsx site-budget.ts --wasm ../contracts/site-budget/target/wasm32v1-none/release/site_budget.wasm
+```
+
+It deploys the policy, makes a new wallet with a software passkey, approves one demo shop and pays through Penny's normal pipeline. The transactions of the last run are in [`docs/spike-notes.md`](../../docs/spike-notes.md).

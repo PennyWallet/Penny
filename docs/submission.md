@@ -40,6 +40,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 - **Smart accounts** (OpenZeppelin stellar-accounts v0.8.0 via `smart-account-kit` 0.11): one contract per user, with the passkey under the default rule and one rule per device.
 - **WebAuthn verifier** for the passkey and the **Ed25519 verifier** for device keys.
 - **Spending-limit policy**, one per device rule: a rolling daily limit, counted on-chain even when a third party submits the transaction.
+- **Our own Soroban policy** in Rust ([`contracts/site-budget`](https://github.com/PennyWallet/Penny/tree/main/contracts/site-budget)): approved sellers, each with its own budget. Proven on testnet, not yet used by the apps.
 - **x402 on Stellar**, the official `@x402/stellar` exact scheme, settled by our own facilitator, which accepts smart-account payers (C-addresses).
 - **USDC Stellar Asset Contract**, matched by contract ID, never by asset code.
 - **Fee sponsorship:** wallet deploys and admin changes go through our relayer endpoint, and settlement fees are paid by the facilitator.
@@ -51,6 +52,7 @@ In the extension the tab reloads with the payment attached, so the page you're l
 | On the live site, by hand: new wallet, test funds, article paid, in 85 seconds | `37d776b4ec87049f4b96fbf8c7ffaca9de9b98362990569f35c40e90622f69b3` |
 | Device key pays 0.01 USDC through x402 and our facilitator | `c9f3df5dc9bae89dda0e27bfb96d533e1c006a64b40869f3c1e9467fe80fe868` |
 | Over-limit payment fails **on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
+| Our own Rust policy refuses a seller that isn't approved, **on-chain** (contract proven; the apps don't use it yet) | `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a` |
 | A script pays with `stellar-pay --yes`, no prompt | `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
 | `stellar-pay` pays an MPP charge on the live demo | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df` |
 | Our example shop, run as a separate project, is paid through our facilitator | `397ee8872d73be7ab8e6b498a71879d65bdaa1682582ccb5479cbc1cba96a66a` |

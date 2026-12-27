@@ -23,3 +23,6 @@ scripts/spike/.state/
 
 # Vercel CLI project link (D25)
 .vercel
+
+# Written by `cargo test` (soroban-sdk testutils)
+test_snapshots/

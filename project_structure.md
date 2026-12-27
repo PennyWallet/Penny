@@ -1,7 +1,7 @@
 # Project structure: Penny
 
 > The repository, file by file: what each file is for and what it may depend on.
-> Everything tagged `[P0]` exists, and so does `apps/cli`. The other `[P1]` parts (`contracts/site-budget`) are stubs. Create files where this document says they go.
+> Everything tagged `[P0]` exists, and so does `apps/cli`. `contracts/site-budget` is built but not used by the apps yet. Create files where this document says they go.
 > If you need a file that isn't listed here, add it to this document in the same change.
 
 **Repos:** this tree spans five repos (D20). `packages/` → `PennyWallet/Penny-core`; `apps/web`, `apps/extension`, `apps/merchants` → `PennyWallet/Penny-web`, `Penny-extension`, `Penny-merchants`; everything else is the hub `PennyWallet/Penny`. Each component repo also has `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `.github/workflows/ci.yml` (calls the hub's `component.yml`, D30) and `.githooks/commit-msg` (requires a roadmap task ID).
@@ -358,17 +358,19 @@ apps/cli/
 
 ---
 
-## 8. `contracts/site-budget` `[P1]`: per-site budget policy (Rust)
+## 8. `contracts/site-budget` `[P1]`: per-seller budget policy (Rust)
 
-Start only if `docs/spike-notes.md` says the spike passed by Dec 22.
+Built and proven on testnet, not installed on device rules yet (R8.01, D46).
 
 ```
 contracts/site-budget/
-├─ Cargo.toml                     # soroban-sdk = 30.0.0
+├─ Cargo.toml, Cargo.lock         # soroban-sdk = 30.0.0, nothing else
 ├─ src/
-│  ├─ lib.rs                      # policy: (account, rule, payee) → {limit, period, spent, window_start}
-│  └─ test.rs                     # limits, period rollover, many payees; fuzz targets
-└─ README.md                      # interface, deployment, how setup installs it
+│  ├─ lib.rs                      # the policy: install, enforce, uninstall; seller list; errors and events
+│  ├─ account.rs                  # the smart account's types, copied from stellar-accounts v0.8.0
+│  ├─ window.rs                   # rolling period in at most 25 slots
+│  └─ test.rs                     # limits, period, authorization, malformed calls, random payments against a model
+└─ README.md                      # settings, functions, errors, build, testnet proof
 ```
 
 ---
@@ -390,6 +392,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 │  └─ contract-exists.test.ts
 ├─ demo.ts                        # [P0] `pnpm demo [--env f] [--no-extension]`: starts merchants, prints /health, builds the extension, starts the PWA, prints URLs
 ├─ integration.ts                 # [P0] scripted testnet run (pnpm test:integration): wallet, device, faucet, x402, over-cap and revoked refused on-chain; prints tx hashes
+├─ site-budget.ts                 # [P1] testnet proof of contracts/site-budget: approved seller paid, others refused on-chain; prints tx hashes
 ├─ ensure-submodules.mjs          # runs before `pnpm install`: fetches the component repos if the clone lacks them (plain JS, nothing installed yet)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)

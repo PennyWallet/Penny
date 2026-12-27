@@ -1,8 +1,7 @@
-# [P1] Per-site budget policy (ROADMAP R8.01, PRD L8, Decision.md D18).
-# Start only if gate G2 passes.
+# Per-seller budget policy for Penny device rules (ROADMAP R8.01, PRD L8, Decision.md D18, D46).
 [package]
 name = "site-budget"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2021"
 publish = false
 
@@ -10,10 +9,10 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-soroban-sdk = "30.0.0"
+soroban-sdk = "=30.0.0"
 
 [dev-dependencies]
-soroban-sdk = { version = "30.0.0", features = ["testutils"] }
+soroban-sdk = { version = "=30.0.0", features = ["testutils"] }
 
 [profile.release]
 opt-level = "z"
