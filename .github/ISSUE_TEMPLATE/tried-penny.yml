@@ -1,0 +1,52 @@
+name: I tried Penny
+description: How it went, in two minutes. "It broke at step 2" helps as much as "it worked".
+title: 'I tried Penny: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying it. Penny runs on Stellar testnet, so the money is pretend.
+        **Never post a passkey, a recovery link or a password here.** This page is public.
+  - type: dropdown
+    id: tried
+    attributes:
+      label: What did you try?
+      multiple: true
+      options:
+        - The web app
+        - The Chrome extension
+        - The terminal (stellar-pay)
+        - Penny as a buyer in my own shop
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options:
+        - Everything worked
+        - I paid for something, but part of it was confusing
+        - I got stuck before paying
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck, or what wasn't clear?
+      description: The step, what you saw, and which phone or computer and browser you used.
+  - type: textarea
+    id: use
+    attributes:
+      label: Would you use something like this, and for what?
+  - type: input
+    id: wallet
+    attributes:
+      label: Your test wallet's address, if you like
+      description: It starts with C and is on the Wallet page. Anyone who has it can see the wallet's test payments.
+      placeholder: C...
+  - type: checkboxes
+    id: listing
+    attributes:
+      label: May we mention it?
+      options:
+        - label: Penny's docs may list this wallet as an outside tester's.

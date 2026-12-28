@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try Penny in five minutes
+    url: https://github.com/PennyWallet/Penny/blob/main/docs/try-penny.md
+    about: The steps, with nothing to install.
+  - name: Take Penny payments in your own shop
+    url: https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md
+    about: For x402 sellers on Stellar testnet.
