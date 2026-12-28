@@ -13,12 +13,12 @@
 | Team info | The line under "Team" below |
 | Project link | https://penny-wallet-app.vercel.app |
 | GitHub repo | https://github.com/PennyWallet/Penny |
-| Video | `penny-demo-2.mp4` (2:18) from the [release](https://github.com/PennyWallet/Penny/releases/tag/demo-video), as a YouTube link if the form wants one |
+| Video | https://github.com/PennyWallet/Penny#demo. If the form takes only YouTube, upload `penny-demo-2.mp4` (2:18) from the [release](https://github.com/PennyWallet/Penny/releases/tag/demo-video) |
 | Website | https://penny-shops.vercel.app |
 | Other | Terminal: https://github.com/PennyWallet/Penny/releases/tag/stellar-pay-testnet · Chrome extension: https://github.com/PennyWallet/Penny/releases/tag/extension-testnet |
 | X, LinkedIn | Leave out |
 | Contact info | The user's own. Only the organizers see it |
-| Description | All of [`submission-description.md`](submission-description.md) |
+| Description | All of [`submission-description.md`](submission-description.md). It has no command boxes, because the form breaks links inside them |
 
 Creating the Build doesn't enter it. On the [hackathon page](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), choose **Register**, then **Submit Build**, before 29 December, 21:00 (UTC+1).
 

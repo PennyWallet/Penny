@@ -448,7 +448,7 @@ docs/
 ├─ submission.md                 # DoraHacks form, field by field, with background (R9.07; the user submits)
 ├─ submission-description.md     # the text for the form's description box, pasted as it is
 ├─ demo-video.md                 # R8.06: script and shot list for the demo video
-└─ screenshots/                   # for the README
+└─ screenshots/                   # for the README; demo.gif is a clip of the demo video
 ```
 
 ---

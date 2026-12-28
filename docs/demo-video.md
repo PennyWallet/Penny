@@ -113,5 +113,6 @@ stellar-pay pay https://penny-shops.vercel.app/files/paid-web-sample.csv --max 0
 ## After recording
 1. Watch it once with the sound off, and check that no personal details show.
 2. Upload it to YouTube (unlisted is fine) or another site that plays without logging in.
-3. Send the link, so it can replace the TODO in [`submission.md`](submission.md) and go in the README.
-4. When you've finished, revoke the demo terminal in **Devices** if it's still there, and close the terminal window.
+3. Send the link, so it can replace the one in [`submission.md`](submission.md) and the README.
+4. If the tricked-agent scene changed, make the README's clip again. `docs/screenshots/demo.gif` is 1:07 to 1:27 of the published video, cropped to the window and its captions.
+5. When you've finished, revoke the demo terminal in **Devices** if it's still there, and close the terminal window.
