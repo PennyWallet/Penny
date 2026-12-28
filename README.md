@@ -18,7 +18,7 @@ The agent gets its own key and its own daily limit. The smart account enforces t
 
 - Your wallet is a Stellar smart account. You control it with a passkey (Face ID, Touch ID, Windows Hello or a security key), so there's no seed phrase to write down.
 - A terminal's key can only send USDC, up to 1 USDC a day. The web app and the extension get 5 each.
-- You can also choose who a terminal pays. The chain then refuses every other seller, and standard x402 shops on Stellar testnet take its payments.
+- You can also choose who a terminal pays. The chain then refuses every other seller, and x402 shops outside Penny, such as Stellar's own demo, can take its payments.
 - On a site you trust, payments up to 0.10 USDC go through on their own. Anything else asks you first, in a sheet that shows the site, the amount, who gets paid and what's left today.
 - If you lose your passkey, a backup passkey you added earlier can still open the wallet and remove whatever was lost with it.
 - To cut a device off, revoke it in the web app with your passkey. The chain refuses its next payment.
@@ -172,7 +172,7 @@ A passkey belongs to one web address, so a wallet made on the live site doesn't 
 | Approved sellers for the command line, on-chain | Real: a terminal paired with `login --seller <paid page>` can pay only the sellers you approved, up to 10. They share its 1 USDC a day equally. Our own Rust policy enforces both ([`contracts/site-budget`](contracts/site-budget/README.md)). It is that terminal's only on-chain limit, and nobody has audited it ([Decision D48](Decision.md)). The web app and extension can pay any seller |
 | Changing a device's daily limit, mobile app | Not built (planned, see `ROADMAP.md`). Every device keeps the limit it was added with |
 | Opening your wallet from a second browser | Yes, with a link or QR code from Settings in the first browser (Decision D26). The new browser checks the wallet on-chain and asks for your passkey; a forged link is refused (testnet run 2026-12-22). The kit's indexer route is built too, but the shared testnet indexer has no deploy records for new wallets right now ([R5.14](ROADMAP.md)) |
-| Paying other people's x402 sites | From a terminal paired for that shop (`login --seller`), yes: it pays through the shop's own payment service. We've paid Stellar's own demo shop, which we don't run. From the web app, the extension or any other terminal, only if the shop uses a facilitator that allows the spending-limit event, such as ours ([guide](docs/accept-penny.md)); Stellar's demo refuses those (`invalid_exact_stellar_payload_event_not_transfer`), and `stellar-pay` then says how to pair for it. A shop's price must be in testnet USDC. No outside seller uses our facilitator yet |
+| Paying other people's x402 sites | From a terminal paired for that shop (`login --seller`), yes: it pays through the shop's own payment service. We've paid Stellar's own demo shop, which we don't run. On the live site, a shop that keeps the x402 library's default fee limit still refuses a new terminal's first payment, until our shops server is redeployed ([R9.78](ROADMAP.md)). From the web app, the extension or any other terminal, only if the shop uses a facilitator that allows the spending-limit event, such as ours ([guide](docs/accept-penny.md)); Stellar's demo refuses those (`invalid_exact_stellar_payload_event_not_transfer`), and `stellar-pay` then says how to pair for it. A shop's price must be in testnet USDC. No outside seller uses our facilitator yet |
 
 The extension only pays page loads (GET), and only for the top-level page. A paid form submission or in-page request gets a notice instead, because replaying those can submit something twice.
 
@@ -210,7 +210,7 @@ Look up any hash at `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | Penny pays an MPP charge; sending the same payment again was refused | `2694e75eda2afd5573a2dab8a095d6b1a0610d8fc79d8ef2fbe4533000695caa` |
 | A payment over the daily limit, forced past simulation, fails on-chain | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | Our own policy refuses a seller that isn't approved (failed transaction, error 4306) | `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a` |
-| A terminal with approved sellers, paired on the live site, pays Stellar's own x402 demo shop through that shop's payment service | `8f0e801e92ded611c7c6d565c9a25097013b39fcbdffeb731be784cef2d3f4ef` |
+| On the live site, by hand: a terminal paired for Stellar's own x402 demo shop pays it, through that shop's payment service | `182dd8ce489aadd593ab46f315f87c241e7935a8138d575317d50aaaf5246a59` |
 | The same key, under the limit, succeeds (control) | `9f06e6481fcf9be858936961825554a7dac9480b1289f43277a418d4d55019ea` |
 | `stellar-pay` pays the live site: an MPP answer, then an x402 article | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df`, `01a312c9353b82f8b05e882a728b5cb430d4ca35e60c0c5ec55cb1d0df06623b` |
 | An AI agent (Claude Opus 5.5, run through Claude Code with only `stellar-pay` allowed) buys an answer for 0.02; Penny then refused a 0.25 file at `--max 0.10` | `9811239fb8e38553d794dddca600393315fb9f3f775b11f19e0af74f786b3a4c` |

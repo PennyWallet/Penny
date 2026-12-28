@@ -150,7 +150,7 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 - Settings per `(smart_account, context_rule_id)`: `{ default_limit, period_ledgers, sellers: Map<payee, limit> }`. A listed seller has its own budget; any other gets `default_limit`. `default_limit` 0 means approved sellers only; 1 USDC a day is the per-site budget of L8.
 - Spending per `(smart_account, context_rule_id, payee)`, in 24 slots of a rolling period, in temporary storage that outlives the period. It may count up to one slot too long, never too short.
 - Only the owner's passkey can change the list: a device's rule covers the USDC contract and nothing else.
-- `enforce` emits no event, so any facilitator can settle the payment. It declares about 20,000 stroops, 23,000 the first time, also with 10 sellers; the standard ceiling is 50,000.
+- `enforce` emits no event, so any facilitator can settle the payment. It declares about 20,000 stroops, 23,000 the first time, also with 10 sellers; the standard ceiling is 50,000. That needs the storage `/relay` pays ahead (§8.5): without it a new terminal's first payment declares about 390,000.
 - The contract doesn't extend its own instance or code. Whoever deploys it pays that rent and renews it. The terminal's own storage is renewed for 90 days when it is added (§8.5).
 - Penny installs it with `default_limit` 0. The 1 USDC per-site budget is still client-side on every device (§6.3), and the README says so.
 

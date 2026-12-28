@@ -393,3 +393,21 @@ Web app redeployed from Penny-web `a334b5a`. On the live site a new wallet (`CD3
 **On the live site** (web app redeployed from Penny-web `4b75c59`, shops not redeployed). New wallet `CDJTJJ57WESLKRSKH557IODC3E62QNS3YVCU6URT2KIKNMZ7XVC3FAQK`, simulated passkey, two sellers approved at 0.50 each. The terminal paid our article and Stellar's demo (`8f0e801e92ded611c7c6d565c9a25097013b39fcbdffeb731be784cef2d3f4ef`, 17,350 stroops, sent by Stellar's own facilitator). It refused our file shop, and so did the chain once the list was deleted from the terminal's files. Nobody has done this by hand yet.
 - Our live policy's own storage was renewed to 175 days, about 2027-06-21: `6803bc2babcc9e9be4f65125ce0486e2cb983455d0c09ceeb0baa4046c3f9992`.
 - Until the shops are redeployed with R9.78, a terminal paired on the live site has 30 days of storage, not 90. So a standard shop may refuse it after about a day without a payment. `stellar-pay` then says to pair again.
+
+## 2026-12-28 · R9.77 by hand, and a correction to the storage rent above (R9.78)
+**By hand, on the live site.** The user paired a terminal for Stellar's demo shop with their own passkey (rule 5 of `CBLFYJDS7KE35LXMFVQAZBZTO42KNHRUYKTTFUXNSPZ7HQAIACV7BSR2`) and paid it 0.01 USDC: `182dd8ce489aadd593ab46f315f87c241e7935a8138d575317d50aaaf5246a59`, sent by the demo's own facilitator. They finished by pasting the wallet and typing the rule number into the terminal.
+
+**That payment cost 345,338 stroops, not about 17,000.** The notes above say a terminal paired on the live site has 30 days of storage. That's wrong: a new entry gets the network's minimum, 7 days, and the first payment that reads it renews it to 30. Three entries that rule uses went from 7.0, 7.0 and 6.5 days to 30 in that transaction, and 332,581 of the stroops were rent.
+- The earlier live payment to the demo (`8f0e801e92ded611c7c6d565c9a25097013b39fcbdffeb731be784cef2d3f4ef`) was cheap only because the same terminal had paid our article first.
+- Stellar's demo took a payment declaring 399,918 stroops, so its ceiling is above the library's default of 50,000. It can't show whether a shop with the default would accept.
+
+**Checked against the default.** Two throwaway wallets, each paired for Stellar's demo. Their first payment was signed but not sent, and given to the official facilitator (`@x402/stellar` 2.34) with its default settings:
+
+| `/relay` used | Rule stored for | Declared fee | Answer |
+|---|---|---|---|
+| The live site's, without R9.78 | 7.0 days | 390,613 | refused, `invalid_exact_stellar_payload_fee_exceeds_maximum` |
+| The merged one, with R9.78 | 90.0 days | 23,215 | valid |
+
+So until the shops are redeployed, a shop with the default ceiling refuses a new terminal's first payment, and pairing again doesn't help. `pnpm test:integration` now fails if a new terminal's first payment declares more than 50,000 stroops.
+
+**Full run with that check** (34 steps passed, merged `/relay`): the first payment declared 23,643 stroops (`69833c167782c145b4d17ce9ad30129218eddfa7de745b8a007f6048744a90e8`), and the same terminal then paid Stellar's demo (`387921adff071ba112f477f0d0254f8c03c4ef99e226bb4e7f2b40fc500142b8`). An earlier run stopped when the Mac's lid was closed, and the script had counted the stopped program as a success. It now counts that as a failure.
