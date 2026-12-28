@@ -117,7 +117,7 @@ pnpm demo
 
 The guides above work here too. Use the localhost addresses, add `--local` to every `stellar-pay` command, and load the extension from `apps/extension/.output/chrome-mv3`. (`.output` is a hidden folder. On a Mac, press Command-Shift-G in the file window and paste the full path.) A passkey belongs to one web address, so make a new wallet on localhost. Both extension builds have the same ID, so load one at a time.
 
-If your network can't reach `soroban-testnet.stellar.org`, set `RPC_URL` in `.env` to another public testnet RPC, such as `https://rpc.ankr.com/stellar_testnet_soroban`, and run setup again.
+If your network can't reach `soroban-testnet.stellar.org`, use another public testnet RPC, such as `https://rpc.ankr.com/stellar_testnet_soroban`. For your own copy, set `RPC_URL` to it in `.env` and run setup again. `stellar-pay` and `pnpm demo:agent` take it from your shell: `export RPC_URL=https://rpc.ankr.com/stellar_testnet_soroban`.
 
 ### Checks
 | Command | What it does |

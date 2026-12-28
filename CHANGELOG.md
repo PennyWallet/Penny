@@ -28,7 +28,8 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Clearer pairing: an open web app page moves to the new version by itself or offers to reload, and `stellar-pay` explains a wrong paste, an outdated page and a lost connection.
 - A terminal with approved sellers can pay any standard x402 shop on Stellar testnet, such as Stellar's own demo, not only shops using our facilitator. Its sellers share the 1 USDC a day. `stellar-pay` says how to pair when a shop refuses the wallet.
 - Such a terminal's storage rent is paid 90 days ahead, so shops with the default fee limit don't refuse its first payment, or one after a few quiet days.
-- `pnpm run setup` and `pnpm demo:agent` name the service they can't reach and say what to try, instead of "fetch failed".
+- `pnpm run setup` and `pnpm demo:agent` name the service they can't reach and say what to try, instead of "fetch failed". So does `stellar-pay` when it can't reach Stellar, instead of "Could not read the rule on-chain".
+- `pnpm demo:agent` works through another testnet RPC, set with `RPC_URL`, on networks that block the usual one.
 - A shorter README. Every transaction we cite is in [`docs/evidence.md`](docs/evidence.md).
 - A ready-made ZIP of the Chrome extension for the live testnet site.
 - `contracts/site-budget`: a Rust policy that limits which sellers a device can pay and how much each can take, enforced on-chain.

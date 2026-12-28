@@ -30,6 +30,8 @@ In scripts, the content goes to stdout and every message to stderr. Exit codes: 
 
 The key is in `~/.config/penny/device.json`, readable only by you, but not encrypted. Whoever copies it can spend up to the daily limit until you remove the device. `PENNY_CONFIG_DIR` moves the folder, and `PENNY_DEVICE_SECRET` supplies the key from a secret store.
 
+If your network blocks Stellar's testnet RPC, set `RPC_URL` to another public one, such as `https://rpc.ankr.com/stellar_testnet_soroban`.
+
 ## Approved sellers, enforced on-chain
 Give `login` a paid page from each seller this terminal may pay:
 

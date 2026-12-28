@@ -31,7 +31,7 @@ import {
 import { contractExists } from './lib/contract-exists.js';
 import { localBuild, siteBudgetDeployer } from './lib/site-budget-contract.js';
 import { mergeEnv, parseEnv, renderEnv, type EnvMap } from './lib/env-file.js';
-import { reach } from './lib/reach.js';
+import { reach, reachTestnet } from './lib/reach.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FRIENDBOT_URL = process.env['FRIENDBOT_URL'] ?? 'https://friendbot.stellar.org';
@@ -176,17 +176,12 @@ async function main(): Promise<void> {
   const rpcUrl = env['RPC_URL'] ?? '';
   const server = new rpc.Server(rpcUrl);
   step('Testnet RPC');
-  const { passphrase } = await reach(
+  await reachTestnet(
     rpcUrl,
     () => server.getNetwork(),
     `Penny reads and writes Stellar testnet through it. ${CHECK_CONNECTION}\n` +
       `  If your network blocks it, set RPC_URL in ${outPath} to another public testnet RPC (the README names one).\n  ${RERUN}`,
   );
-  if (passphrase !== TESTNET_PASSPHRASE) {
-    fail(
-      `RPC_URL must be a Stellar testnet RPC, and ${rpcUrl} isn't. Penny never touches mainnet.`,
-    );
-  }
   console.log(`  ok ${rpcUrl}`);
 
   const usdc = new Asset('USDC', env['USDC_ISSUER'] ?? '');

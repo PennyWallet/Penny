@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reach } from './reach.js';
+import { reach, reachTestnet } from './reach.js';
 
 const failing = (e: unknown) => () => Promise.reject(e as Error);
 
@@ -27,5 +27,21 @@ describe('reach', () => {
   it('says "no answer" when the error explains nothing, like the Stellar SDK\'s', async () => {
     for (const e of [new Error('fetch failed'), 'gone'])
       await expect(reach('https://rpc.test', failing(e), 'x')).rejects.toThrow('(no answer)');
+  });
+});
+
+describe('reachTestnet', () => {
+  const on = (passphrase: string) => () => Promise.resolve({ passphrase });
+
+  it('accepts a testnet server and refuses any other network', async () => {
+    await reachTestnet('https://rpc.test', on('Test SDF Network ; September 2015'), 'x');
+    await expect(
+      reachTestnet('https://rpc.test', on('Some Other Network ; 2026'), 'x'),
+    ).rejects.toThrow("RPC_URL must be a Stellar testnet RPC, and https://rpc.test isn't.");
+  });
+  it('names the server that does not answer', async () => {
+    await expect(
+      reachTestnet('https://rpc.test', failing(new Error('fetch failed')), 'Set RPC_URL.'),
+    ).rejects.toThrow("Couldn't reach https://rpc.test (no answer).\n  Set RPC_URL.");
   });
 });
