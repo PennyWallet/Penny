@@ -24,6 +24,7 @@ penny/
 ├─ docs/                          # spike notes, guides and screenshots
 ├─ examples/shop/ (shop.mjs)      # D34: a tiny shop with its own package.json, outside the workspace; copy it to use it
 ├─ .github/workflows/ci.yml       # typecheck, lint, unit tests, gitleaks, constraint greps, roadmap check
+├─ .github/ISSUE_TEMPLATE/         # "I tried Penny" form for outside testers, and links to the two guides (R9.76)
 ├─ .github/workflows/component.yml # D30: the checks each component repo's own ci.yml calls
 ├─ .githooks/pre-commit           # runs scripts/check-roadmap.ts (enabled by `pnpm install`'s prepare script via core.hooksPath)
 ├─ .env.example                   # every env var with a comment; no real values
@@ -441,7 +442,7 @@ docs/
 ├─ evidence.md                    # R9.81: every transaction we cite, and the contracts Penny uses
 ├─ security-pass.md               # R7.05: Constraints checks, secrets scan, bundle check, threat-table evidence, findings
 ├─ design.md                      # R5.15: art direction, tokens, type, components, motion rules for the PWA
-├─ try-penny.md                  # R9.76: five-minute guide for outside testers
+├─ try-penny.md                  # R9.76: five-minute guide for outside testers, with the terminal and the feedback form
 ├─ accept-penny.md                # R8.08: seller guide
 ├─ costs-and-pricing.md           # R9.27: measured fees, pricing ideas, mainnet blockers
 ├─ submission.md                 # DoraHacks submission text, ready to paste (R9.07; the user submits)
