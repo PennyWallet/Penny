@@ -8,7 +8,7 @@ stellar-pay pay https://penny-shops.vercel.app/article/hello-paid-web --yes
 
 The agent gets its own key and its own daily limit, and your smart account enforces that limit on-chain. A bug, a loop, a bad prompt or even a stolen key can't spend more.
 
-**[Watch the demo video](https://github.com/PennyWallet/Penny/releases/tag/demo-video)** (1:58, an MP4 to download) · **[Try it live](#live-demo-stellar-testnet)** · **[How to run](#how-to-run)** · **[What's real and what isn't](#whats-real-and-what-isnt)**
+**[Watch the demo video](https://github.com/PennyWallet/Penny/releases/tag/demo-video)** (2:18, an MP4 to download) · **[Try it live](#live-demo-stellar-testnet)** · **[How to run](#how-to-run)** · **[What's real and what isn't](#whats-real-and-what-isnt)**
 
 > **Testnet only, and unaudited.** Penny never talks to Stellar mainnet, and nothing in it holds real money. Nobody has audited Penny or its contract. OpenZeppelin [audited a v0.7.0 release candidate](https://www.openzeppelin.com/news/stellar-contracts-rc-v0.7.0-audit) of the smart-account contracts; Penny uses v0.8.0, and we found no audit of that. The Smart Account Kit hasn't had a public audit yet.
 > Built for Stellar Hacks: Full Orbit. The first commit is from December 21, 2026.
@@ -58,27 +58,19 @@ There's nothing to install. You need a browser with a passkey available.
 4. **Devices** shows each device's limit and lets you revoke it.
 
 ### Try it from a script or an agent
-`stellar-pay` isn't on npm, so it runs from a copy of this repo. You need git, Node 22.13+ and pnpm 11 (`corepack enable`).
+You need Node 22.13 or newer. This installs `stellar-pay`, [one file with no dependencies](https://github.com/PennyWallet/Penny/releases/tag/stellar-pay-testnet):
 
 ```bash
-git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
-cd Penny
-pnpm install
+npm install -g https://github.com/PennyWallet/Penny/releases/download/stellar-pay-testnet/stellar-pay.tgz
 ```
 
 1. Make a wallet in the web app first (above), with test funds.
-2. Pair this terminal: `node apps/cli/bin/stellar-pay.mjs login`. Check that both codes match, then approve with your passkey.
-3. Pay: `node apps/cli/bin/stellar-pay.mjs pay https://penny-shops.vercel.app/article/hello-paid-web --yes`. The article goes to stdout, the price and transaction to stderr.
+2. Pair this terminal: `stellar-pay login`. Check that both codes match, then approve with your passkey.
+3. Pay: `stellar-pay pay https://penny-shops.vercel.app/article/hello-paid-web --yes`. The article goes to stdout, the price and transaction to stderr.
 4. Pay for something bigger, the 0.25 USDC file at `https://penny-shops.vercel.app/files/paid-web-sample.csv`. It's refused with exit code 3, because `--yes` stops at 0.10 unless you pass `--max`.
-5. Pair again, this time for one seller, a shop we don't run: `node apps/cli/bin/stellar-pay.mjs login --seller https://stellar.org/x402-demo/api/protected/testnet`. Paying that address works. Every other seller is refused, by the terminal and by the chain.
+5. Pair again, this time for one seller, a shop we don't run: `stellar-pay login --seller https://stellar.org/x402-demo/api/protected/testnet`. Paying that address works. Every other seller is refused, by the terminal and by the chain.
 
-It's also a Stellar CLI plugin. Link it into a folder on your PATH, and `stellar pay pay <url> --yes` works:
-
-```bash
-ln -s "$PWD/apps/cli/bin/stellar-pay.mjs" ~/.local/bin/stellar-pay
-```
-
-All commands: [`apps/cli/README.md`](apps/cli/README.md). If you cloned without `--recurse-submodules`, the first `pnpm install` fetches the missing parts and asks you to run it again. GitHub's ZIP download won't work, because it leaves those parts out.
+It's also a plugin for the Stellar CLI: with both installed, `stellar pay pay <url> --yes` works. In a copy of this repo you can run it without installing it, as `node apps/cli/bin/stellar-pay.mjs`. All commands: [`apps/cli/README.md`](apps/cli/README.md).
 
 ### Try it in the extension
 1. Download `penny-extension-testnet.zip` from the [release page](https://github.com/PennyWallet/Penny/releases/tag/extension-testnet) and unzip it somewhere you'll keep it.
@@ -91,9 +83,12 @@ All commands: [`apps/cli/README.md`](apps/cli/README.md). If you cloned without 
 To build it yourself, see [`apps/extension/README.md`](https://github.com/PennyWallet/Penny-extension#readme).
 
 ### See a tricked agent get stopped
-With a copy of the repo, this needs no wallet, keys or `.env`. It takes about two minutes.
+This needs a copy of the repo, but no wallet, keys or `.env`. It takes about two minutes.
 
 ```bash
+git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
+cd Penny
+pnpm install
 pnpm demo:agent
 ```
 
@@ -112,6 +107,7 @@ pnpm run setup
 pnpm demo
 ```
 
+- If you cloned without `--recurse-submodules`, the first `pnpm install` fetches the missing parts and asks you to run it again. GitHub's ZIP download won't work, because it leaves those parts out.
 - `pnpm run setup` works on an empty testnet and takes a minute or two. It makes the demo's keys, funds them with friendbot, buys testnet USDC for the faucet and checks the shared contracts. It prints only public addresses and transaction hashes, and it's safe to run again.
 - `pnpm demo` checks every service a payment needs and says which one is down. Then it starts the demo shops at <http://localhost:8787> and the web app at <http://localhost:5173>, and builds the extension.
 
@@ -138,7 +134,7 @@ Every pull request runs all of these but the last.
 | x402 payments | The official `@x402/stellar` scheme, settled by our own facilitator, or by the shop's own when the terminal has approved sellers |
 | x402 shops we don't run | A terminal paired for that shop can pay it, and we've paid Stellar's own demo. The web app, the extension and other terminals use OpenZeppelin's limit, which adds its own event to every payment, and the standard facilitator refuses that. They can only pay shops whose facilitator accepts the event, such as ours ([guide](docs/accept-penny.md)). Prices must be in testnet USDC. No outside seller uses our facilitator yet |
 | MPP charges | Paid at shops set up like ours. A shop on Stellar's official package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet ([D38](Decision.md)) |
-| `stellar-pay` | Works, but isn't on npm. On a Mac it keeps its key in the keychain, which macOS encrypts. Elsewhere the key is in a file only you can read, which isn't encrypted |
+| `stellar-pay` | Works, and installs from our release page. It isn't on npm. On a Mac it keeps its key in the keychain, which macOS encrypts. Elsewhere the key is in a file only you can read, which isn't encrypted |
 | Extension | Pays page loads only. A paid form, or a request inside a page, gets a notice instead, because sending it again could submit something twice |
 | Backup passkey, second browser | You need the link or QR code from Settings; without it, a new browser can't find the wallet. Tested by hand on the live site: a backup passkey opened the wallet in another browser. Removing a lost passkey with the backup was tested only by a script, with simulated passkeys |
 | Speed | A payment takes 9 to 15 seconds on testnet, and our target was 5. Most of it is waiting for the ledger, because Penny shows the content only once the payment has settled |
@@ -148,7 +144,7 @@ Every pull request runs all of these but the last.
 This reads any Penny wallet's rules from its contract. You don't need a wallet or a paired terminal. It also prints a command that reads the same limit with Stellar's own CLI, so you don't have to trust Penny's program.
 
 ```bash
-node apps/cli/bin/stellar-pay.mjs limits --on-chain --wallet CBTLOVWZWAGA5AYHFB3ENXPA5NYHJABCU4FOD5F7LKXWXKE3D6FLN3U7
+stellar-pay limits --on-chain --wallet CBTLOVWZWAGA5AYHFB3ENXPA5NYHJABCU4FOD5F7LKXWXKE3D6FLN3U7
 ```
 
 That wallet is one of our test wallets. It has a web device that may spend 5 USDC a day, and a terminal that may pay only one seller.

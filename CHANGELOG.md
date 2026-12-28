@@ -24,7 +24,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - `stellar-pay shops`: an optional list of the only shops the terminal may pay.
 - `pnpm demo:agent`: a web page tricks a scripted agent into paying the wrong seller, and the chain stops it. `stellar-pay` now says when the chain refused a payment, and exits with 3.
 - `stellar-pay limits --on-chain`: reads any Penny wallet's limits from its contract and says which checks aren't on-chain.
-- `stellar-pay` builds into one installable file with no dependencies (not published yet).
+- `stellar-pay` installs with one command, as one file with no dependencies, from the project's release page.
 - Clearer pairing: an open web app page moves to the new version by itself or offers to reload, and `stellar-pay` explains a wrong paste, an outdated page and a lost connection.
 - A terminal with approved sellers can pay any standard x402 shop on Stellar testnet, such as Stellar's own demo, not only shops using our facilitator. Its sellers share the 1 USDC a day. `stellar-pay` says how to pair when a shop refuses the wallet.
 - Such a terminal's storage rent is paid 90 days ahead, so shops with the default fee limit don't refuse its first payment, or one after a few quiet days.
