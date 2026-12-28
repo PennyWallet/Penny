@@ -383,8 +383,9 @@ contracts/site-budget/
 │  ├─ lib.rs                      # the policy: install, enforce, uninstall; seller list; errors and events
 │  ├─ account.rs                  # the smart account's types, copied from stellar-accounts v0.8.0
 │  ├─ window.rs                   # rolling period in at most 25 slots
-│  └─ test.rs                     # limits, period, authorization, malformed calls, random payments against a model
-└─ README.md                      # settings, functions, errors, build, testnet proof
+│  └─ test.rs                     # limits, period, authorization, malformed calls, events, random payments against a model
+├─ README.md                      # settings, functions, errors, build, testnet proof
+└─ FOR-AUDITORS.md                # scope, trust, guarantees and their tests, our own findings (R9.87). Not an audit
 ```
 
 ---
@@ -414,6 +415,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 ├─ agent-demo.ts                  # [P1] `pnpm demo:agent`: a page tricks the agent, the chain stops it; live testnet site, no setup
 ├─ integration.ts                 # [P0] scripted testnet run (pnpm test:integration): wallet, device, faucet, x402, over-cap and revoked refused on-chain; prints tx hashes
 ├─ site-budget.ts                 # [P1] testnet proof of contracts/site-budget: approved seller paid, others refused on-chain; prints tx hashes
+├─ contract-mutants.ts            # breaks contracts/site-budget in small ways and expects a test to fail each time; needs Rust, no network (T33)
 ├─ ensure-submodules.mjs          # runs before `pnpm install`: fetches the component repos if the clone lacks them (plain JS, nothing installed yet)
 ├─ check-roadmap.ts               # [P0] fails if a change set touches files but not ROADMAP.md (CI + pre-commit)
 └─ spike/                         # [P0, day 1] throwaway experiments; results go to docs/spike-notes.md (workspace package @penny/spike, T19)

@@ -170,7 +170,7 @@ The passkey has no spending limit on-chain. Penny uses it only to set up the wal
 | The extension pays an article in Chrome | [8c4fc7fd…c540](https://stellar.expert/explorer/testnet/tx/8c4fc7fd01b551b80f3deb518c53914748654594db5b007f9868eb0e8bebc540) |
 | A device is revoked; its next payment was refused | [031686d1…b447](https://stellar.expert/explorer/testnet/tx/031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447) |
 
-Our seller policy on the live site is [`CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD`](https://stellar.expert/explorer/testnet/contract/CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD), and building [`contracts/site-budget`](contracts/site-budget/README.md) gives the same code hash. More transactions, and the shared contracts Penny uses: [`docs/evidence.md`](docs/evidence.md).
+Our seller policy on the live site is [`CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD`](https://stellar.expert/explorer/testnet/contract/CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD), and building [`contracts/site-budget`](contracts/site-budget/README.md) gives the same code hash. [What an auditor would need](contracts/site-budget/FOR-AUDITORS.md) is written down: its guarantees, the test for each, and what we found ourselves. More transactions, and the shared contracts Penny uses: [`docs/evidence.md`](docs/evidence.md).
 
 ## How it works
 ```
