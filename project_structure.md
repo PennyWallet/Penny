@@ -445,7 +445,8 @@ docs/
 ├─ try-penny.md                  # R9.76: five-minute guide for outside testers, with the terminal and the feedback form
 ├─ accept-penny.md                # R8.08: seller guide
 ├─ costs-and-pricing.md           # R9.27: measured fees, pricing ideas, mainnet blockers
-├─ submission.md                 # DoraHacks submission text, ready to paste (R9.07; the user submits)
+├─ submission.md                 # DoraHacks form, field by field, with background (R9.07; the user submits)
+├─ submission-description.md     # the text for the form's description box, pasted as it is
 ├─ demo-video.md                 # R8.06: script and shot list for the demo video
 └─ screenshots/                   # for the README
 ```

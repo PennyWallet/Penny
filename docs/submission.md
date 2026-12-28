@@ -1,41 +1,28 @@
 # DoraHacks submission: Penny
 
-> Text for the Stellar Hacks: Full Orbit submission form, ready to paste. **The user submits** (ROADMAP R9.07).
-> Last checked 2026-12-28: links opened logged out, transactions and contracts looked up on testnet. Copy from "Name" down.
+> Answers for DoraHacks' "Create a new Build" form. **The user submits** (ROADMAP R9.07).
+> Last checked 2026-12-28: links opened logged out, transactions and contracts looked up on testnet.
 
-## Name
-Penny
+## The form
+| Field | Answer |
+|---|---|
+| Logo | [`apps/web/public/icon-512.png`](https://github.com/PennyWallet/Penny-web/blob/main/public/icon-512.png) |
+| Name | Penny |
+| Brief description | Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402 requests in USDC, with a daily limit per agent enforced by the chain. |
+| Tags | Stellar, Soroban, Payments, AI Agents, Stablecoins, Rust |
+| Team info | The line under "Team" below |
+| Project link | https://penny-wallet-app.vercel.app |
+| GitHub repo | https://github.com/PennyWallet/Penny |
+| Video | `penny-demo-2.mp4` (2:18) from the [release](https://github.com/PennyWallet/Penny/releases/tag/demo-video), as a YouTube link if the form wants one |
+| Website | https://penny-shops.vercel.app |
+| Other | Terminal: https://github.com/PennyWallet/Penny/releases/tag/stellar-pay-testnet · Chrome extension: https://github.com/PennyWallet/Penny/releases/tag/extension-testnet |
+| X, LinkedIn | Leave out |
+| Contact info | The user's own. Only the organizers see it |
+| Description | All of [`submission-description.md`](submission-description.md) |
 
-## One-liner
-Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402 requests in USDC, with a daily limit per agent enforced by the chain.
+Creating the Build doesn't enter it. On the [hackathon page](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), choose **Register**, then **Submit Build**, before 29 December, 21:00 (UTC+1).
 
-## Links
-- Code: https://github.com/PennyWallet/Penny (clone with `--recurse-submodules`; a plain clone fetches the rest on the first `pnpm install`)
-- Live demo (testnet): https://penny-wallet-app.vercel.app, with demo shops at https://penny-shops.vercel.app
-- Chrome extension, ready to load (testnet): https://github.com/PennyWallet/Penny/releases/tag/extension-testnet
-- `stellar-pay` for scripts and agents, one command to install (testnet): https://github.com/PennyWallet/Penny/releases/tag/stellar-pay-testnet
-- How to run: https://github.com/PennyWallet/Penny#how-to-run
-- Demo video (2:18): https://github.com/PennyWallet/Penny/releases/tag/demo-video
-
-## Description
-Software is starting to buy things: an agent calls a paid API, the API answers **HTTP 402 Payment Required** with a price, and the x402 protocol lets the agent pay a few cents in USDC on Stellar. But giving software a wallet or a card means trusting it with everything in there. A bug, a loop or a clever prompt can empty it.
-
-**Penny** gives each agent its own key and its own daily budget. You create the wallet in a web app with a passkey (Face ID, Touch ID, Windows Hello), pair a terminal once, and the script runs `stellar-pay pay <url> --yes` from then on. You can also choose which sellers it may pay (`stellar-pay login --seller <paid page>`): the chain refuses everyone else, and that terminal can pay x402 shops outside Penny, such as Stellar's own demo. The same wallet pays from the web app and a Chrome extension, each with its own key. The **limit is enforced on-chain** by an OpenZeppelin spending-limit policy on the smart account, so a stolen or buggy device key can't spend more than that device's limit. Revoking a device from the web app removes its rule, and the chain refuses its next payment.
-
-When a page answers 402, Penny:
-1. reads the price;
-2. checks the asset by its contract ID;
-3. decides whether to pay on its own (small amounts on sites you trust), ask you, or refuse;
-4. signs one Soroban authorization for `USDC.transfer(wallet → merchant)`, once;
-5. retries the request with the payment.
-
-In the extension the tab reloads with the payment attached, so the page you're looking at is the one that opens. Fees are sponsored, so you only ever see the price.
-
-**For sellers:** any x402 shop on Stellar testnet can take Penny payments by pointing at our facilitator, one changed line. Being paid from the web app takes a few more. There's a [guide](https://github.com/PennyWallet/Penny/blob/main/docs/accept-penny.md) and a small example shop.
-
-**Compared with what exists:** Stellar Agent Wallet already offers agents on-chain caps and x402, and stellar-agent-pay is a CLI plugin with locally checked limits. Penny does one job: you set it up in a web page with a passkey, and one wallet then pays from the terminal, the web app and the browser, each with its own on-chain limit. Stipend, also built for this hackathon, puts approved sellers and monthly budgets on-chain for a team's agents, and runs on your own machine. A terminal with approved sellers pays through the standard x402 facilitator. For devices that use OpenZeppelin's on-chain spending limit, whose extra event the standard one refuses, Penny runs its own. The [README](https://github.com/PennyWallet/Penny#similar-projects) has the comparison.
-
-**In the Stellar CLI:** with `stellar-pay` on your PATH, `stellar pay pay <url> --yes` works as a plugin (paid on testnet: `4d2c722f28908a621f3fd2836e578c1c258fb9cced25e26e724a42c268915e4a`).
+The rest of this page is background and isn't pasted.
 
 ## How it uses Stellar
 - **Smart accounts** (OpenZeppelin stellar-accounts v0.8.0 via `smart-account-kit` 0.11): one contract per user, with the passkey under the default rule and one rule per device.
