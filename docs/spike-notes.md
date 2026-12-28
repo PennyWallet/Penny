@@ -450,3 +450,39 @@ Tried from the terminal on the live site, with stand-ins for Horizon on this Mac
 | Never answers, with a 3 s limit on that call (a trial, not in the code) | Paid in 15 s (`8f817e8f70d3c79ea144037ef9685bd4163a17522e3ece717c71837db9db13ab`) |
 
 So T26 was wrong that Horizon being down can't break a payment. The web app and the extension share this code, but weren't tried.
+
+## 2026-12-28 · R9.90: the time limit, tried live
+Horizon was a stand-in on this Mac that takes the connection and never answers. The web app and both downloads were the published ones, paying the live shops.
+
+| Case | The payment |
+|---|---|
+| Web app before the fix | Paid in 40.7 s |
+| Extension before the fix | Still waiting after 75 s, then "Failed". Nothing was paid |
+| Terminal after | Paid in 13.3 s (`1816360f2aed0d89cf770927d878a408025e4107179086b14f5ebafc17baf7be`) |
+| Web app after | Paid in 18.1 s |
+| Extension after | The article opened in 14.6 s |
+| Terminal after, Horizon answering | Paid in 20.2 and 20.7 s (`10bde70101e9129fe08bd94227d17651ec811e0df8026c365031f6e2feac74d7`, `7ba4785330e6d62919a288ffe9c4f4f5d3ca34e735c85f724933cb8f414a6538`) |
+| Private shops with the fix, Horizon silent for them too | Paid in 16.3 s (`9e45347016b67f617fdb2217f9eb87b02a5b49350170eda6ae371089a2b26795`) |
+
+- A browser on the same network gave up on a plain read of Horizon after 75.0 s. That's how long a payment there could wait before.
+- **Correction:** T34 first said the live shops run in the same region as Horizon. Vercel runs them in Cape Town (`cpt1`), and Horizon is in the US.
+
+## 2026-12-28 · R9.91: two buyers at the same moment
+In the same tests, a terminal paid the live shops one second after a browser did. It got no answer for 60 seconds, Vercel stopped the request, and nothing was paid. The shops' log showed only the timeout.
+
+The cause, reproduced with two private shop servers that share one fee account, as on the live site: both took the account's next number, and each number can land once. `/relay` and the faucet have the same problem.
+
+| Two servers, two requests at the same moment | Before | After (D49) |
+|---|---|---|
+| Payments | 4 of 6 paid. One failed after 15 s, one was cut off after 64 s, one took 43.6 s | 10 of 10 paid, in 9.3 to 38.5 s |
+| Creating a wallet | 1 of 2 | 4 of 4 |
+| Adding a device | 1 of 2 | 4 of 4 |
+| Test funds for different wallets | 2 of 4 | 8 of 8 |
+| One wallet asking both servers | Not tried | 8 wallets, 16 requests, 8 payments. Each wallet holds exactly 2 USDC |
+
+- Before, paid: `a02c6e1abfeec37025dcebd713e926019e8668383c19679ce2023fafd9706af4`, `26d874eb7f7f4e3517cd53b7491a0d839e97b53e768bcaea45a059ce0dfd518c`, `1dc59148b17af83925e9b5826257127a65f35cb77958a7299b975290ea1a35f2` and `3812f85a85d41b3e027b740fac03bd2bb3431ed46968c1958d26e232ba13a8fd`.
+- After, one pair per round: `36c8a5c8861e3dfc20b3c0c562bed7d583a20091fab5fc484338d80e4a935be0` and `b25838de2325ac0a8d9e5a81d1e6bb813871ba15ef6240efcfb2ee0d26a6ee58`; `3009047f3c71db38a108f578c81487d134b1ec9876213e838708402f3f79461a` and `2b94c7f64f117883625782a997a99e7fd266db9c7bf22ec4129fde63815da3f9`; `a4dc0857adbfdea4d25dcc5926057c06bcbbace326e98338549d62e8d0fcbfdc` and `f52785c8938d8f9d6fba49360af75c4e05e874f38dba051c1152ab39ab867c45`; `ef571ad3c183f7c4f62c5169bb8b808983058c35a89d0ab86fcc236f3589aa45` and `43829ecd31c271f579ba4f1d22b2cd499c713618e4ac9a9e7123a11fa85bb102`; `dcf4b4b3c3c94a149df2cb5fcf4b4e93e41f017e3b07eb401a1a47287fb41bfe` and `e341e7e0c96cbd1534eb10d243ab8c0cfb343604246dcafd41b566ac4e699f55`.
+- One server alone was never the problem: four buyers at the same moment were all paid by the old code, in 19 to 40 s, one after another.
+- One faucet request got "could not send right now" although nothing was wrong with the wallet. The log said only "unknown error", and it didn't happen again in 12 more requests or 150 plain reads. The log now names errors of that kind.
+- Rounds where this Mac lost its network or slept in the middle of a step are left out.
+- **Not tried:** four buyers on two servers with the new code, and any of it on the live shops, which still run the old code.

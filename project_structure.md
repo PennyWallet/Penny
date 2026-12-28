@@ -294,6 +294,7 @@ apps/merchants/
 ├─ vercel.vite.config.mjs         # D25: the bundle's Vite config, run through apps/web's Vite (no new dependency)
 ├─ test/
 │  ├─ test-env.ts                 # a valid env with throwaway keys, shared by the tests
+│  ├─ ledger-account.ts           # an account's ledger entry as the RPC returns it, shared by the tests
 │  └─ fixtures/
 │     └─ x402-settle-simulation.json  # recorded settle-time simulation events of a real smart-account payment (never hand-edited)
 └─ src/
@@ -312,10 +313,12 @@ apps/merchants/
    ├─ prepaid-storage.test.ts
    ├─ visitor-limit.ts            # D43: per-visitor request limit for /relay and /rpc, on the live site only
    ├─ visitor-limit.test.ts
-   ├─ chain-calls.ts              # D42: sends one signed transaction and waits for it, for /relay and the faucet
+   ├─ chain-calls.ts              # D42: sends one signed transaction and waits for it. D49: says when it can never land, and tries again only then
    ├─ chain-calls.test.ts
    ├─ facilitator.ts              # in-process x402 facilitator (D23): official scheme, fee ceiling, policy-event tolerance
    ├─ facilitator.test.ts         # the tolerance on the recorded simulation: policy event passes, any other extra event fails
+   ├─ settle.ts                   # D49: runs the official settle until the chain has decided, again if another server used the fee account's number
+   ├─ settle.test.ts              # the official library's settle on a played-back network
    ├─ routes/
    │  ├─ index.tsx                # GET / : links and Pay with Penny links from the request origin, with QR codes
    │  ├─ index.test.tsx
