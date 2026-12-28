@@ -283,7 +283,7 @@ interface SigningSession {
 |---|---|
 | PWA | WebCrypto **Ed25519 non-extractable** `CryptoKey` in IndexedDB, wired into the kit through the kit's sign callback (B10, confirmed on testnet). The on-chain cap limits the damage if it's misused. |
 | Extension | Same, in the extension's IndexedDB, used only by the background service worker |
-| CLI (P1) | Ed25519 secret in `~/.config/penny/device.json`, `chmod 600`; env override `PENNY_DEVICE_SECRET` for agents |
+| CLI (P1) | Ed25519 secret in the Mac's keychain (T32). Elsewhere, or with `PENNY_KEYCHAIN=off`, in `~/.config/penny/device.json`, `chmod 600`; env override `PENNY_DEVICE_SECRET` for agents |
 
 The passkey always stays in the platform authenticator and is used **only by the PWA**. Penny stores its `credentialId` and the wallet `contractId`.
 
@@ -519,8 +519,8 @@ Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, wh
 
 ### 8.3 CLI (`apps/cli`, P1)
 - `stellar-pay login [--print] [--seller <url>]…`: generate a device key and pair through the PWA (§6.7). Default cap 1 USDC/day. `--seller` reads who that paid page asks to be paid; the chain then lets this terminal pay only those sellers, who share its limit (D47, D48). Standard x402 shops accept such a terminal.
-- `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
-- Runs from source through `tsx`; state in two 0600 files (D35).
+- `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. It never approves a second price for the same page, since the shop could still take the first payment (R9.86). Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
+- Runs from source through `tsx`; state in 0600 files (D35), and the key in the Mac's keychain where there is one (T32).
 - `stellar-pay balance | limits | history`.
 - `stellar-pay shops [list] | add <address> | remove <address> | off`: the approved shops (D44). The approver refuses any other origin before the price check, so nothing is signed. No list means any site; an empty list means none.
 - Installed as an executable named `stellar-pay`, so `stellar pay …` works too: the Stellar CLI runs any `stellar-<name>` program on PATH (checked with CLI 28.1.0, spike notes 2026-12-25).

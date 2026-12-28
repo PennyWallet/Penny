@@ -15,7 +15,7 @@ node apps/cli/bin/stellar-pay.mjs pay https://penny-shops.vercel.app/article/hel
 | `login --print` | For a server without a browser: prints a link and QR code. Finish with `login --wallet <address> --rule <number>` |
 | `login --seller <paid page>` | The same, but the chain lets this terminal pay only that page's seller. Repeat it for more |
 | `pay <url>` | Pays and prints the content. Asks first, unless you pass `--yes` |
-| `pay <url> --yes [--max 0.10]` | Never asks. Refuses anything above `--max` (0.10 USDC unless you say otherwise) |
+| `pay <url> --yes [--max 0.10]` | Never asks. Refuses anything above `--max` (0.10 USDC unless you say otherwise), and never pays twice for one page: if a shop refuses the payment and asks a new price, it stops |
 | `shops` | Lists the approved shops. `shops add <address>`, `shops remove <address>`, `shops off` |
 | `limits --on-chain [--wallet <address>]` | Reads every device's limit and approved sellers from the wallet's contract, and says which checks aren't on-chain. Works for any Penny wallet, without pairing |
 | `balance` · `limits` · `history` | Add `--json` for scripts |
@@ -28,7 +28,13 @@ ln -s "$PWD/apps/cli/bin/stellar-pay.mjs" ~/.local/bin/stellar-pay
 
 In scripts, the content goes to stdout and every message to stderr. Exit codes: `0` done, `1` error, `2` wrong usage, `3` refused and nothing paid, `4` paid but not delivered, or not confirmed yet. After a `4`, check `history` before paying again.
 
-The key is in `~/.config/penny/device.json`, readable only by you, but not encrypted. Whoever copies it can spend up to the daily limit until you remove the device. `PENNY_CONFIG_DIR` moves the folder, and `PENNY_DEVICE_SECRET` supplies the key from a secret store.
+**Where the key is.** On a Mac, in your keychain, which macOS encrypts. On other systems, in `~/.config/penny/device.json`, readable only by you but not encrypted; a Mac terminal paired before 28 December 2026 stays there too, until you pair it again. `login` says which one it used. A program running as you can use the key from either place, so the on-chain limit is still what protects you, until you remove the device.
+
+| Setting | What it does |
+|---|---|
+| `PENNY_KEYCHAIN=off` | Keeps new keys in the file. Use it when pairing a Mac that runs your script over ssh or from cron, where the keychain is usually locked |
+| `PENNY_DEVICE_SECRET` | Supplies the key from your own secret store. Nothing is saved |
+| `PENNY_CONFIG_DIR` | Moves the folder |
 
 If your network blocks Stellar's testnet RPC, set `RPC_URL` to another public one, such as `https://rpc.ankr.com/stellar_testnet_soroban`.
 

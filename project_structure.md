@@ -355,6 +355,7 @@ apps/cli/
    ├─ redirects.ts                # follows redirects itself, so API keys stay with the site they were meant for (D39)
    ├─ redirects.test.ts
    ├─ file-store.ts               # Store and key vault in ~/.config/penny/ (0600), atomic writes, lock
+   ├─ keychain.ts                 # the key in the Mac's keychain, through Apple's `security` (R9.85, T32)
    ├─ login.ts                    # pairing: start, link, finish (checked on-chain)
    ├─ pairing-server.ts           # loopback callback on 127.0.0.1:<random port>
    ├─ on-chain-limits.ts          # `limits --on-chain`: every rule, limit and seller read from the wallet's contract (R9.71)
@@ -366,7 +367,7 @@ apps/cli/
    ├─ approver.ts                 # TTY prompts; --yes / --max; refuses shops that aren't approved
    ├─ shops.ts                    # D44: the list of approved shops (address → origin, match, add, remove)
    ├─ qrcode-terminal.d.ts        # types the package lacks
-   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, line-break.test.ts, login.test.ts, on-chain-limits.test.ts, pasted.test.ts, refusal-hint.test.ts, shops.test.ts, unreachable.test.ts
+   └─ approver.test.ts, chain-refusal.test.ts, config.test.ts, file-store.test.ts, keychain.test.ts, line-break.test.ts, login.test.ts, on-chain-limits.test.ts, pasted.test.ts, refusal-hint.test.ts, shops.test.ts, unreachable.test.ts
 ```
 
 ---

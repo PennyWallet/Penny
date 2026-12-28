@@ -138,7 +138,7 @@ Every pull request runs all of these but the last.
 | x402 payments | The official `@x402/stellar` scheme, settled by our own facilitator, or by the shop's own when the terminal has approved sellers |
 | x402 shops we don't run | A terminal paired for that shop can pay it, and we've paid Stellar's own demo. The web app, the extension and other terminals use OpenZeppelin's limit, which adds its own event to every payment, and the standard facilitator refuses that. They can only pay shops whose facilitator accepts the event, such as ours ([guide](docs/accept-penny.md)). Prices must be in testnet USDC. No outside seller uses our facilitator yet |
 | MPP charges | Paid at shops set up like ours. A shop on Stellar's official package (`@stellar/mpp` 0.7.1) refuses smart-account wallets, so Penny can't pay it yet ([D38](Decision.md)) |
-| `stellar-pay` | Works, but isn't on npm, and its key file isn't encrypted |
+| `stellar-pay` | Works, but isn't on npm. On a Mac it keeps its key in the keychain, which macOS encrypts. Elsewhere the key is in a file only you can read, which isn't encrypted |
 | Extension | Pays page loads only. A paid form, or a request inside a page, gets a notice instead, because sending it again could submit something twice |
 | Backup passkey, second browser | You need the link or QR code from Settings; without it, a new browser can't find the wallet. Tested by hand on the live site: a backup passkey opened the wallet in another browser. Removing a lost passkey with the backup was tested only by a script, with simulated passkeys |
 | Speed | A payment takes 9 to 15 seconds on testnet, and our target was 5. Most of it is waiting for the ledger, because Penny shows the content only once the payment has settled |
@@ -184,8 +184,8 @@ page ──402──▶ Penny core: parse → check asset by contract ID → dec
 ```
 - Every surface uses the same `@penny/core` to read prices, decide, sign and keep receipts. The apps draw the screens.
 - Each payment is signed once, after approval, and saved before it's sent. A retry sends the same signature again, so a flaky network can't charge you twice. When a result is unknown, Penny says so and checks the chain.
-- One case can still charge twice: a shop refuses your payment, asks a new price, and you approve it. The shop could use the first payment too, for up to 2 minutes. Penny counts both toward the site's budget. With `--yes`, the terminal approves the new price by itself if it's within `--max`.
-- In browsers, device keys can't be exported. The terminal keeps its key in a file only you can read. The passkey is used only in the web app.
+- One case can still charge twice: a shop refuses your payment, asks a new price, and you approve it. The shop could use the first payment too, for up to 2 minutes. Penny counts both toward the site's budget. With `--yes`, the terminal never pays a second price: it stops and tells you.
+- In browsers, device keys can't be exported. A program running as you can use the terminal's key, wherever it's kept, and the on-chain limit is what holds then. The passkey is used only in the web app.
 - Penny calls only the testnet services in its config, and CI checks the code for mainnet strings and endpoints.
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md) has the design, [`FLOW.md`](FLOW.md) how keys, approvals and payments move, [`Decision.md`](Decision.md) why each choice was made, and [`docs/security-pass.md`](docs/security-pass.md) the checks against our own rules. What it costs to run, and what's missing before real money: [`docs/costs-and-pricing.md`](docs/costs-and-pricing.md).

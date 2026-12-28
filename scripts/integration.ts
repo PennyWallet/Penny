@@ -562,7 +562,15 @@ async function main(): Promise<void> {
         execFile(
           process.execPath,
           [join(HUB, 'apps/cli/bin/stellar-pay.mjs'), ...args],
-          { env: { ...process.env, ...publicEnv, PENNY_CONFIG_DIR: home }, timeout: 180_000 },
+          {
+            env: {
+              ...process.env,
+              ...publicEnv,
+              PENNY_CONFIG_DIR: home,
+              PENNY_KEYCHAIN: 'off',
+            },
+            timeout: 180_000,
+          },
           (error, out, err) => {
             // A program stopped by the time limit has no exit code. That is a failure, never a 0.
             const stopped = error !== null && typeof error.code !== 'number';

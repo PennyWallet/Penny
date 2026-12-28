@@ -3,11 +3,14 @@
  * A price over the ceiling throws rather than "declines": declining three times mutes a site for an hour,
  * and a script that raises its --max must not be locked out. Sites are never marked trusted from here.
  *
+ * `--yes` never signs twice for one page: a shop that refused the first payment could still take it, so a new price
+ * needs a person.
+ *
  * With a list of approved shops, any other site is refused here first, whatever the price or flags (D44).
  * Every payment from this terminal passes here, because no site is ever trusted. Sellers approved when pairing are
  * enforced by the chain (D47); checking them here too gives a clear answer before anything is signed.
  *
- * Roadmap: R8.02, R9.60, R8.01 · Design: ARCHITECTURE.md §8.3
+ * Roadmap: R8.02, R9.60, R8.01, R9.86 · Design: ARCHITECTURE.md §8.3
  */
 import {
   DEFAULTS,
@@ -54,7 +57,13 @@ export function createApprover(opts: ApproverOptions): Approver {
           `${req.displayDomain} asks ${price}, above your limit of ${formatUsdc(max)} USDC for one payment. Nothing was paid. Raise it with --max.`,
         );
       }
-      // A price that changed after signing is only accepted by --yes because it is still under the ceiling.
+      const changed = decision.reason === 'price_changed';
+      if (changed && opts.yes) {
+        throw new PennyError(
+          'PRICE_CHANGED',
+          `It now asks ${price} instead. That needs you there: without --yes, stellar-pay asks before it signs a second payment.`,
+        );
+      }
       if (opts.yes) return { approved: true, trustSite: false };
       if (opts.confirm === undefined) {
         throw new PennyError(
@@ -62,9 +71,11 @@ export function createApprover(opts: ApproverOptions): Approver {
           `${req.displayDomain} asks ${price}. Nothing was paid: add --yes (and --max) to pay without a prompt.`,
         );
       }
-      const changed = decision.reason === 'price_changed' ? 'The price changed. ' : '';
+      const warning = changed
+        ? `${req.displayDomain} refused that payment and now asks ${price}. For up to 2 minutes it could still take the first one too.\n`
+        : '';
       const approved = await opts.confirm(
-        `${changed}Pay ${price} to ${req.displayDomain} for ${new URL(req.resourceUrl).pathname}? [y/N] `,
+        `${warning}Pay ${price} to ${req.displayDomain} for ${new URL(req.resourceUrl).pathname}? [y/N] `,
       );
       return approved ? { approved: true, trustSite: false } : { approved: false };
     },

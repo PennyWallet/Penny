@@ -68,6 +68,8 @@ const terminal =
             PATH: process.env['PATH'],
             HOME: process.env['HOME'],
             PENNY_CONFIG_DIR: home,
+            // Throwaway keys: they go away with the folder.
+            PENNY_KEYCHAIN: 'off',
             ...RPC,
           },
           timeout: 120_000,

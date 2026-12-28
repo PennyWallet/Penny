@@ -147,7 +147,7 @@ The pairing URL carries only a **public** key, in the URL **fragment** (never se
 
 **Approved sellers (terminal, D47):** `login --seller <paid page>` fetches the page, without paying, and takes the address from its price. The link then also carries `sellers=address~host,…`. The passkey puts the addresses on-chain as the only policy on the device's rule, each with an equal share of the daily limit (D48). `/relay` then renews that device's storage for 90 days, so its payments stay under standard shops' fee ceiling. The host names stay local, as labels in the web app and the terminal.
 
-CLI differences: the callback is a loopback HTTP server that answers only the web app's origin; with `--print`, the user copies the wallet address and rule number from the PWA into the terminal. The key is a 0600 file, not a non-extractable browser key (D35).
+CLI differences: the callback is a loopback HTTP server that answers only the web app's origin; with `--print`, the user copies the wallet address and rule number from the PWA into the terminal. The key is in the Mac's keychain, or in a 0600 file where there is none (T32), and a program running as the user can read it, unlike a browser's non-extractable key (D35).
 
 ### 3.3 Paying a page-load 402 with x402 (extension)
 
@@ -183,7 +183,7 @@ sequenceDiagram
 ```
 
 **Failure branches**
-- Step 14 returns a 402 with a different price → receipt `unknown` with reason `PRICE_CHANGED` → ask again with the new price (never re-sign silently).
+- Step 14 returns a 402 with a different price → receipt `unknown` with reason `PRICE_CHANGED` → ask again with the new price (never re-sign silently). The terminal with `--yes` has nobody to ask, so it stops there and exits with 4 (R9.86).
 - Any other refusal after sending → receipt `unknown` with the reason: the site still holds a payment it could use, so the chain decides (D39).
 - The URL redirected to another site → the caller's own headers are not sent there (D39).
 - Settlement succeeds but the site returns 5xx → receipt `paid_not_delivered`.
