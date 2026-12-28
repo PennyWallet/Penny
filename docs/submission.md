@@ -1,7 +1,7 @@
 # DoraHacks submission: Penny
 
 > Text for the Stellar Hacks: Full Orbit submission form, ready to paste. **The user submits** (ROADMAP R9.07).
-> Last checked 2026-12-27: links opened logged out, transactions and contracts looked up on testnet. Copy from "Name" down.
+> Last checked 2026-12-28: links opened logged out, transactions and contracts looked up on testnet. Copy from "Name" down.
 
 ## Name
 Penny
