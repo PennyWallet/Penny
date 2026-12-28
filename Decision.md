@@ -401,6 +401,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Why a file on a GitHub release:** it needs no npm account, and npm, pnpm and npx all install from an address.
 - **Trade-off:** there are no automatic updates, and a testnet reset needs a new file. The bundle contains the Stellar SDK's own mainnet defaults, which Penny never uses, as the web app's does.
 - **Rejected:** *publishing core and the terminal to npm* (needs an account and a compiled core, days before the deadline); *`curl | sh`* (asks people to run a script unseen).
+- **Published (2026-12-28, asked by the user):** on a GitHub pre-release, with its source commit and SHA-256. Two builds from the same commit give the same bytes, so anyone can check it.
 - **Revisit if:** outside developers use it: publish to npm.
 
 ## T30. The tricked-agent demo uses a scripted agent and the live site (2026-12-27, R9.69, asked by the user)
@@ -534,7 +535,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Context:** agents and scripts need to pay without a browser. Gate G2's condition for starting the CLI was waived by the user.
 - **Choice:** `stellar-pay` is a thin program over `@penny/core`, run through `tsx` with no build step. Its state is two files in `~/.config/penny` (mode 0600), written atomically behind a lock. It uses the live site by default and reads only public settings from `.env.example`, never `.env`.
 - **For unattended use:** `--yes` pays up to `--max`, 0.10 USDC by default, and refuses above it. It never marks a site trusted. Content goes to stdout, messages to stderr, and exit code 4 means "may have been paid, look before trying again". Every request has a time limit; a timeout after signing counts as unknown, never as failed.
-- **Trade-off:** the key file isn't encrypted. A thief gets at most the daily limit (1 USDC) until the device is removed. It isn't on npm, so it needs a clone.
+- **Trade-off:** the key file isn't encrypted. A thief gets at most the daily limit (1 USDC) until the device is removed. It isn't on npm, so it needs a clone. (Since 2026-12-28 it installs with one command, T31, and on a Mac the key is in the keychain, T32.)
 - **Rejected:** *the system keychain* (a native dependency, and servers have none); *a prompt for a password* (agents can't type one).
 - **Revisit if:** it is published to npm (then bundle it), or limits grow past pocket money.
 

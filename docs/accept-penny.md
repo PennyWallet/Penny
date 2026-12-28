@@ -25,7 +25,7 @@ Our facilitator allows exactly that one event from exactly that one policy contr
    npm install
    PAY_TO=G...your-address npm start
    ```
-3. **Pay it** from the Penny command line, `node apps/cli/bin/stellar-pay.mjs pay http://localhost:4021/joke --yes` (pair it [first](../apps/cli/README.md)), or with the browser extension after choosing **Let Penny pay on this site**.
+3. **Pay it** from the Penny command line, `stellar-pay pay http://localhost:4021/joke --yes` ([install and pair it](../apps/cli/README.md) first), or with the browser extension after choosing **Let Penny pay on this site**.
 
 Already have an x402 shop on Stellar? Change one line:
 
