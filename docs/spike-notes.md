@@ -411,3 +411,9 @@ Web app redeployed from Penny-web `a334b5a`. On the live site a new wallet (`CD3
 So until the shops are redeployed, a shop with the default ceiling refuses a new terminal's first payment, and pairing again doesn't help. `pnpm test:integration` now fails if a new terminal's first payment declares more than 50,000 stroops.
 
 **Full run with that check** (34 steps passed, merged `/relay`): the first payment declared 23,643 stroops (`69833c167782c145b4d17ce9ad30129218eddfa7de745b8a007f6048744a90e8`), and the same terminal then paid Stellar's demo (`387921adff071ba112f477f0d0254f8c03c4ef99e226bb4e7f2b40fc500142b8`). An earlier run stopped when the Mac's lid was closed, and the script had counted the stopped program as a success. It now counts that as a failure.
+
+**Live since the shops redeploy (same day, hub `58b2826`, Penny-merchants `f548696`).** Two new throwaway wallets on the live site:
+- A terminal paired through the live `/relay` had its rule, wallet and balance stored for 90.0 days. The official facilitator with default settings accepted its first payment: 23,747 stroops declared. It was signed but not sent.
+- In a test Chromium with a simulated passkey, a terminal was paired in the live web app for Stellar's demo only, and paid it as its very first payment: `abe6920d2913fe7735d9f3fbf5b947e73a9e3bc632ad0e0419069f14700690f9`, 23,854 declared, 18,148 charged. Another seller was refused by the terminal, and by the chain once the list was deleted.
+- Paying the rent ahead cost the fee account 0.37 XLM each time, more than the 0.27 to 0.31 measured locally. Approving took 18 s in the browser, as before.
+- Terminals paired before the redeploy don't get this. They have 30 days of storage from their first payment on, so pairing again is what helps them.

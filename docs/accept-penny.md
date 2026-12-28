@@ -9,7 +9,7 @@ A facilitator checks a payment and puts it on the chain for you.
 
 **Already have an x402 shop on Stellar testnet?** Terminals can pay it as it is. The buyer pairs for your shop once, with `stellar-pay login --seller <your paid page>`, and pays through the facilitator you already use.
 
-One catch today: a facilitator with the library's default fee limit (50,000 stroops) refuses the first payment of a terminal paired on our live site. Its new storage has to be paid for, which takes about 390,000. Our server pays that ahead in the newest version, which isn't live yet ([R9.78](../ROADMAP.md)). Until then, set `maxTransactionFeeStroops` to 500,000 or use our facilitator.
+The library's default fee limit (50,000 stroops) is enough: a terminal's first payment declares about 24,000. One catch: a terminal paired up to 28 December 2026, or more than two months ago, can go over that after a quiet day or two. `stellar-pay` then tells the buyer to pair again, which fixes it.
 
 **To be paid from the web app, the extension, or a terminal that may pay anyone, use ours.** Those devices have OpenZeppelin's spending limit, and the standard Stellar facilitator refuses them for two reasons:
 - **The daily limit leaves a trace.** Each payment also emits a `spending_limit_enforced` event. The stock check allows only the transfer event and answers `event_not_transfer`.
