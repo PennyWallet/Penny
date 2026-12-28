@@ -545,6 +545,8 @@ A `payFetch()` helper for apps and an injected provider for in-page payments. De
 
 Each merchant has its own testnet `payTo` G-address with a USDC trustline, created by `pnpm run setup`.
 
+The facilitator, the faucet and `/relay` each pay from one account, which every copy of the server shares. An account has one transaction in flight at a time, so each server queues its own, and `chain-calls.ts` handles two servers using the same account number: a transaction that can never land is built again, one that still might land never is (D49).
+
 ---
 
 ## 9. Key sequences
@@ -621,6 +623,7 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 | A request that uses the `/relay` sponsor's own authority | Refused: every auth entry must be signed by its own address (R9.45) |
 | The shared testnet RPC drops a call | The shops server repeats reads, and never signs again; an unknown result is never called failed (D42) |
 | Horizon takes the connection and never answers | The payment goes on after 3 s, and the shop's check after 1 s, with the x402 library's default of 5 s a ledger (T34) |
+| Two copies of the shops server use the fee account's next number at the same moment | Only one of their transactions can land. The other server sees on the chain that its own never will, and settles that payment again; the chain takes the buyer's signature once (D49) |
 | Another site framing the wallet, or injected scripts | Security headers in `apps/web/vercel.json` (D41) |
 | Replay of a signed auth entry | Soroban auth nonces plus short expiry (≤ 120 s) |
 | Spoofed merchant text in the approval sheet | Show `displayDomain`, the full origin and `payTo`; merchant `description` styled as untrusted |
@@ -739,6 +742,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D46 | One Rust policy holds both the per-seller budget and the approved-seller list |
 | D47 | A terminal asks for its approved sellers when it pairs, and accepts nothing less |
 | D48 | A terminal with approved sellers carries our policy alone, so standard x402 shops take its payments |
+| D49 | Shop servers that share a fee account try again when another one used its number first |
 
 ---
 

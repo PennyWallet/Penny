@@ -59,6 +59,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Web app: payments cut off by a closed tab are looked up at the next start; `/pay` shows only this visit's receipt and no longer says "Paid" when the site didn't deliver or confirm; the approval sheet shows what is left of today's limit; the address QR code is scannable on the dark theme.
 - Extension: the popup can offer "Let Penny pay on this site" on sites outside the demo (`activeTab`).
 - A payment no longer hangs when Stellar's Horizon server takes the connection and never answers, and the shops' payment check doesn't wait for it either.
+- Two people who pay, create a wallet, add a device or ask for test funds at the same moment no longer block each other when two copies of the demo shops answer them.
 - Faucet and `/relay` limits hold across server instances on a serverless host.
 - Setup and `/relay` report an unreachable RPC as that, not as a missing contract or a foreign wallet.
 - Extension: connecting takes effect at the next reload instead of after a minute; notices no longer follow the tab to other pages; an approval window that can't open is an error, not a "no".

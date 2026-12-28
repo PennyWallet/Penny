@@ -215,7 +215,7 @@ sequenceDiagram
   W-->>U: show answer + "Paid 0.02 USDC"
 ```
 
-The shop hands the transaction to its facilitator, which checks and settles it as for x402 (D38). A refused payment gets a new 402. If the transaction was sent but its result isn't known, the shop answers 502 and Penny keeps the receipt as `unknown` until the chain answers.
+The shop hands the transaction to its facilitator, which checks and settles it as for x402 (D38). A refused payment gets a new 402. If another shop server used the fee account's number first, that transaction can never land, and the facilitator settles the payment again before it answers (D49). If the transaction was sent but its result isn't known, the shop answers 502 and Penny keeps the receipt as `unknown` until the chain answers.
 
 **Backup passkey and recovery (R8.03, D36):** Settings makes a second passkey, then the current passkey signs a new rule holding only that one. Penny reads the rule back and shows a recovery link: the handoff facts plus the rule number and a hash. **Data created:** the backup's public record in the kit's storage. In an empty browser the link opens `/onboard`; Penny refuses it if its passkey created another wallet, the kit checks the wallet's creation and the live rule, and the backup passkey confirms. From there Settings can remove the lost passkey and any device. **Sent out:** public keys and rule changes, on-chain. The link never reaches a server.
 
