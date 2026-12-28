@@ -31,6 +31,7 @@ import { refusedByChain } from './chain-refusal.js';
 import { loadConfig, loginCommand } from './config.js';
 import { configDir, createFileStorage } from './file-store.js';
 import { createLogin } from './login.js';
+import { lineBreakAfter } from './line-break.js';
 import { onChainLimits } from './on-chain-limits.js';
 import { ruleProblem, walletProblem } from './pasted.js';
 import { startPairingServer } from './pairing-server.js';
@@ -330,7 +331,9 @@ program
           }
           throw e;
         }
-        process.stdout.write(new Uint8Array(await res.arrayBuffer()));
+        const content = new Uint8Array(await res.arrayBuffer());
+        process.stdout.write(content);
+        process.stdout.write(lineBreakAfter(content, process.stdout.isTTY));
         const r = await newest();
         if (r !== undefined) {
           const amount = `${formatUsdc(r.amount)} USDC`;

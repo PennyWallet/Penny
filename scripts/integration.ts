@@ -22,7 +22,8 @@
  *    that isn't on its list (R9.60)
  * 8b. Optional (`--other-shop <url>`): it pays a separate shop that uses our public facilitator (R10.09)
  * 8c. Another one pairs with approved sellers only: the chain holds it to them, each up to its share, even with its
- *    own list deleted (R8.01). Optional (`--standard-shop <url>`): it also pays a shop that uses the standard x402
+ *    own list deleted (R8.01), and its first payment stays under the fee limit that x402 shops have by default,
+ *    because /relay paid its storage ahead (R9.78). Optional (`--standard-shop <url>`): it also pays a shop that uses the standard x402
  *    facilitator, which refuses the terminal of step 8 (R9.77)
  * 9. A backup passkey: works alone from an empty profile, removes a device and the lost main passkey (R8.03)
  *
@@ -71,7 +72,7 @@ import {
   type Platform,
   type Receipt,
 } from '@penny/core';
-import { Keypair } from '@stellar/stellar-sdk';
+import { Keypair, Networks, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
 import { z } from 'zod';
 import { healthReport } from './lib/health-report.js';
 import { SoftPasskey } from './lib/soft-passkey.js';
@@ -88,6 +89,8 @@ let thirdPartyUrl: string | undefined;
 let otherShopUrl: string | undefined;
 /** `--standard-shop <url>`: a paid page whose shop uses the standard x402 facilitator, not ours (R9.77). */
 let standardShopUrl: string | undefined;
+/** What `@x402/stellar` lets a payment cost in network fees unless the shop's payment service raises it, in stroops. */
+const DEFAULT_FEE_LIMIT = 50_000;
 /** The public values, handed to the `stellar-pay` process. */
 let publicEnv: Record<string, string> = {};
 
@@ -122,6 +125,13 @@ function loadConfig(): PennyConfig {
     Object.entries(env).flatMap(([k, v]) => (v === undefined || secret.has(k) ? [] : [[k, v]])),
   );
   return parseConfig(env);
+}
+
+/** The most a settled payment could have cost in network fees, in stroops: what a payment service checks. */
+async function declaredFee(rpcUrl: string, hash: string): Promise<number | undefined> {
+  const found = await new rpc.Server(rpcUrl).getTransaction(hash);
+  if (found.status !== rpc.Api.GetTransactionStatus.SUCCESS) return undefined;
+  return Number(TransactionBuilder.fromXDR(found.envelopeXdr, Networks.TESTNET).fee);
 }
 
 /** A fresh Penny platform for Node: core's Dexie store and key store over fake-indexeddb. */
@@ -553,7 +563,15 @@ async function main(): Promise<void> {
           process.execPath,
           [join(HUB, 'apps/cli/bin/stellar-pay.mjs'), ...args],
           { env: { ...process.env, ...publicEnv, PENNY_CONFIG_DIR: home }, timeout: 180_000 },
-          (error, out, err) => done({ code: Number(error?.code ?? 0), out, err }),
+          (error, out, err) => {
+            // A program stopped by the time limit has no exit code. That is a failure, never a 0.
+            const stopped = error !== null && typeof error.code !== 'number';
+            done({
+              code: stopped ? -1 : Number(error?.code ?? 0),
+              out,
+              err: stopped ? `${err}\nstopped before it finished: ${error.message}` : err,
+            });
+          },
         );
       });
 
@@ -672,10 +690,17 @@ async function main(): Promise<void> {
       `rule ${callback.ruleId} · tx ${tx}${finish.code === 0 ? '' : ` · ${finish.err}`}`,
     );
     const paid = await cli('pay', articleUrl, '--yes');
+    const paidTx = /tx\/([0-9a-f]{64})/.exec(paid.err)?.[1];
     record(
       'it pays that seller',
       paid.code === 0 && paid.out.length > 500,
-      `0.05 USDC · tx ${/tx\/([0-9a-f]{64})/.exec(paid.err)?.[1] ?? '?'}${paid.code === 0 ? '' : ` · ${paid.err}`}`,
+      `0.05 USDC · tx ${paidTx ?? '?'}${paid.code === 0 ? '' : ` · ${paid.err}`}`,
+    );
+    const fee = paidTx === undefined ? undefined : await declaredFee(config.rpcUrl, paidTx);
+    record(
+      'its first payment is cheap enough for a shop with the default fee limit',
+      fee !== undefined && fee <= DEFAULT_FEE_LIMIT,
+      `${fee ?? '?'} of ${DEFAULT_FEE_LIMIT} stroops`,
     );
     if (standardShopUrl !== undefined) {
       const standard = await cli('pay', standardShopUrl, '--yes');
