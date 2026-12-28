@@ -8,11 +8,19 @@ stellar-pay pay https://penny-shops.vercel.app/article/hello-paid-web --yes
 
 The agent gets its own key and its own daily limit, and your smart account enforces that limit on-chain. A bug, a loop, a bad prompt or even a stolen key can't spend more.
 
-**[Watch the demo video](https://github.com/PennyWallet/Penny/releases/tag/demo-video)** (2:18, an MP4 to download) · **[Try it live](#live-demo-stellar-testnet)** · **[How to run](#how-to-run)** · **[What's real and what isn't](#whats-real-and-what-isnt)**
+**[See the demo](#demo)** · **[Try it live](#live-demo-stellar-testnet)** · **[How to run](#how-to-run)** · **[What's real and what isn't](#whats-real-and-what-isnt)**
 
 > **Testnet only, and unaudited.** Penny never talks to Stellar mainnet, and nothing in it holds real money. Nobody has audited Penny or its contract. OpenZeppelin [audited a v0.7.0 release candidate](https://www.openzeppelin.com/news/stellar-contracts-rc-v0.7.0-audit) of the smart-account contracts; Penny uses v0.8.0, and we found no audit of that. The Smart Account Kit hasn't had a public audit yet.
 > Built for Stellar Hacks: Full Orbit. The first commit is from December 21, 2026.
 
+## Demo
+[![A terminal window. A web page tricks an agent into paying the wrong seller. The first terminal may pay anyone, and loses 0.25 USDC. The second may pay only approved sellers: Penny refuses, the agent deletes Penny's list and tries again, and the chain refuses. No money moved.](docs/screenshots/demo.gif)](https://github.com/PennyWallet/Penny/releases/tag/demo-video)
+
+A web page tricks an agent into paying the wrong seller. The terminal that may pay anyone loses the money. The one with approved sellers doesn't, even after the agent deletes Penny's own list, because the chain refuses too.
+
+**[Download the full video](https://github.com/PennyWallet/Penny/releases/download/demo-video/penny-demo-2.mp4)** (2:18 with sound, 20 MB), or [run this scene yourself](#see-a-tricked-agent-get-stopped).
+
+## What you get
 - Your wallet is a Stellar smart account. You control it with a passkey (Face ID, Touch ID, Windows Hello or a security key), so there's no seed phrase to write down.
 - Every device gets its own key. That key can only send USDC, up to 1 USDC a day for a terminal and 5 for the web app or the extension.
 - You can limit a terminal to sellers you approve. The chain then refuses everyone else, and x402 shops outside Penny, such as Stellar's own demo, can take its payments.

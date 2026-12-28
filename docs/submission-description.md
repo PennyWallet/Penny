@@ -30,23 +30,9 @@ It runs on testnet, so the money is pretend.
 
 **In the browser, with nothing to install:** create a wallet at https://penny-wallet-app.vercel.app, get test funds, then buy an article at https://penny-shops.vercel.app.
 
-**From a terminal** (Node 22.13 or newer), once you have the wallet:
+**From a terminal:** [install it with one command, then pay](https://github.com/PennyWallet/Penny#try-it-from-a-script-or-an-agent).
 
-```bash
-npm install -g https://github.com/PennyWallet/Penny/releases/download/stellar-pay-testnet/stellar-pay.tgz
-stellar-pay login --seller https://penny-shops.vercel.app/article/hello-paid-web
-stellar-pay pay https://penny-shops.vercel.app/article/hello-paid-web --yes
-```
-
-**From source** (pnpm 11):
-
-```bash
-git clone --recurse-submodules https://github.com/PennyWallet/Penny.git
-cd Penny
-pnpm install
-pnpm run setup
-pnpm demo
-```
+**From source:** [five commands](https://github.com/PennyWallet/Penny#how-to-run), ending with `pnpm demo`.
 
 ## Proof on Stellar testnet
 | What happened | Transaction |
