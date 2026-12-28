@@ -92,6 +92,7 @@ packages/core/
 │  │  ├─ mpp.ts                   # reads MPP charge offers and receipts with mppx (sponsored pull mode, D38)
 │  │  ├─ mpp-payment.ts           # builds the MPP credential: the same signed transfer, written by mppx (D38)
 │  │  ├─ wallet-signer.ts         # the official Stellar client paying from the smart account through one signing session
+│  │  ├─ ledger-times.ts          # T34: 3 s limit on the x402 library's own call to Horizon before each payment
 │  │  └─ *.test.ts
 │  ├─ decide/
 │  │  ├─ decide.ts                # pure decide(req, ctx) → Decision (ARCHITECTURE §6.3)
@@ -305,7 +306,7 @@ apps/merchants/
    ├─ env.test.ts
    ├─ account-activity.ts         # D29: an account's recent operations from Horizon, the limits' shared memory
    ├─ account-activity.test.ts
-   ├─ rpc-fetch.ts                # D42: repeats dropped reads from the RPC and Horizon under every library; never a send
+   ├─ rpc-fetch.ts                # D42: repeats dropped reads from the RPC and Horizon under every library; never a send. T34: 1 s for ledger times
    ├─ rpc-fetch.test.ts
    ├─ prepaid-storage.ts          # D48: which storage /relay renews for 90 days after adding a seller terminal
    ├─ prepaid-storage.test.ts

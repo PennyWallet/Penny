@@ -97,6 +97,7 @@
 - Ledgers got faster in Protocol 28: never use fixed ledger counts for expiry.
 - Don't trust the pairing callback alone; check the rule on-chain.
 - Shared testnet services (RPC, friendbot) can be down: check `/health` before debugging our code.
+- The x402 library asks Horizon for ledger times before each payment, with no time limit of its own. `limitLedgerTimesWait` gives it one (T34).
 
 ## [VERIFY] items (day 1 spike): all answered
 - ~~MPP on SDK 17.4~~ **Answered: no.** `@stellar/mpp` 0.7.1 crashes on SDK 17.4 and rejects C-address payers, so MPP goes through `mppx` and our facilitator (D38). Never import `viem` ourselves.

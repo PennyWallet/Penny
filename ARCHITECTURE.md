@@ -620,6 +620,7 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 | Strangers spend the facilitator's fees | Shared per-minute limits read from the chain, a reserve kept for our own shops, testnet only (D34) |
 | A request that uses the `/relay` sponsor's own authority | Refused: every auth entry must be signed by its own address (R9.45) |
 | The shared testnet RPC drops a call | The shops server repeats reads, and never signs again; an unknown result is never called failed (D42) |
+| Horizon takes the connection and never answers | The payment goes on after 3 s, and the shop's check after 1 s, with the x402 library's default of 5 s a ledger (T34) |
 | Another site framing the wallet, or injected scripts | Security headers in `apps/web/vercel.json` (D41) |
 | Replay of a signed auth entry | Soroban auth nonces plus short expiry (≤ 120 s) |
 | Spoofed merchant text in the approval sheet | Show `displayDomain`, the full origin and `payTo`; merchant `description` styled as untrusted |
@@ -639,7 +640,7 @@ class PennyError extends Error { code: PennyErrorCode; requestId?: string; cause
 ```
 NETWORK=stellar:testnet
 RPC_URL=https://soroban-testnet.stellar.org
-HORIZON_URL=https://horizon-testnet.stellar.org   # only for @x402/stellar's ledger-time estimate (T26)
+HORIZON_URL=https://horizon-testnet.stellar.org   # ledger times for @x402/stellar (T26); account history for the shops' limits (D29)
 INDEXER_URL=https://testnet.mercurydata.app/rest/smart-account-indexer   # smart-account-kit's indexer: connect from a new browser (T27)
 USDC_SAC=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
 ACCOUNT_WASM_HASH=c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1
@@ -798,7 +799,7 @@ Ordered by how likely and how damaging, worst first.
 
 **B12. Shared testnet infrastructure is down on the day it matters.**
 - *Why:* the OZ Channels relayer, the x402 facilitator, the Mercury indexer the kit uses by default, and public RPC are all shared, free-tier testnet services with rate limits.
-- *Mitigation:* the README names each external dependency. `pnpm demo` starts with a health check that says which one is down. The kit's indexer is on only because connecting from a new browser needs it (T27); Horizon is passed only to the x402 client (T26).
+- *Mitigation:* the README names each external dependency. `pnpm demo` starts with a health check that says which one is down. The kit's indexer is on only because connecting from a new browser needs it (T27); Horizon gives the x402 library ledger times, and a payment goes on without them after 3 s (T26, T34). The shops also read their own accounts' history there (D29).
 
 **B13. The faucet runs dry.**
 - *Why:* every judge and every rerun claims test USDC. Testnet USDC itself comes from a rate-limited faucet.

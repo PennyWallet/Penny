@@ -26,7 +26,7 @@ Revisit if: the condition that should reopen it
 | Area | IDs |
 |---|---|
 | Architecture and security patterns | D1–D48 |
-| Tech stack and libraries | T1–T33 |
+| Tech stack and libraries | T1–T34 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
 ---
@@ -384,8 +384,19 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Sends:** `/relay` and the faucet sign once and may resend only that same transaction (`chain-calls.ts`). The network accepts a hash once, so it can't pay twice. If a send dropped, the chain decides whether it landed.
 - **Unknown stays unknown:** with no final answer, `/relay` says the change may still go through. Unexpected errors are logged with their name and network code, never the request.
 - **Not changed:** Penny's own rule to sign once and resend the stored payment, and anything in `packages/core`.
+- **Since T34:** the x402 library's read of ledger times gets 1 s for all tries, because it can do without the answer.
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
+
+## T34. A payment gives Horizon 3 seconds, by wrapping `fetch` for one address (2026-12-28, R9.90, approved by the user)
+- **Context:** before each payment `@x402/stellar` asks Horizon how fast ledgers close (T26). Neither it nor the Stellar SDK limits the wait. When Horizon took the connection and never answered, a payment waited until its signature had expired, then failed. The shops' payment check makes the same call, twice a payment, and our rule for dropped reads (D42) gave each one three tries of 8 s.
+- **Choice:** `limitLedgerTimesWait()` in core gives up on Horizon's `/ledgers` after 3 s. It's turned on right before the official client is built, so the web app, the extension and the terminal get it for x402 and MPP. The shops use it with 1 s for all tries together, since the live ones run in the same region as Horizon. Their library now gets `HORIZON_URL` too; it was always asking its built-in address.
+- **Why it's safe:** nobody needs the answer. Without it the library assumes 5 s a ledger, and our signing session still sets the expiry from its own RPC reads (T26).
+- **Why wrap `fetch`:** the library takes no time limit and no `fetch` of ours, and the SDK calls the global one each time, in Node, browsers and the extension's worker. D42 works the same way. A test runs the official library against a silent Horizon, so an upgrade that asks some other way fails it.
+- **Measured** with private shops on testnet and Horizon silent for everyone: 16.3 s a payment, 37.6 s with only the payer's side limited.
+- **Rejected:** *never asking Horizon* (when ledgers close slower than 5 s, a shop that allows about 85 to 130 s could find our expiry too far ahead; worked out, not tried); *a limit on every request* (it would also cut slow shops and the wallet kit's older lookups).
+- **Trade-off:** changing a global is easy to miss, so it touches one address, once, and passes everything else through.
+- **Revisit if:** the library takes a time limit, or lets the caller give the expiry.
 
 ## T33. Our own script breaks the contract to test its tests (2026-12-28, R9.87, asked by the user)
 - **Context:** nobody has audited `contracts/site-budget`, and since D48 it's the only limit on a terminal with approved sellers. Passing tests don't show what they would miss.
@@ -655,7 +666,7 @@ Accepted · 2026-12-25 · R4.11
 - **Why:** every network call Penny makes is now a configured endpoint, checked with a fetch-timing run. The library's estimate only proposes an expiry; core's signing session still clamps it to its own RPC-based limit (≤ 120 s), so nothing safety-relevant depends on Horizon. If Horizon is down, the library falls back to 5 s ledgers.
 - **Rejected:** *pointing `horizonUrl` at our RPC so the call fails fast* (a deliberate dud request on every payment); *leaving the default and documenting it* (an endpoint outside config).
 - **Not in `/health`:** Horizon being down doesn't break payments, and the health check has no "warning" level, so it isn't listed there.
-- **Found late (2026-12-28, R9.90):** Horizon can break a payment after all. If it refuses or can't be reached, the payment is only slower. If it takes the connection and never answers, the payment waits with no time limit and then fails, with nothing paid.
+- **Found late (2026-12-28, R9.90):** Horizon can break a payment after all. If it refuses or can't be reached, the payment is only slower. If it takes the connection and never answers, the payment waits with no time limit and then fails, with nothing paid. T34 limits that wait.
 - **Revisit if:** `@x402/stellar` lets the caller pass the expiry or skip the estimate; then drop the key.
 
 ## T25. The extension pays through the tab: core's pipeline unchanged, a "tab transport" sends the retry (2026-12-21, R6.02–R6.07)
