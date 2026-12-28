@@ -37,7 +37,7 @@ import { ruleProblem, walletProblem } from './pasted.js';
 import { startPairingServer } from './pairing-server.js';
 import { nodePlatform } from './platform.js';
 import { refusalHint } from './refusal-hint.js';
-import { rootCause, unreachable } from './unreachable.js';
+import { rootCause, rpcDown, unreachable } from './unreachable.js';
 import { shopOrigin, withoutShop, withShop } from './shops.js';
 
 const say = (line: string) => void process.stderr.write(`${line}\n`);
@@ -234,6 +234,8 @@ program
           say(e.message);
           return false;
         }
+        const down = rpcDown(e, a.config.rpcUrl);
+        if (down !== undefined) say(down);
         throw e;
       }
     });
@@ -256,7 +258,7 @@ program
           try {
             return await finish(pasted(wallet, rule));
           } catch (e) {
-            say(e instanceof Error ? e.message : String(e));
+            say(rpcDown(e, a.config.rpcUrl) ?? (e instanceof Error ? e.message : String(e)));
           }
         }
       };
@@ -568,6 +570,6 @@ function explain(e: unknown): number {
     );
     return 1;
   }
-  say(e.message);
+  say(rpcDown(e, loadConfig(process.env, isLocal()).rpcUrl) ?? e.message);
   return REFUSED.has(e.code) ? 3 : 1;
 }

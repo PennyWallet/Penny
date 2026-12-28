@@ -361,7 +361,7 @@ apps/cli/
    ├─ pasted.ts                   # checks a pasted wallet and rule, and says what was pasted instead (R9.70)
    ├─ line-break.ts               # our message starts on its own line after a page (R9.79)
    ├─ refusal-hint.ts             # when a shop refuses the wallet: how to pair for it (R9.77)
-   ├─ unreachable.ts              # tells a lost connection from other failures (R9.68)
+   ├─ unreachable.ts              # tells a lost connection from other failures (R9.68), and names Stellar's RPC when it doesn't answer (R9.84)
    ├─ chain-refusal.ts            # tells a refusal by the wallet's on-chain rules from other signing failures
    ├─ approver.ts                 # TTY prompts; --yes / --max; refuses shops that aren't approved
    ├─ shops.ts                    # D44: the list of approved shops (address → origin, match, add, remove)
@@ -403,7 +403,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
 │  ├─ env-file.test.ts
 │  ├─ contract-exists.ts          # setup's on-chain check: only "not found" means missing, an RPC outage is reported as one
 │  ├─ contract-exists.test.ts
-│  ├─ reach.ts                    # setup and demo:agent: names the service that doesn't answer, why, and what to try (R9.80)
+│  ├─ reach.ts                    # setup and demo:agent: names the service that doesn't answer, why, and what to try; refuses an RPC that isn't testnet (R9.80, R9.83)
 │  ├─ reach.test.ts
 │  ├─ site-budget-contract.ts     # setup: creates our seller policy from its code hash and pays its rent (D47)
 │  ├─ site-budget-contract.test.ts
