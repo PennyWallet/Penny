@@ -1,3 +1,5 @@
+**[See the demo](https://github.com/PennyWallet/Penny#demo):** a web page tricks an agent into paying the wrong seller. The chain refuses, even after the agent deletes Penny's own list of approved sellers.
+
 ## The problem
 AI agents and scripts are starting to buy things. They call a paid API, it answers **HTTP 402 Payment Required** with a price, and the x402 protocol lets them pay a few cents in USDC on Stellar. But giving an agent a wallet means trusting it with everything inside. A bug, a loop or a trick prompt can empty it.
 
@@ -28,7 +30,7 @@ Other projects limit what an agent can spend too. With Penny:
 ## Try it
 It runs on testnet, so the money is pretend.
 
-**In the browser, with nothing to install:** create a wallet at https://penny-wallet-app.vercel.app, get test funds, then buy an article at https://penny-shops.vercel.app.
+**In the browser, with nothing to install:** create a wallet in the [web app](https://penny-wallet-app.vercel.app) and get test funds, then buy an article in the [demo shops](https://penny-shops.vercel.app).
 
 **From a terminal:** [install it with one command, then pay](https://github.com/PennyWallet/Penny#try-it-from-a-script-or-an-agent).
 
@@ -54,7 +56,7 @@ Our contract, the seller policy: [CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYC
 - **Tests:** 623 unit tests, 25 contract tests, and a script that runs the whole loop on testnet.
 
 ## Hackathon requirements
-- **Open source:** https://github.com/PennyWallet/Penny, MIT license.
+- **Open source:** [github.com/PennyWallet/Penny](https://github.com/PennyWallet/Penny), MIT license.
 - **Runs on Stellar:** testnet, with the contract and transactions above.
-- **Run instructions:** above, and under "How to run" in the README.
+- **Run instructions:** above, and under [How to run](https://github.com/PennyWallet/Penny#how-to-run) in the README.
 - **Unfinished or mocked:** it's testnet only, and nobody has audited it. The shops on the demo site are ours, and the answers sold at `/ai/answer` are written in advance. Auto-pay, trusted sites and the budget per site are checked in Penny's software, not on-chain. A payment takes 9 to 17 seconds. Penny can't yet pay shops that use Stellar's official MPP package, because it refuses smart-account wallets.
