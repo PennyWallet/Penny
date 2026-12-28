@@ -12,7 +12,7 @@ Fees moved a lot between our measurements, so both are here. We haven't found ou
 | First payment from a device | 0.379 XLM | 0.0405 XLM | $0.010 to $0.095 |
 | **Every later payment** | **0.0349 XLM** | **0.0048 XLM** | **$0.0012 to $0.0087** |
 
-A terminal with approved sellers is cheaper to serve (measured 27–28 Dec): 0.0015 to 0.0017 XLM a payment, the first one included. Adding it costs about 0.3 XLM, because its storage rent is paid 90 days ahead ([D48](../Decision.md)).
+A terminal with approved sellers is cheaper to serve (measured 27–28 Dec): 0.0015 to 0.0017 XLM a payment, the first one included. Adding it costs about 0.4 XLM on the live site, because its storage rent is paid 90 days ahead ([D48](../Decision.md)).
 
 The XLM price is an example, not a quote; at $0.50 double the dollars. Mainnet has its own fee settings, so everything must be measured again there.
 
