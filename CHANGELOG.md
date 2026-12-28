@@ -30,6 +30,8 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Such a terminal's storage rent is paid 90 days ahead, so shops with the default fee limit don't refuse its first payment, or one after a few quiet days.
 - `pnpm run setup` and `pnpm demo:agent` name the service they can't reach and say what to try, instead of "fetch failed". So does `stellar-pay` when it can't reach Stellar, instead of "Could not read the rule on-chain".
 - `pnpm demo:agent` works through another testnet RPC, set with `RPC_URL`, on networks that block the usual one.
+- On a Mac, `stellar-pay` keeps a new terminal's key in the keychain, which macOS encrypts. Elsewhere it's still in a file only you can read.
+- `stellar-pay pay --yes` stops when a shop refuses a payment and asks a new price, because the shop could still take the first one. It used to pay the new price if that was within `--max`.
 - A shorter README. Every transaction we cite is in [`docs/evidence.md`](docs/evidence.md).
 - A ready-made ZIP of the Chrome extension for the live testnet site.
 - `contracts/site-budget`: a Rust policy that limits which sellers a device can pay and how much each can take, enforced on-chain.

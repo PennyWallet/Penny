@@ -67,6 +67,52 @@ describe('file storage', () => {
     await expect(stat(join(dir, 'device.json'))).rejects.toThrow();
   });
 
+  describe('with a keychain', () => {
+    const fake = (broken = false) => {
+      const keys = new Map<string, string>();
+      return {
+        keys,
+        get: (id: string) => Promise.resolve(keys.get(id)),
+        set: (id: string, secret: string) =>
+          broken ? Promise.reject(new Error('locked')) : Promise.resolve(void keys.set(id, secret)),
+        remove: (id: string) => Promise.resolve(void keys.delete(id)),
+      };
+    };
+
+    it('keeps a new key out of the file', async () => {
+      const keychain = fake();
+      const s = createFileStorage(dir, { keychain });
+      await s.vault.set('cli-1', 'S-NEW');
+      await expect(readFile(join(dir, 'device.json'), 'utf8')).rejects.toThrow('ENOENT');
+      expect([await s.vault.get('cli-1'), await s.keyPlace('cli-1')]).toEqual([
+        'S-NEW',
+        'keychain',
+      ]);
+      await s.vault.remove('cli-1');
+      expect(keychain.keys.size).toBe(0);
+    });
+
+    it('still uses, and can remove, a key saved in the file before', async () => {
+      await createFileStorage(dir).vault.set('cli-old', 'S-OLD');
+      const s = createFileStorage(dir, { keychain: fake() });
+      expect([await s.vault.get('cli-old'), await s.keyPlace('cli-old')]).toEqual([
+        'S-OLD',
+        'file',
+      ]);
+      await s.vault.remove('cli-old');
+      expect(await createFileStorage(dir).vault.get('cli-old')).toBeUndefined();
+    });
+
+    it('falls back to the file when the keychain is locked, or turned off for new keys', async () => {
+      for (const opts of [{ keychain: fake(true) }, { keychain: fake(), newKeysInFile: true }]) {
+        const s = createFileStorage(dir, opts);
+        await s.vault.set('cli-2', 'S-FILE');
+        expect([await s.vault.get('cli-2'), await s.keyPlace('cli-2')]).toEqual(['S-FILE', 'file']);
+        expect(opts.keychain.keys.size).toBe(0);
+      }
+    });
+  });
+
   it('keeps the approved shops, and tells an empty list from no list', async () => {
     const s = createFileStorage(dir);
     expect(await s.shops.get()).toBeUndefined();

@@ -15,6 +15,7 @@ const req = (amount: bigint) =>
     resourceUrl: 'https://shop.test/a?key=1',
   }) as PaymentRequest;
 const ask = { kind: 'ask', reason: 'untrusted_site' } as never;
+const newPrice = { kind: 'ask', reason: 'price_changed' } as never;
 const yes = { approved: true, trustSite: false };
 
 describe('approver', () => {
@@ -28,6 +29,21 @@ describe('approver', () => {
     const a = createApprover({ yes: true, max: undefined, confirm: undefined });
     expect(await a.ask(req(1_000_000n), ask)).toEqual(yes);
     await expect(a.ask(req(1_000_001n), ask)).rejects.toMatchObject({ code: 'OVER_CAP' });
+  });
+
+  it('--yes never pays a second price for one page, even a lower one', async () => {
+    const a = createApprover({ yes: true, max: 10n, confirm: () => Promise.resolve(true) });
+    for (const amount of [1n, 10n])
+      await expect(a.ask(req(amount), newPrice)).rejects.toMatchObject({ code: 'PRICE_CHANGED' });
+  });
+
+  it('warns a person that the first payment may still be taken', async () => {
+    const confirm = vi.fn((_q: string) => Promise.resolve(true));
+    const a = createApprover({ yes: false, max: undefined, confirm });
+    expect(await a.ask(req(900_000n), newPrice)).toEqual(yes);
+    expect(confirm.mock.calls[0]?.[0]).toMatch(
+      /now asks 0\.09 USDC\. .*could still take the first/,
+    );
   });
 
   it('--max holds at the prompt too, and is not asked about', async () => {

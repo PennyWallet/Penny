@@ -2,11 +2,12 @@
  * The CLI's storage: two files in ~/.config/penny (0700), both 0600 and written atomically.
  * - state.json: wallet, devices, receipts, site rules, settings, approved shops and an unfinished
  *   pairing.
- * - device.json: the device's secret key. Not written when PENNY_DEVICE_SECRET supplies it.
+ * - device.json: the device's secret key, where there is no keychain (keychain.ts). Not written when
+ *   PENNY_DEVICE_SECRET supplies it.
  * `withLock` lets one command at a time pay or pair, so scripts running side by side can't overwrite each
  * other's receipts or each count the same remaining budget.
  *
- * Roadmap: R8.02 · Design: ARCHITECTURE.md §7.2, §8.3
+ * Roadmap: R8.02, R9.85 · Design: ARCHITECTURE.md §7.2, §8.3
  */
 import { randomUUID } from 'node:crypto';
 import { chmod, mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -107,6 +108,8 @@ function jsonFile<T>(dir: string, name: string, schema: z.ZodType<T>, empty: () 
 export interface FileStorage {
   store: Store;
   vault: SecretVault;
+  /** Where a device's key is, to tell its owner. */
+  keyPlace(deviceId: string): Promise<'environment' | 'keychain' | 'file'>;
   pending: {
     get(): Promise<PendingPairing | undefined>;
     set(p: PendingPairing | undefined): Promise<void>;
@@ -120,7 +123,14 @@ export interface FileStorage {
 
 export function createFileStorage(
   dir: string,
-  opts: { secret?: string | undefined; now?: () => number; lockWaitMs?: number } = {},
+  opts: {
+    secret?: string | undefined;
+    /** Read whenever there is one, so turning it off for new keys never loses an old one. */
+    keychain?: SecretVault | undefined;
+    newKeysInFile?: boolean;
+    now?: () => number;
+    lockWaitMs?: number;
+  } = {},
 ): FileStorage {
   const now = opts.now ?? Date.now;
   const state = jsonFile<State>(dir, 'state.json', stateSchema, () => ({
@@ -240,12 +250,29 @@ export function createFileStorage(
   return {
     store,
     vault: {
-      get: async (id) => opts.secret ?? (await secrets.read()).keys[id],
-      set: (id, secret) => secrets.update((s) => void (s.keys[id] = secret)),
-      remove: async (id) => {
-        if (opts.secret === undefined)
-          await secrets.update((s) => void (s.keys = without(s.keys, (k) => k === id)));
+      // The file first: a terminal paired before the keychain keeps its key there until it is paired again.
+      get: async (id) =>
+        opts.secret ?? (await secrets.read()).keys[id] ?? (await opts.keychain?.get(id)),
+      async set(id, secret) {
+        if (opts.keychain !== undefined && opts.newKeysInFile !== true) {
+          try {
+            return await opts.keychain.set(id, secret);
+          } catch {
+            // No usable keychain, over ssh for example: the file works everywhere, and login says where the key is.
+          }
+        }
+        await secrets.update((s) => void (s.keys[id] = secret));
       },
+      async remove(id) {
+        if (opts.secret !== undefined) return;
+        if ((await secrets.read()).keys[id] === undefined) return opts.keychain?.remove(id);
+        await secrets.update((s) => void (s.keys = without(s.keys, (k) => k === id)));
+      },
+    },
+    async keyPlace(id) {
+      if (opts.secret !== undefined) return 'environment';
+      const inFile = (await secrets.read()).keys[id] !== undefined;
+      return inFile || opts.keychain === undefined ? 'file' : 'keychain';
     },
     pending: {
       get: async () => (await state.read()).pending,

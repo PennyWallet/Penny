@@ -30,6 +30,7 @@ import { createApprover } from './approver.js';
 import { refusedByChain } from './chain-refusal.js';
 import { loadConfig, loginCommand } from './config.js';
 import { configDir, createFileStorage } from './file-store.js';
+import { macKeychain } from './keychain.js';
 import { createLogin } from './login.js';
 import { lineBreakAfter } from './line-break.js';
 import { onChainLimits } from './on-chain-limits.js';
@@ -91,6 +92,8 @@ function app() {
   const config = loadConfig(process.env, isLocal());
   const storage = createFileStorage(configDir(process.env), {
     secret: process.env['PENNY_DEVICE_SECRET'] || undefined,
+    keychain: process.platform === 'darwin' ? macKeychain() : undefined,
+    newKeysInFile: process.env['PENNY_KEYCHAIN'] === 'off',
   });
   const platform = nodePlatform(storage);
   const chain = rpcChainIo(config, {
@@ -159,11 +162,15 @@ program
   .action(async (o: LoginOptions) => {
     const a = app();
     const login = createLogin({ ...a, newId: () => randomBytes(3).toString('hex') });
-    const done = (d: DeviceKey) => {
+    const done = async (d: DeviceKey) => {
       if (d.sellers === undefined) {
         say(`Paired. This terminal can pay up to ${formatUsdc(d.capPerPeriod)} USDC a day.`);
         say('To let it pay only sellers you choose, pair again with --seller <url>.');
       } else saySellers('Paired. The chain lets it pay', d.sellers, d.capPerPeriod);
+      const place = await a.storage.keyPlace(d.id);
+      if (place === 'keychain') say("Its key is in your Mac's keychain.");
+      if (place === 'file')
+        say(`Its key is in ${configDir(process.env)}, readable only by you but not encrypted.`);
       say('Remove it any time under Devices in the web app.');
     };
     const pasted = (wallet: string, rule: string) => ({
@@ -267,7 +274,7 @@ program
         : new Promise<never>(() => undefined);
       const device = await Promise.race([arrived, manual]);
       say('');
-      done(device);
+      await done(device);
     } finally {
       stop.abort();
       server.close();

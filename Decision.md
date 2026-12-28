@@ -26,7 +26,7 @@ Revisit if: the condition that should reopen it
 | Area | IDs |
 |---|---|
 | Architecture and security patterns | D1–D48 |
-| Tech stack and libraries | T1–T31 |
+| Tech stack and libraries | T1–T32 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
 ---
@@ -386,6 +386,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Not changed:** Penny's own rule to sign once and resend the stored payment, and anything in `packages/core`.
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
+
+## T32. On a Mac, the terminal's key is in the keychain, through Apple's own `security` program (2026-12-28, R9.85, asked by the user)
+- **Context:** the key was plain text in a file. The file's permissions stop the Mac's other users, but a backup, a synced folder or a copied home folder takes the key along.
+- **Choice:** `apps/cli/src/keychain.ts` saves a new key by running `/usr/bin/security`. The key goes in on stdin, because anyone on the Mac can see the arguments of a running program, and it's read back before it's trusted, because `security` reports success even when saving failed. Keys already in `device.json` stay there until the terminal is paired again. If the keychain can't be used, or with `PENNY_KEYCHAIN=off`, the key goes in the file as before. `login` says which.
+- **Why:** macOS does the encryption, so there's no new dependency and none of our own cryptography.
+- **Trade-off:** a program running as the user can still ask the keychain for the key, so the on-chain limit is what holds then. A locked keychain stops payments until someone unlocks it. Linux and Windows still use the file.
+- **Rejected:** *a passphrase on the file* (an agent that runs alone would need the passphrase stored next to it; `PENNY_DEVICE_SECRET` already covers a secret store); *a keychain package from npm* (compiled code and one more dependency in a wallet); *Linux's `secret-tool`* (not built or tested; servers, where agents often run, rarely have a keyring).
+- **Revisit if:** people run agents on Linux desktops.
 
 ## T31. The installable `stellar-pay` is one bundled file, made with the web app's Vite (2026-12-27, R9.72, asked by the user)
 - **Context:** the terminal ran only from a copy of this repo, because `@penny/core` ships TypeScript and isn't on npm.
