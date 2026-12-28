@@ -23,6 +23,7 @@ All notable changes to Penny are listed here. The format follows [Keep a Changel
 - Fixes: a second web app tab no longer fails the first tab's payment, clearing history no longer resets a site's daily limit, and two `stellar-pay` commands can't pay at once after a crash. The live `/relay` and `/rpc` limit each visitor.
 - `stellar-pay shops`: an optional list of the only shops the terminal may pay.
 - `pnpm demo:agent`: a web page tricks a scripted agent into paying the wrong seller, and the chain stops it. `stellar-pay` now says when the chain refused a payment, and exits with 3.
+- For an auditor of our seller policy: a page with its guarantees, the test for each and our own findings, six more tests, and a script that breaks the contract in 58 small ways to check that the tests notice.
 - `stellar-pay limits --on-chain`: reads any Penny wallet's limits from its contract and says which checks aren't on-chain.
 - `stellar-pay` installs with one command, as one file with no dependencies, from the project's release page.
 - Clearer pairing: an open web app page moves to the new version by itself or offers to reload, and `stellar-pay` explains a wrong paste, an outdated page and a lost connection.

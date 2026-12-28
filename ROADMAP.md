@@ -63,8 +63,8 @@ The repo is **100% ready** when all of these are true:
 | 6. Extension | Dec 26 | 8 / 8 | 1 / 2 | ✅ Pairing and a paid page work in the user's Chrome (tx `8c4fc7fd…c540`); spam, POST, auto-pay, kill-worker and revoke checks pass in a test Chromium; auto-pay by hand done (`36d233c5…cb76`); greedy site stopped by hand at the site limit (R6.08) |
 | 7. Proof + hardening | Dec 27 | 8 / 8 | 0 / 0 | ✅ Integration green (R7.02); security pass done (R7.05); speed measured in a browser, misses explained (R7.04, R7.07); Constraints.md §2.1 corrected (R7.06) |
 | 8. P1 extras | Dec 24 | n/a | 6 / 8 | 🟡 A terminal can be limited on-chain to approved sellers (R8.01); command line paid on testnet (R8.02); backup passkey works, also by hand (R8.03); facilitator open to other shops (R8.08) |
-| 9. Submission | Dec 28–29 | 4 / 8 | 73 / 78 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
-| **Total** | | **90 / 94** | **83 / 91** | |
+| 9. Submission | Dec 28–29 | 4 / 8 | 74 / 79 | 🟡 README done (R9.01); docs checked against the code (R9.02); public with MIT licence (R9.05); contributor files (R9.13); live on Vercel and used by hand (R9.10); fresh-clone test done (R9.03); freeze and submission left |
+| **Total** | | **90 / 94** | **84 / 92** | |
 
 > Keep this table honest. Recount from the task lists whenever you change a status (`grep -c` the `P0` lines per phase).
 
@@ -330,6 +330,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [x] **R9.84** `P1` `stellar-pay` names Stellar's testnet RPC when it can't be reached, instead of "Could not read the rule on-chain", which looked like a wallet problem · Evidence: `unreachable.test.ts` (5 tests). Tried against a dead server with `login --wallet --rule`, a browser approval and `limits --on-chain`; with a working one, another device's rule is still refused
 - [x] **R9.85** `P1` On a Mac, a terminal's key is in the keychain, which macOS encrypts, instead of a plain file (from a review the user shared on 2026-12-28) · Done when: a new pairing leaves no key in a file, and a locked keychain says what to do · Evidence: `keychain.test.ts` (5 tests), `file-store.test.ts` (3 new). With Apple's own program and a throwaway keychain, the whole agent demo passed with no key in a file (`248b7651…42d2`, `20c7fc47…b275`). Locked, a payment stops and says so, and nothing is paid; unlocked, it goes through (`a301db07…534f`) · Notes: T32. Linux and Windows still use the file. Terminals paired before keep theirs until they're paired again
 - [x] **R9.86** `P1` `stellar-pay pay --yes` never pays a second price for one page (from the same review) · Evidence: `approver.test.ts` (2 new tests). Tried on testnet with a shop that refuses 0.05 USDC and then asks 0.02: with `--yes` it signed once and exited with 4; without it, the person is told that the first payment could still be taken · Notes: a person who approves the new price can still pay twice (D39)
+- [x] **R9.87** `P1` Our seller policy is ready for an auditor (from the same review) · Req: L8 · Done when: its guarantees, the test for each, its limits and our own findings are on one page, and the code still has the deployed hash · Evidence: `contracts/site-budget/FOR-AUDITORS.md`; 25 tests (6 new), and 20 more random runs. `scripts/contract-mutants.ts`: 58 of 58 breaks caught; the first valid run missed 6 of 56. Rebuilt with Stellar CLI 30.1.0: hash `924dcfe8…912c`, unchanged (T33). One finding stays open: adding the policy back with another period misreads old spending. This is preparation, not an audit (R10.04)
 
 ---
 
@@ -348,7 +349,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 - [ ] **R10.11** `P2` Choose the final web address **before any real users**: passkeys belong to the address they were made on, so moving later locks everyone out (the user chose to stay on `vercel.app` for now, 2026-12-23)
 - [ ] **R10.12** `P2` Before real money: legal advice on settling payments, limits on sponsored fees that are costly to get around, support and incident plan
 - [ ] **R10.13** `P2` Standard x402 facilitators accept wallets with an on-chain limit (upstream x402 #3352, #3515, #4796); then retire our tolerance (D23, D34)
-- [ ] **R10.14** `P2` A total limit inside our own seller policy, so the web app, the extension and terminals that may pay anyone can also pay standard x402 shops, and approved sellers needn't share (D48). Needs a new contract, its address on the live site, and a review
+- [ ] **R10.14** `P2` A total limit inside our own seller policy, so the web app, the extension and terminals that may pay anyone can also pay standard x402 shops, and approved sellers needn't share (D48). Needs a new contract, its address on the live site, and a review. Fix finding 1 of `FOR-AUDITORS.md` in the same version
 
 ---
 
@@ -356,6 +357,7 @@ Order: R8.01 if **G2** passes, otherwise R8.02 first.
 
 | Date | Who | Tasks | Summary |
 |---|---|---|---|
+| 2026-12-28 | Claude (as Teescom) | R9.87 (new, done) | The user asked to get our seller policy audited or ready for one. There is now one page for an auditor, and a script that breaks the contract on purpose to see whether its tests notice. They missed six of the first 56 breaks, and now catch all 58. The contract's code is unchanged; one small known problem waits for its next version |
 | 2026-12-28 | Claude (as Teescom) | R9.72, R9.74 (done) | The terminal's installer and the 2:18 video are public. The installer was tested the way a stranger would use it: from its public address, in an empty folder, all the way through the agent demo on testnet |
 | 2026-12-28 | Claude (as Teescom) | R9.72 (in progress) | The user asked to publish the terminal's installer and the newer video. Every guide now installs `stellar-pay` with one line instead of a copy of the repo. A build from a fresh public copy gives the same file, byte for byte |
 | 2026-12-28 | Claude (as Teescom) | R9.85, R9.86 (new, done) | The user asked to work through a review's list, which starts with the terminal's key. On a Mac, new terminals keep it in the keychain. And a script that pays with `--yes` now stops when a shop refuses its payment and asks another price, because the shop could take both |

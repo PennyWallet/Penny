@@ -1,8 +1,8 @@
 //! Per-seller budgets for a Penny device, enforced on-chain.
 //!
 //! A policy for OpenZeppelin smart accounts (`stellar-accounts` v0.8.0). It sits on a device's context rule
-//! next to the spending-limit policy: that one caps what the device spends in total, this one decides who it
-//! can pay and how much each seller can take per period. Both must pass.
+//! and decides who the device can pay and how much each seller can take per period. It has no total: Penny uses
+//! it alone and shares the daily limit among the sellers (D48). Next to a spending-limit policy, both must pass.
 //!
 //! - A seller on the list has its own budget. Zero blocks it.
 //! - A seller not on the list gets `default_limit`. Zero means the device pays approved sellers only.
@@ -10,7 +10,7 @@
 //!   key can't: that takes the owner's passkey.
 //! - `enforce` emits no event. x402 facilitators refuse payments that emit more than the transfer.
 //!
-//! Roadmap: R8.01 · Req: L8 · Design: ARCHITECTURE.md §5.4, Decision.md D18, D46
+//! Roadmap: R8.01 · Req: L8 · Design: ARCHITECTURE.md §5.4, Decision.md D18, D46, D48 · FOR-AUDITORS.md
 #![no_std]
 
 mod account;

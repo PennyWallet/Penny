@@ -26,7 +26,7 @@ Revisit if: the condition that should reopen it
 | Area | IDs |
 |---|---|
 | Architecture and security patterns | D1–D48 |
-| Tech stack and libraries | T1–T32 |
+| Tech stack and libraries | T1–T33 |
 | Exceptions to `Constraints.md` | X1–X3 |
 
 ---
@@ -386,6 +386,14 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Not changed:** Penny's own rule to sign once and resend the stored payment, and anything in `packages/core`.
 - **Limit:** if the facilitator's own send drops, the library's answer is final for us, and Penny looks the payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already); *a second RPC provider* (another service to trust, and drops can happen on our side too).
+
+## T33. Our own script breaks the contract to test its tests (2026-12-28, R9.87, asked by the user)
+- **Context:** nobody has audited `contracts/site-budget`, and since D48 it's the only limit on a terminal with approved sellers. Passing tests don't show what they would miss.
+- **Choice:** `scripts/contract-mutants.ts` makes 58 small changes to a copy of the contract, one at a time, and expects a test to fail for each. The first valid run found six gaps. The worst: no test would have noticed if the contract stopped checking that a call is `transfer`.
+- **Each parallel run has its own build folder.** With a shared one, Cargo gave the copies the same program name, so runs tested each other's code and every change looked caught. A marker test now proves which copy ran.
+- **Trade-offs:** the list is written by hand, so it covers the checks we thought of and has to follow the contract. The script stops if a change no longer matches the code.
+- **Rejected:** *`cargo-mutants`* (picks the changes itself and would find more, but it's another tool to install and vet a day before the deadline; an auditor can run it as it is).
+- **Revisit if:** the contract changes, or its tests start running on GitHub (R9.67).
 
 ## T32. On a Mac, the terminal's key is in the keychain, through Apple's own `security` program (2026-12-28, R9.85, asked by the user)
 - **Context:** the key was plain text in a file. The file's permissions stop the Mac's other users, but a backup, a synced folder or a copied home folder takes the key along.

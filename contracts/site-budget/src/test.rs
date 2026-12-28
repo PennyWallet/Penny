@@ -3,10 +3,10 @@ extern crate std;
 use super::*;
 use soroban_sdk::{
     testutils::{
-        storage::{Instance as _, Temporary as _},
+        storage::{Instance as _, Persistent as _, Temporary as _},
         Address as _, Events as _, Ledger as _, MuxedAddress as _,
     },
-    vec, IntoVal, String, Symbol, Val,
+    vec, Event, IntoVal, String, Symbol, Val,
 };
 use std::vec::Vec as StdVec;
 
@@ -234,6 +234,7 @@ fn only_plain_transfers_of_the_rules_token() {
     for (name, n) in [
         ("approve", 4),
         ("burn", 2),
+        ("burn_from", 3), // the same three types as a transfer
         ("transfer", 2),
         ("transfer", 4),
     ] {
@@ -297,12 +298,14 @@ fn reinstalling_does_not_refill_a_budget() {
     assert_eq!(s.pay(&shop, USDC), Ok(()));
     s.client.uninstall(&s.rule, &s.account);
     assert_eq!(s.pay(&shop, 1), Err(SiteBudgetError::NotInstalled));
+    let again = s.client.try_uninstall(&s.rule, &s.account);
+    assert_eq!(code(again), SiteBudgetError::NotInstalled);
     s.install(USDC, &[]);
     assert_eq!(s.pay(&shop, 1), Err(SiteBudgetError::BudgetExceeded));
 }
 
 #[test]
-fn install_refuses_bad_settings() {
+fn bad_settings_are_refused() {
     let s = setup();
     let shop = Address::generate(&s.e);
     let try_install =
@@ -326,6 +329,10 @@ fn install_refuses_bad_settings() {
     }
     s.install(0, &[]);
     assert_eq!(try_install(&ok, &s.rule), SiteBudgetError::AlreadyInstalled);
+    let (c, a) = (&s.client, &s.account);
+    let seller = code(c.try_set_seller(a, &1, &shop, &-1));
+    let default = code(c.try_set_default_limit(a, &1, &-1));
+    assert_eq!([seller, default], [SiteBudgetError::InvalidParams; 2]);
 }
 
 #[test]
@@ -395,6 +402,54 @@ fn a_payment_emits_no_event() {
     assert_eq!(s.e.events().all().events().len(), 0);
 }
 
+/// A wallet or an indexer can follow the list from the events alone.
+#[test]
+fn every_change_by_the_owner_emits_its_event() {
+    let s = setup();
+    let (c, a, shop) = (&s.client, &s.account, Address::generate(&s.e));
+    let emitted = |event: &dyn Event| {
+        assert_eq!(
+            s.e.events().all(),
+            std::vec![event.to_xdr(&s.e, &c.address)]
+        );
+    };
+    let (smart_account, context_rule_id) = (a.clone(), 1);
+    let params = s.params(0, &[(&shop, USDC)]);
+    c.install(&params, &s.rule, a);
+    emitted(&SiteBudgetInstalled {
+        smart_account: a.clone(),
+        context_rule_id,
+        params,
+    });
+    c.set_seller(a, &1, &shop, &5);
+    let seller = shop.clone();
+    emitted(&SellerChanged {
+        smart_account: a.clone(),
+        context_rule_id,
+        seller,
+        limit: Some(5),
+    });
+    c.remove_seller(a, &1, &shop);
+    let seller = shop.clone();
+    emitted(&SellerChanged {
+        smart_account: a.clone(),
+        context_rule_id,
+        seller,
+        limit: None,
+    });
+    c.set_default_limit(a, &1, &7);
+    emitted(&DefaultLimitChanged {
+        smart_account: a.clone(),
+        context_rule_id,
+        default_limit: 7,
+    });
+    c.uninstall(&s.rule, a);
+    emitted(&SiteBudgetUninstalled {
+        smart_account,
+        context_rule_id,
+    });
+}
+
 /// Random payments and gaps against a plain list of every payment made: whatever is accepted, no window of
 /// `period` ledgers holds more than the budget, and nothing is refused that a window one slot longer allows.
 #[test]
@@ -438,4 +493,166 @@ fn random_payments_match_a_simple_model() {
         }
     }
     assert!(accepted > 300 && refused > 300, "{accepted}/{refused}");
+}
+
+#[test]
+fn a_payment_counts_until_a_period_after_its_slot_ended() {
+    let s = setup();
+    let shop = Address::generate(&s.e);
+    s.install(USDC, &[]);
+    let slot = window::slot_len(DAY);
+    s.advance(slot - 1 - s.e.ledger().sequence() % slot); // the slot's last ledger
+    assert_eq!(s.pay(&shop, USDC), Ok(()));
+    s.advance(DAY - 1);
+    assert_eq!(s.spent(&shop), USDC);
+    s.advance(1);
+    assert_eq!(s.spent(&shop), 0);
+}
+
+#[test]
+fn storage_stays_small_however_many_payments() {
+    let s = setup();
+    let shop = Address::generate(&s.e);
+    let mut params = s.params(USDC, &[]);
+    params.period_ledgers = 47; // doesn't divide evenly into 24 slots
+    s.client.install(&params, &s.rule, &s.account);
+    let slots = || {
+        s.e.as_contract(&s.client.address, || {
+            let key = Key::Spent(s.account.clone(), 1, shop.clone());
+            let slots: Option<Vec<Slot>> = s.e.storage().temporary().get(&key);
+            slots.map(|v| v.len())
+        })
+    };
+    assert_eq!(s.pay(&shop, 0), Ok(()));
+    assert_eq!(slots(), None); // a zero payment isn't stored
+    for _ in 0..150 {
+        assert_eq!(s.pay(&shop, 1), Ok(()));
+        assert!(slots() <= Some(window::SLOTS + 1));
+        s.advance(1);
+    }
+}
+
+#[test]
+fn settings_are_kept_thirty_days_and_a_payment_renews_them() {
+    let s = setup();
+    let shop = Address::generate(&s.e);
+    let ttl = || {
+        s.e.as_contract(&s.client.address, || {
+            let key = Key::Config(s.account.clone(), 1);
+            s.e.storage().persistent().get_ttl(&key)
+        })
+    };
+    s.install(USDC, &[]);
+    assert_eq!(ttl(), EXTEND_TO);
+    s.advance(20 * DAY);
+    assert_eq!(s.pay(&shop, 1), Ok(()));
+    assert_eq!(ttl(), EXTEND_TO);
+}
+
+/// A known limit (FOR-AUDITORS.md, finding 1): slots are numbered by the period they were stored under, so adding the
+/// policy back on the same rule with another period misreads them. Penny always uses one day.
+#[test]
+fn adding_it_back_with_another_period_misreads_old_spending() {
+    let add_back = |period: u32| {
+        let s = setup();
+        let shop = Address::generate(&s.e);
+        s.install(USDC, &[]);
+        assert_eq!(s.pay(&shop, USDC / 2), Ok(()));
+        s.client.uninstall(&s.rule, &s.account);
+        let mut params = s.params(USDC, &[]);
+        params.period_ledgers = period;
+        s.client.install(&params, &s.rule, &s.account);
+        (s, shop)
+    };
+    // Shorter: forgotten at once, although it was spent in this very ledger.
+    let (s, shop) = add_back(DAY / 2);
+    assert_eq!(s.pay(&shop, USDC), Ok(()));
+
+    // Longer: counted long after the period ended, for as long as payments go on.
+    let (s, shop) = add_back(2 * DAY);
+    for _ in 0..30 {
+        assert_eq!(s.pay(&shop, 1), Ok(()));
+        s.advance(DAY);
+    }
+    assert!(s.spent(&shop) >= USDC / 2);
+}
+
+/// The owner changes budgets, and removes and adds the policy back, between random payments to three sellers.
+/// A model that keeps every payment has to agree each time. `SEEDS=20 cargo test random` runs for longer.
+#[test]
+fn random_payments_and_owner_changes_match_a_simple_model() {
+    let seeds = std::env::var("SEEDS").map_or(1, |s| s.parse().unwrap());
+    let (mut accepted, mut refused) = (0, 0);
+    for run in 0..seeds {
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64.wrapping_mul(run + 1);
+        let mut next = |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        for period in [1u32, 7, 24, 1_000, DAY] {
+            let s = setup();
+            let sellers = [(); 3].map(|()| Address::generate(&s.e));
+            let mut default_limit = 0i128;
+            let mut listed = [Some(500i128), Some(0), None];
+            let mut paid: [StdVec<(u32, i128)>; 3] = Default::default();
+            let install = |default_limit: i128, listed: &[Option<i128>; 3]| {
+                let list = sellers.iter().zip(listed);
+                let list: StdVec<_> = list.filter_map(|(a, l)| l.map(|l| (a, l))).collect();
+                let mut params = s.params(default_limit, &list);
+                params.period_ledgers = period;
+                s.client.install(&params, &s.rule, &s.account);
+            };
+            install(default_limit, &listed);
+            for _ in 0..200 {
+                s.advance(next(u64::from(period) / 4 + 2) as u32);
+                let now = s.e.ledger().sequence();
+                let i = next(3) as usize;
+                let budget = next(4) as i128 * 300;
+                match next(12) {
+                    0 => {
+                        listed[i] = Some(budget);
+                        s.client.set_seller(&s.account, &1, &sellers[i], &budget);
+                    }
+                    1 => {
+                        listed[i] = None;
+                        s.client.remove_seller(&s.account, &1, &sellers[i]);
+                    }
+                    2 => {
+                        default_limit = budget;
+                        s.client.set_default_limit(&s.account, &1, &budget);
+                    }
+                    3 => {
+                        s.client.uninstall(&s.rule, &s.account);
+                        install(default_limit, &listed);
+                    }
+                    _ => {}
+                }
+                let limit = listed[i].unwrap_or(default_limit);
+                let amount = next(400) as i128;
+                let within = |ledgers: u32| -> i128 {
+                    let recent = paid[i].iter().filter(|(at, _)| now - at < ledgers);
+                    recent.map(|(_, a)| a).sum()
+                };
+                let (exact, longest) = (within(period), within(period + window::slot_len(period)));
+                let counted = s.spent(&sellers[i]);
+                assert!(exact <= counted && counted <= longest, "period {period}");
+                match s.pay(&sellers[i], amount) {
+                    Ok(()) => {
+                        assert!(limit > 0 && exact + amount <= limit, "period {period}");
+                        paid[i].push((now, amount));
+                        accepted += 1;
+                    }
+                    Err(SiteBudgetError::SellerNotApproved) => assert_eq!(limit, 0),
+                    Err(e) => {
+                        assert_eq!(e, SiteBudgetError::BudgetExceeded);
+                        assert!(limit > 0 && longest + amount > limit, "period {period}");
+                        refused += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(accepted > 200 && refused > 100, "{accepted}/{refused}");
 }
