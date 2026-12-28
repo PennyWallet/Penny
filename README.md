@@ -18,7 +18,7 @@ The agent gets its own key and its own daily limit, and your smart account enfor
 
 A web page tricks an agent into paying the wrong seller. The terminal that may pay anyone loses the money. The one with approved sellers doesn't, even after the agent deletes Penny's own list, because the chain refuses too.
 
-**[Download the full video](https://github.com/PennyWallet/Penny/releases/download/demo-video/penny-demo-2.mp4)** (2:18 with sound, 20 MB), or [run this scene yourself](#try-it-in-the-extension).
+**[Download the full video](https://github.com/PennyWallet/Penny/releases/download/demo-video/penny-demo-2.mp4)** (2:18 with sound, 20 MB), or [run this scene yourself](#see-a-tricked-agent-get-stopped).
 
 ## What you get
 - Your wallet is a Stellar smart account. You control it with a passkey (Face ID, Touch ID, Windows Hello or a security key), so there's no seed phrase to write down.
