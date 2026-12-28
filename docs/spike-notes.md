@@ -424,3 +424,29 @@ A new wallet (`CCABMKTRQNU4Q7FKAEZB2M36MIGNKTDIBGJEGBDPUFDWHFXEXLTC2YQ5`, softwa
 - A second terminal, paired for Accensa's example seller only, paid it 0.25 `f1ee0eba3b87ea7fb9e0489277ae67e60e2618a53ffab69a34fbdc8f93d862d3`.
 - Each payment was sent by a different account, none of them ours, and cost it 18,150 to 18,153 stroops. That includes both terminals' first payments, so paying the rent ahead (R9.78) works at shops we don't run. Each took 14 to 17 seconds.
 - **encore402 refused.** It first wants an `Idempotency-Key` header, which `stellar-pay pay -H` can add. Then its own check says the payer "must be an ordinary G-account". The terminal reported the payment as not confirmed and exited with 4, and the seller's account shows no payment from us.
+
+## 2026-12-28 · R9.82: a wallet's own entry lapses after 7 days, and the next payment restores it
+The wallet from the day 1 spike (`CD6V3XROGIJSNCVNI2HHZK5MCEM26PV2YUZLP7GVI5TXYJUGUGG46DOP`, created 2026-12-21) paid the live site's article from the terminal, before and after its entry lapsed. Its key has OpenZeppelin's limit.
+- It paid at 08:40 UTC (`c633ec5143d08ec8a87b9c0871a886747b19cb75d51c9d6d3818de59230f470e`), and its entry still had 4 hours left afterwards. So paying doesn't renew it.
+- By 12:43 UTC the entry had lapsed. `limits --on-chain` still listed the wallet's four rules.
+- The next payment went through like any other, in 17 seconds: `d64e31676e8388d63bd5838056470fbbac2e9b3dedc4b3578003f32931d85a27`. The transaction names one archived entry, the wallet's own. The network restored it in the same step, for another 7 days.
+- That cost the shop's fee account 110,140 stroops. The same payment three minutes later cost 67,024 (`081edd86cd2603c89ef74b2f29f25e3717b4daf5abaf6f4de68ddf2cfe61f7bb`), so restoring a wallet costs about 43,000 stroops, or 0.004 XLM.
+- Worked out, not tried: added to a seller terminal's usual 23,000, that passes the 50,000 ceiling of a standard shop. `/relay` already pays for the wallet's entry 90 days ahead when such a terminal is paired (R9.78).
+
+**Not shown: a device that was paired and then never used for 7 days.** Its rule, key and limit lapse too. Here the payment at 08:40 had just renewed those. The network restores them the same way, but we haven't seen it. The first one old enough whose key still exists is the web app's rule on the user's own wallet, about 2027-01-02 (R10.15).
+
+## 2026-12-28 · R9.90: a payment waits for Horizon with no time limit
+Found in the same test, when one payment took 39 seconds. After a payment is approved, the x402 library asks Horizon how fast ledgers are closing (T26). Neither the library nor the Stellar SDK sets a time limit on that call. This network's DNS was giving Facebook's address for `horizon-testnet.stellar.org`.
+
+Tried from the terminal on the live site, with stand-ins for Horizon on this Mac:
+
+| Horizon | The payment |
+|---|---|
+| Answers | Paid in 10.0 and 12.6 s (`5256101c0da5c8a3459e2b9a87d0cba08d695d28bdb209d8021189eb26ca1b3d`, `1f702932cb7c366d188d2712ded426abf065e5bb3764da0bf77df8bb59218269`) |
+| Can't be reached | Paid in 27 s, 17.8 of them on that call (`6d953acc4a86802694cba320a3420082729a884b28e95bf2a447f03ad608a977`). Node gave up, and the library went on with its default of 5 s a ledger |
+| Answers 503 at once | Paid in 13 s (`e857249e3770711afac44cb5c67e4202c3b0a8e9d4ff1615604783a9d663bb35`) |
+| Drops the connection after 60 s | Paid in 73 s (`7eb06ce21a54135e1ad9d46507edc4bad7532c374fb44673a4d38ccdf63f808b`) |
+| Takes the connection and never answers | Still waiting after 9 minutes, when the stand-in was stopped. By then the signature's time was up: "Could not sign the payment", and nothing was paid |
+| Never answers, with a 3 s limit on that call (a trial, not in the code) | Paid in 15 s (`8f817e8f70d3c79ea144037ef9685bd4163a17522e3ece717c71837db9db13ab`) |
+
+So T26 was wrong that Horizon being down can't break a payment. The web app and the extension share this code, but weren't tried.

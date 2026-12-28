@@ -655,6 +655,7 @@ Accepted · 2026-12-25 · R4.11
 - **Why:** every network call Penny makes is now a configured endpoint, checked with a fetch-timing run. The library's estimate only proposes an expiry; core's signing session still clamps it to its own RPC-based limit (≤ 120 s), so nothing safety-relevant depends on Horizon. If Horizon is down, the library falls back to 5 s ledgers.
 - **Rejected:** *pointing `horizonUrl` at our RPC so the call fails fast* (a deliberate dud request on every payment); *leaving the default and documenting it* (an endpoint outside config).
 - **Not in `/health`:** Horizon being down doesn't break payments, and the health check has no "warning" level, so it isn't listed there.
+- **Found late (2026-12-28, R9.90):** Horizon can break a payment after all. If it refuses or can't be reached, the payment is only slower. If it takes the connection and never answers, the payment waits with no time limit and then fails, with nothing paid.
 - **Revisit if:** `@x402/stellar` lets the caller pass the expiry or skip the estimate; then drop the key.
 
 ## T25. The extension pays through the tab: core's pipeline unchanged, a "tab transport" sends the retry (2026-12-21, R6.02–R6.07)
