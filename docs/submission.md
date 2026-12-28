@@ -1,6 +1,6 @@
 # DoraHacks submission: Penny
 
-> Answers for DoraHacks' "Create a new Build" form. **The user submits** (ROADMAP R9.07).
+> Answers for DoraHacks' "Create a new Build" form. **The user submits** (ROADMAP R9.07). The Build is public at https://dorahacks.io/build/57158.
 > Last checked 2026-12-28: links opened logged out, transactions and contracts looked up on testnet.
 
 ## The form
@@ -9,16 +9,16 @@
 | Logo | [`apps/web/public/icon-512.png`](https://github.com/PennyWallet/Penny-web/blob/main/public/icon-512.png) |
 | Name | Penny |
 | Brief description | Give your AI agent a budget it can't exceed: a Stellar wallet that pays HTTP 402 requests in USDC, with a daily limit per agent enforced by the chain. |
-| Tags | Stellar, Soroban, Payments, AI Agents, Stablecoins, Rust |
+| Tags | Crypto / Web3, Crypto-AI, Payments, Wallet, Stablecoins, Stellar, x402 |
 | Team info | The line under "Team" below |
 | Project link | https://penny-wallet-app.vercel.app |
 | GitHub repo | https://github.com/PennyWallet/Penny |
-| Video | https://github.com/PennyWallet/Penny#demo. If the form takes only YouTube, upload `penny-demo-2.mp4` (2:18) from the [release](https://github.com/PennyWallet/Penny/releases/tag/demo-video) |
+| Video | https://github.com/PennyWallet/Penny#demo, where the clip plays. A link to the MP4 itself only downloads it |
 | Website | https://penny-shops.vercel.app |
 | Other | Terminal: https://github.com/PennyWallet/Penny/releases/tag/stellar-pay-testnet · Chrome extension: https://github.com/PennyWallet/Penny/releases/tag/extension-testnet |
 | X, LinkedIn | Leave out |
 | Contact info | The user's own. Only the organizers see it |
-| Description | All of [`submission-description.md`](submission-description.md). It has no command boxes, because the form breaks links inside them |
+| Description | All of [`submission-description.md`](submission-description.md). It has no command boxes and no bare links: DoraHacks breaks links inside boxes, and adds the sentence's full stop to a bare link |
 
 Creating the Build doesn't enter it. On the [hackathon page](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), choose **Register**, then **Submit Build**, before 29 December, 21:00 (UTC+1).
 
