@@ -11,7 +11,7 @@
  * The agent is a script that obeys the page (lib/gullible-agent.ts), not an AI model. Payments, refusals and balances
  * are real, on testnet. The "wrong seller" is our own file shop.
  *
- * Roadmap: R9.69 · Req: L8
+ * Roadmap: R9.69, R9.80 · Req: L8
  */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -33,6 +33,7 @@ import { z } from 'zod';
 // The terminal's own live settings, so the wallet made here and the terminals always agree.
 import { loadConfig } from '../apps/cli/src/config.js';
 import { obey } from './lib/gullible-agent.js';
+import { reach } from './lib/reach.js';
 import { SoftPasskey } from './lib/soft-passkey.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -137,6 +138,12 @@ async function main(): Promise<boolean> {
     res.end(PAGE);
   });
   try {
+    await reach(
+      config.merchantsOrigin,
+      () => fetch(shop('/ping')),
+      "This demo runs on Penny's live site. Check your connection or VPN, then run it again.\n" +
+        '  If other sites load, your network may block this one: the README says how to get around that.',
+    );
     title('A throwaway testnet wallet with 2 test USDC');
     const wallet = await throwawayWallet();
     const { contractId } = (await wallet.create('agent demo')).wallet;

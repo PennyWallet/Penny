@@ -1,6 +1,6 @@
 /**
  * `pnpm run setup`: builds everything from an EMPTY testnet (ARCHITECTURE.md §5.5). Every step is idempotent:
- * 1. Check Node; refuse anything but testnet.
+ * 1. Check Node; refuse anything but testnet; check that the RPC answers, before anything needs it.
  * 2. Keys for the facilitator, faucet and three merchants, and the MPP offer secret (kept from an existing .env unless --fresh).
  * 3. Friendbot XLM for each account.
  * 4. USDC trustlines for every G-address that receives USDC (faucet, merchants).
@@ -11,7 +11,7 @@
  * 8. Write .env (mode 600; also saved right after step 2). Prints public addresses and tx hashes only, NEVER a secret.
  *
  * Usage: pnpm run setup [--fresh] [--out <path>]
- * Roadmap: R4.01 · Req: M6 · Design: ARCHITECTURE.md §5.5, Decision.md T20
+ * Roadmap: R4.01, R9.80 · Req: M6 · Design: ARCHITECTURE.md §5.5, Decision.md T20
  */
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -31,6 +31,7 @@ import {
 import { contractExists } from './lib/contract-exists.js';
 import { localBuild, siteBudgetDeployer } from './lib/site-budget-contract.js';
 import { mergeEnv, parseEnv, renderEnv, type EnvMap } from './lib/env-file.js';
+import { reach } from './lib/reach.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FRIENDBOT_URL = process.env['FRIENDBOT_URL'] ?? 'https://friendbot.stellar.org';
@@ -39,6 +40,9 @@ const FAUCET_MIN_USDC = 10n * 10_000_000n;
 const FAUCET_BUY_USDC = '20';
 /** Upper bound of friendbot XLM to spend on that USDC (friendbot gives 10,000). */
 const FAUCET_MAX_XLM = '5000';
+
+const CHECK_CONNECTION = 'Check your connection or VPN.';
+const RERUN = 'Then run `pnpm run setup` again: it carries on from where it stopped.';
 
 const SITE_BUDGET_WASM = 'contracts/site-budget/target/wasm32v1-none/release/site_budget.wasm';
 
@@ -98,8 +102,18 @@ async function ensureFunded(server: rpc.Server, publicKey: string): Promise<'fun
     await server.getAccount(publicKey);
     return 'already';
   } catch {
-    const res = await fetch(`${FRIENDBOT_URL}?addr=${encodeURIComponent(publicKey)}`);
-    if (!res.ok) throw new Error(`friendbot ${res.status}`);
+    // The SDK answers "not found" for an RPC outage too, which is why main() checks the RPC first.
+    const what = "It's Stellar's testnet faucet, which funds the demo's accounts.";
+    const res = await reach(
+      FRIENDBOT_URL,
+      () => fetch(`${FRIENDBOT_URL}?addr=${encodeURIComponent(publicKey)}`),
+      `${what} ${CHECK_CONNECTION}\n  ${RERUN}`,
+    );
+    if (!res.ok) {
+      throw new Error(
+        `${FRIENDBOT_URL} answered ${res.status}.\n  ${what} It may be busy, so wait a few minutes.\n  ${RERUN}`,
+      );
+    }
     return 'funded';
   }
 }
@@ -159,7 +173,22 @@ async function main(): Promise<void> {
   // Saved before any testnet step, so a failure later never loses keys that friendbot already funded.
   writeEnvFile(outPath, templateText, env);
 
-  const server = new rpc.Server(env['RPC_URL'] ?? '');
+  const rpcUrl = env['RPC_URL'] ?? '';
+  const server = new rpc.Server(rpcUrl);
+  step('Testnet RPC');
+  const { passphrase } = await reach(
+    rpcUrl,
+    () => server.getNetwork(),
+    `Penny reads and writes Stellar testnet through it. ${CHECK_CONNECTION}\n` +
+      `  If your network blocks it, set RPC_URL in ${outPath} to another public testnet RPC (the README names one).\n  ${RERUN}`,
+  );
+  if (passphrase !== TESTNET_PASSPHRASE) {
+    fail(
+      `RPC_URL must be a Stellar testnet RPC, and ${rpcUrl} isn't. Penny never touches mainnet.`,
+    );
+  }
+  console.log(`  ok ${rpcUrl}`);
+
   const usdc = new Asset('USDC', env['USDC_ISSUER'] ?? '');
   // Assets match by contract ID (D9): the issuer's SAC must be the configured USDC contract.
   if (usdc.contractId(TESTNET_PASSPHRASE) !== env['USDC_SAC']) {
@@ -266,4 +295,12 @@ async function main(): Promise<void> {
   console.log('\n✓ Setup done. Next: pnpm demo');
 }
 
-main().catch((e: unknown) => fail(e instanceof Error ? e.message : 'setup failed'));
+main().catch((e: unknown) => {
+  const message = e instanceof Error ? e.message : 'setup failed';
+  // Both services answered at the start, so a bare "fetch failed" is the connection dropping partway.
+  fail(
+    message === 'fetch failed'
+      ? `The connection to the testnet RPC dropped. ${CHECK_CONNECTION}\n  ${RERUN}`
+      : message,
+  );
+});

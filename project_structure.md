@@ -403,6 +403,8 @@ scripts/                         # private workspace package @penny/scripts (Dec
 │  ├─ env-file.test.ts
 │  ├─ contract-exists.ts          # setup's on-chain check: only "not found" means missing, an RPC outage is reported as one
 │  ├─ contract-exists.test.ts
+│  ├─ reach.ts                    # setup and demo:agent: names the service that doesn't answer, why, and what to try (R9.80)
+│  ├─ reach.test.ts
 │  ├─ site-budget-contract.ts     # setup: creates our seller policy from its code hash and pays its rent (D47)
 │  ├─ site-budget-contract.test.ts
 │  ├─ gullible-agent.ts           # the scripted agent that obeys whatever a page tells agents to do (agent-demo.ts)
@@ -433,6 +435,7 @@ scripts/                         # private workspace package @penny/scripts (Dec
    └─ .state/                     # git-ignored: throwaway testnet keys (0600) and evidence.jsonl
 docs/
 ├─ spike-notes.md                 # answers to every [VERIFY] item, with tx hashes or code links
+├─ evidence.md                    # R9.81: every transaction we cite, and the contracts Penny uses
 ├─ security-pass.md               # R7.05: Constraints checks, secrets scan, bundle check, threat-table evidence, findings
 ├─ design.md                      # R5.15: art direction, tokens, type, components, motion rules for the PWA
 ├─ try-penny.md                  # R9.76: five-minute guide for outside testers

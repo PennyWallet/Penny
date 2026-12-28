@@ -156,6 +156,7 @@ One smart account per user, deployed by the Smart Account Kit with the `stellar-
 
 ### 5.5 Rebuild from an empty testnet (CH10)
 `pnpm run setup` must succeed on a freshly reset testnet. (`pnpm setup` without `run` is pnpm's own built-in command and never reaches our script.)
+- Checks first that the RPC answers and is testnet. When a service doesn't answer, setup names it, says why and what to try (`scripts/lib/reach.ts`).
 - Generates and friendbot-funds the facilitator, faucet and three merchant accounts. Keys are written to `.env` (mode 600) right after they are generated, so a failure later never loses funded keys; reruns keep them, and `--fresh` replaces them. Hand-entered values (`RELAYER_API_KEY`) always survive a rerun.
 - Creates **USDC trustlines** for every G-address that receives USDC (merchants, faucet), then funds the faucet with testnet USDC bought on the **testnet DEX** with friendbot XLM (spike R2.10). If the DEX has no liquidity, setup stops and names the one manual step: send USDC to the faucet address, then rerun.
 - `RELAY_SPONSOR_SECRET` is generated and friendbot-funded like the facilitator (D24). `RELAYER_API_KEY` (OZ Channels) is unused in the MVP and left empty.
