@@ -401,6 +401,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Why a file on a GitHub release:** it needs no npm account, and npm, pnpm and npx all install from an address.
 - **Trade-off:** there are no automatic updates, and a testnet reset needs a new file. The bundle contains the Stellar SDK's own mainnet defaults, which Penny never uses, as the web app's does.
 - **Rejected:** *publishing core and the terminal to npm* (needs an account and a compiled core, days before the deadline); *`curl | sh`* (asks people to run a script unseen).
+- **Published (2026-12-28, asked by the user):** on a GitHub pre-release, with its source commit and SHA-256. Two builds from the same commit give the same bytes, so anyone can check it.
 - **Revisit if:** outside developers use it: publish to npm.
 
 ## T30. The tricked-agent demo uses a scripted agent and the live site (2026-12-27, R9.69, asked by the user)
