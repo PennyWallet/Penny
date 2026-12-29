@@ -1,10 +1,12 @@
 # Changelog
 
-All notable changes to Penny are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Penny has no tagged release yet; the first will be `v0.1.0-hackathon`. Task-by-task detail is in [`ROADMAP.md`](ROADMAP.md) §15.
+All notable changes to Penny are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Task-by-task detail is in [`ROADMAP.md`](ROADMAP.md) §15.
 
-## [Unreleased]
+## [v0.1.0-hackathon] - 2026-12-29
 
 ### Added
+
+- GitHub Actions CI runs `cargo test --locked` for `contracts/site-budget` on every pull request in the hub.
 
 - Passkey smart account on Stellar testnet with one device key per surface, each with a daily spending cap enforced on-chain.
 - `@penny/core`: x402 payment pipeline, the `decide()` money gate (auto-pay, ask, deny), sign-once retry, receipts and pairing.
