@@ -4,7 +4,7 @@ Working instructions for coding agents in this repo. Humans are welcome too.
 Judges looking for run steps: see **"How to run"** in `README.md`.
 
 ## The project in one paragraph
-**Penny** is a wallet for paying **HTTP 402** requests (**x402** and **MPP charge**) on **Stellar testnet** in **USDC**. A PWA holds the user's passkey and a smart account. It is built first for developers whose scripts and agents pay (D37). Each surface (PWA, browser extension, the `stellar-pay` CLI) gets its own device key with a daily cap **enforced on-chain**. It's being built for Stellar Hacks: Full Orbit. **The deadline is 2026-12-29 21:00 UTC+1.** Working software beats ambitious claims.
+**Penny** is a wallet for paying **HTTP 402** requests (**x402** and **MPP charge**) on **Stellar testnet** in **USDC**. A PWA holds the user's passkey and a smart account. It is built first for developers whose scripts and agents pay (D37). Each surface (PWA, browser extension, the `stellar-pay` CLI) gets its own device key with a daily cap **enforced on-chain**. It's being built for Stellar Hacks: Full Orbit. **The deadline is 2027-01-01 18:00 UTC+1** (the organizers extended it from 2026-12-29 21:00). Working software beats ambitious claims.
 
 ## ⚠️ Update ROADMAP.md on every contribution
 `ROADMAP.md` is the single task list for the repo. **Every contribution (every commit, pull request or agent turn that changes any file, including docs-only changes) must update `ROADMAP.md` in the same change:**

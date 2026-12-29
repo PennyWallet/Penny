@@ -1,7 +1,7 @@
 # DoraHacks submission: Penny
 
 > Answers for DoraHacks' "Create a new Build" form. **The user submits** (ROADMAP R9.07). The Build is public at https://dorahacks.io/build/57158.
-> Last checked 2026-12-28: links opened logged out, transactions and contracts looked up on testnet.
+> Last checked 2026-12-29: links opened logged out, transactions and contracts looked up on testnet.
 
 ## The form
 | Field | Answer |
@@ -20,7 +20,7 @@
 | Contact info | The user's own. Only the organizers see it |
 | Description | All of [`submission-description.md`](submission-description.md). It has no command boxes and no bare links: DoraHacks breaks links inside boxes, and adds the sentence's full stop to a bare link |
 
-Creating the Build doesn't enter it. On the [hackathon page](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), choose **Register**, then **Submit Build**, before 29 December, 21:00 (UTC+1).
+Creating the Build doesn't enter it. On the [hackathon page](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), choose **Register**, then **Submit Build**, before 1 January 2027, 18:00 (UTC+1).
 
 The rest of this page is background and isn't pasted.
 
@@ -42,7 +42,7 @@ The rest of this page is background and isn't pasted.
 | Over-limit payment fails **on-chain** | `7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4` |
 | Our own Rust policy refuses a seller that isn't approved, **on-chain** | `eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a` |
 | On the live site, by hand: a terminal paired for Stellar's own x402 demo shop, which we don't run, pays it through that shop's facilitator | `182dd8ce489aadd593ab46f315f87c241e7935a8138d575317d50aaaf5246a59` |
-| A terminal pays four x402 shops run by other projects, each through the facilitator it already uses, with nothing changed on their side (scripted; a fifth we tried takes only ordinary accounts) | `63fd6bbd9dc6741b678687a3f65696a9a9c3e5099ecda6b57799757659d64fc9`, `9622a227eb44fb478ddfba28e1132e8194e126ec815565b43fe1d537769f0444`, `2fbd0931da4082989c6a6bee563560369c69cf66449dfd6fb6aa599f0576a335`, `f1ee0eba3b87ea7fb9e0489277ae67e60e2618a53ffab69a34fbdc8f93d862d3` |
+| A terminal pays three x402 shops run by other projects, each through the facilitator it already uses, with nothing changed on their side (scripted; a fourth we tried takes only ordinary accounts) | `63fd6bbd9dc6741b678687a3f65696a9a9c3e5099ecda6b57799757659d64fc9`, `9622a227eb44fb478ddfba28e1132e8194e126ec815565b43fe1d537769f0444`, `2fbd0931da4082989c6a6bee563560369c69cf66449dfd6fb6aa599f0576a335` |
 | `pnpm demo:agent`: a page tricks an agent into paying the wrong seller. The terminal without approved sellers paid (this transaction); the one with them was refused by the chain | `02c4ec5f26606d7a2b7d1d6fca47d727334d1da60687954ff081426729a5fd0d` |
 | A script pays with `stellar-pay --yes`, no prompt | `ee03cbe545b2e8a918530158484af3fd32077c608008aefe89626b9eb8d233ff` |
 | `stellar-pay` pays an MPP charge on the live demo | `9ee119d2511adff568203d9541c520f216282e095d1ab0923e528d20efaea4df` |
@@ -76,7 +76,7 @@ All but the last are shared ones we didn't deploy.
 - **Costs:** a payment cost us 0.005 to 0.035 XLM in fees on different days, so with real money we'd set prices at 10 cents or more for now. Numbers and open questions: https://github.com/PennyWallet/Penny/blob/main/docs/costs-and-pricing.md
 - **Speed:** a payment takes about 9–15 s on testnet (our target was 5 s), mostly waiting for the ledger before the content is released.
 - **A second browser needs a link once:** the shared testnet indexer has no deploy records for new wallets, so instead of relying on it, Penny's Settings makes a link/QR code with the wallet's public facts; the new browser verifies them on-chain and asks for the passkey.
-- **Other x402 sites:** a terminal paired for a shop pays it through that shop's own facilitator; we've paid Stellar's own demo shop and four shops of other projects this way. Shops that keep the x402 library's default fee limit can be paid too. The web app, the extension and other terminals emit the spending limit's event as well as the transfer, which the standard facilitator rejects (`invalid_exact_stellar_payload_event_not_transfer`), so they pay only sites whose facilitator allows it, like ours.
+- **Other x402 sites:** a terminal paired for a shop pays it through that shop's own facilitator; we've paid Stellar's own demo shop and three shops of other projects this way. Shops that keep the x402 library's default fee limit can be paid too. The web app, the extension and other terminals emit the spending limit's event as well as the transfer, which the standard facilitator rejects (`invalid_exact_stellar_payload_event_not_transfer`), so they pay only sites whose facilitator allows it, like ours.
 - **Live demo:** https://penny-wallet-app.vercel.app (the wallet, installable as an app on a phone) and https://penny-shops.vercel.app (demo shops, facilitator, faucet and fee relayer), testnet only. The live wallet reads the chain through the shops server's `/rpc` pass-through, because free public testnet RPCs throttle browsers. Everything also runs locally with `pnpm demo`. Testnet USDC has no value.
 
 ## Team

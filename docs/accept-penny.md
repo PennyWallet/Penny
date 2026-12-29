@@ -7,7 +7,7 @@ For anyone who runs an HTTP server and wants to charge for a page or an API call
 ## Do you need our facilitator?
 A facilitator checks a payment and puts it on the chain for you.
 
-**Already have an x402 shop on Stellar testnet?** Terminals can pay it as it is, unless it accepts only ordinary (G…) accounts. [Four of the five shops we tried](evidence.md#shops-run-by-other-projects) took the payment. The buyer pairs for your shop once, with `stellar-pay login --seller <your paid page>`, and pays through the facilitator you already use.
+**Already have an x402 shop on Stellar testnet?** Terminals can pay it as it is, unless it accepts only ordinary (G…) accounts. [Three of the four shops we tried](evidence.md#shops-run-by-other-projects) took the payment. The buyer pairs for your shop once, with `stellar-pay login --seller <your paid page>`, and pays through the facilitator you already use.
 
 The library's default fee limit (50,000 stroops) is enough: a terminal's first payment declares about 24,000. One catch: a terminal paired up to 28 December 2026, or more than two months ago, can go over that after a quiet day or two. `stellar-pay` then tells the buyer to pair again, which fixes it.
 
