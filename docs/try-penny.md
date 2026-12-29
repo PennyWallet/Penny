@@ -45,4 +45,4 @@ Open <https://penny-shops.vercel.app/health> first. The shared testnet services 
 Never send a passkey, recovery link or password.
 
 ## If you sell something
-If you have an x402 shop on Stellar testnet, a terminal can probably pay it as it is: that worked for [four of the five we tried](evidence.md#shops-run-by-other-projects). For the web app and the extension you change one address. The steps are in [Accept Penny](accept-penny.md).
+If you have an x402 shop on Stellar testnet, a terminal can probably pay it as it is: that worked for [three of the four we tried](evidence.md#shops-run-by-other-projects). For the web app and the extension you change one address. The steps are in [Accept Penny](accept-penny.md).

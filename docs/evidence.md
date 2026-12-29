@@ -31,16 +31,17 @@ Each link opens the transaction on stellar.expert. Two of them failed, and were 
 | The extension pays 0.25, above the auto-pay limit, after asking | [10c38dde…5b60](https://stellar.expert/explorer/testnet/tx/10c38dde3ba5e55fe9243ffd4bea86b3a6ebd6f725ffbc5540c33e811a775b60) |
 
 ## Shops run by other projects
-On 2026-12-28 we looked for live x402 shops on Stellar testnet in other projects' READMEs and tried five. A new wallet paired terminals with `login --seller`, using the `stellar-pay` file from our release page, and paid each shop once, by script. Four took the payment. Nothing was changed on their side, and each payment was sent by the payment service that shop already uses, not ours. These projects have no connection to Penny.
+On 2026-12-28 we looked for live x402 shops on Stellar testnet in other projects' READMEs and tried four. A new wallet paired terminals with `login --seller`, using the `stellar-pay` file from our release page, and paid each shop once, by script. Three took the payment. Nothing was changed on their side, and each payment was sent by the payment service that shop already uses, not ours.
 
 | Shop | Price | Transaction |
 |---|---|---|
 | [rail402](https://github.com/tolgayayci/rail402)'s demo, a weather report | 0.001 USDC | [63fd6bbd…4fc9](https://stellar.expert/explorer/testnet/tx/63fd6bbd9dc6741b678687a3f65696a9a9c3e5099ecda6b57799757659d64fc9) |
 | [Mooring](https://github.com/berkay1532/mooring)'s demo, a quote | 0.001 USDC | [9622a227…0444](https://stellar.expert/explorer/testnet/tx/9622a227eb44fb478ddfba28e1132e8194e126ec815565b43fe1d537769f0444) |
 | [Nirium](https://github.com/nirium-protocol/nirium-pollar-adapter), market data | 0.05 USDC | [2fbd0931…a335](https://stellar.expert/explorer/testnet/tx/2fbd0931da4082989c6a6bee563560369c69cf66449dfd6fb6aa599f0576a335) |
-| [Accensa](https://github.com/accensa/passport402-example-seller)'s example seller, fee statistics | 0.25 USDC | [f1ee0eba…62d3](https://stellar.expert/explorer/testnet/tx/f1ee0eba3b87ea7fb9e0489277ae67e60e2618a53ffab69a34fbdc8f93d862d3) |
 
-The fifth, [encore402](https://github.com/encore402/encore402), accepts only ordinary Stellar accounts, so no smart-account wallet can pay it. The terminal said the payment wasn't confirmed, and the chain shows none.
+The fourth, [encore402](https://github.com/encore402/encore402), accepts only ordinary Stellar accounts, so no smart-account wallet can pay it. The terminal said the payment wasn't confirmed, and the chain shows none.
+
+A terminal also paid 0.25 USDC to [Accensa](https://github.com/accensa/passport402-example-seller)'s example seller ([f1ee0eba…62d3](https://stellar.expert/explorer/testnet/tx/f1ee0eba3b87ea7fb9e0489277ae67e60e2618a53ffab69a34fbdc8f93d862d3)). Accensa is our own project too, so it isn't counted above. Until 2026-12-29 this page listed it with the others by mistake.
 
 ## Contracts
 Our own seller policy, on the live site: [`CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD`](https://stellar.expert/explorer/testnet/contract/CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYCPBSI7XGPKD). Its code hash is `924dcfe86a16e73c53517e3d90d51ddf9abd4664802e500ee18295df86aa912c`, and building [`contracts/site-budget`](../contracts/site-budget/README.md) gives the same one.

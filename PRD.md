@@ -1,6 +1,6 @@
 # PRD: Penny, one wallet for the paid web
 
-> Working name: **Penny**. Built for Stellar Hacks: Full Orbit. The deadline is **2026-12-29 21:00 UTC+1**.
+> Working name: **Penny**. Built for Stellar Hacks: Full Orbit. The deadline is **2027-01-01 18:00 UTC+1** (the organizers extended it from 2026-12-29 21:00).
 > Companion docs: `ARCHITECTURE.md` (full design) and `ARCHITECTURE_ESSENTIALS.md` (short reference for agents). Task list and status: **`ROADMAP.md`**.
 > **Roadmap rule:** every contribution (any commit, PR or agent turn that changes a file) must update `ROADMAP.md` in the same change: task status, evidence, new tasks, progress counts and one update-log line. See `ROADMAP.md` → "The roadmap rule".
 > Revised 2026-12-21 to apply the hard-questions review in §14.

@@ -15,7 +15,7 @@ Penny gives each agent its own key with its own daily budget. You can also choos
 ## Key features
 - **Limits on-chain, for each device:** 1 USDC a day for a terminal, 5 for the web app and the Chrome extension.
 - **Approved sellers:** our own Soroban policy, written in Rust, lets a terminal pay only the sellers you chose, up to 10.
-- **Pays shops we don't run:** a Penny terminal paid Stellar's own x402 demo, and four of the five other projects' shops we tried. Nothing was changed on their side.
+- **Pays shops we don't run:** a Penny terminal paid Stellar's own x402 demo, and three of the four other projects' shops we tried. Nothing was changed on their side.
 - **One wallet, three places:** terminal, web app and Chrome extension, each with its own key. In the browser, small payments on sites you trust go through on their own, and the rest ask you first.
 - **Backup passkey:** if you lose the first one, a second one you added earlier opens the wallet, using the recovery link you saved.
 - **No network fees for you:** our server covers them, or the shop's own facilitator does.
@@ -43,7 +43,7 @@ It runs on testnet, so the money is pretend.
 | A payment over the daily limit, refused by the chain | [7d248cd7…0ec4](https://stellar.expert/explorer/testnet/tx/7d248cd740ca1535f12913f2ef09705e18af687bd24def03e084175dd68d0ec4) |
 | A payment to a seller that wasn't approved, refused by our policy | [eda9e2d8…8f7a](https://stellar.expert/explorer/testnet/tx/eda9e2d8675501532aa9d987d40446ea40a42ab47faf33a4eefd7a8b1f678f7a) |
 | A terminal pays Stellar's own x402 demo shop | [182dd8ce…6a59](https://stellar.expert/explorer/testnet/tx/182dd8ce489aadd593ab46f315f87c241e7935a8138d575317d50aaaf5246a59) |
-| A terminal pays shops run by four other projects | [63fd6bbd…4fc9](https://stellar.expert/explorer/testnet/tx/63fd6bbd9dc6741b678687a3f65696a9a9c3e5099ecda6b57799757659d64fc9), [9622a227…0444](https://stellar.expert/explorer/testnet/tx/9622a227eb44fb478ddfba28e1132e8194e126ec815565b43fe1d537769f0444), [2fbd0931…a335](https://stellar.expert/explorer/testnet/tx/2fbd0931da4082989c6a6bee563560369c69cf66449dfd6fb6aa599f0576a335), [f1ee0eba…62d3](https://stellar.expert/explorer/testnet/tx/f1ee0eba3b87ea7fb9e0489277ae67e60e2618a53ffab69a34fbdc8f93d862d3) |
+| A terminal pays shops run by three other projects | [63fd6bbd…4fc9](https://stellar.expert/explorer/testnet/tx/63fd6bbd9dc6741b678687a3f65696a9a9c3e5099ecda6b57799757659d64fc9), [9622a227…0444](https://stellar.expert/explorer/testnet/tx/9622a227eb44fb478ddfba28e1132e8194e126ec815565b43fe1d537769f0444), [2fbd0931…a335](https://stellar.expert/explorer/testnet/tx/2fbd0931da4082989c6a6bee563560369c69cf66449dfd6fb6aa599f0576a335) |
 | An AI agent, allowed to use only `stellar-pay`, buys an answer for 0.02 USDC | [9811239f…3a4c](https://stellar.expert/explorer/testnet/tx/9811239fb8e38553d794dddca600393315fb9f3f775b11f19e0af74f786b3a4c) |
 | A device is revoked. Its next payment was refused | [031686d1…b447](https://stellar.expert/explorer/testnet/tx/031686d146815578de418d018aefed072ec0cac2f2a604ffa3931ad36621b447) |
 
@@ -53,7 +53,7 @@ Our contract, the seller policy: [CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYC
 - **Contracts:** OpenZeppelin smart accounts with passkeys (through Smart Account Kit), OpenZeppelin's spending-limit policy, and our own policy in Rust with `soroban-sdk` 30.
 - **Payments:** the official `@x402/stellar` package, our own x402 facilitator, MPP charges through `mppx`, and the Stellar JavaScript SDK 17.4.
 - **Apps:** TypeScript, React and Vite for the web app, WXT for the Chrome extension, Hono for the shops and the facilitator.
-- **Tests:** 623 unit tests, 25 contract tests, and a script that runs the whole loop on testnet.
+- **Tests:** 654 unit tests, 25 contract tests, and a script that runs the whole loop on testnet.
 
 ## Hackathon requirements
 - **Open source:** [github.com/PennyWallet/Penny](https://github.com/PennyWallet/Penny), MIT license.
