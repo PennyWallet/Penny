@@ -89,4 +89,4 @@ We trust two things outside this folder: the smart account (OpenZeppelin `stella
 
 - **On testnet, inside a real account:** paid, refused, changed and removed. The transactions are in [`docs/spike-notes.md`](../../docs/spike-notes.md), under R8.01, and the [README](README.md) says how to repeat it.
 - **Tools:** `cargo clippy` with warnings as errors, and `cargo fmt`. `cargo audit` names four crates: `curve25519-dalek` 4.1.4 and `crypto-bigint` have known vulnerabilities, `chrono` and `paste` are unmaintained. None is in the contract's own build: three come with the SDK's test tools, and `chrono` is only listed in the lock file.
-- **Not done:** a static analyser made for Soroban, coverage-guided fuzzing, formal verification, and any review from outside. GitHub doesn't run these tests on pull requests yet.
+- **Not done:** a static analyser made for Soroban, coverage-guided fuzzing, formal verification, and any review from outside. GitHub runs `cargo test --locked` on every pull request in the hub (`.github/workflows/ci.yml`).

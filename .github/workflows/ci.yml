@@ -25,6 +25,20 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - name: Cache Rust contract build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            contracts/site-budget/target
+          key: ${{ runner.os }}-site-budget-${{ hashFiles('contracts/site-budget/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-site-budget-
+      - name: Contract tests (site-budget)
+        working-directory: contracts/site-budget
+        run: cargo test --locked
       # `if … then exit 1`, not `! grep`: bash -e ignores a failing `!` command, so a match never failed (X5).
       - name: Constraints greps
         run: |
