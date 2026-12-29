@@ -751,6 +751,7 @@ Add entries here as `X1`, `X2`, … with the date, the rule, the user's approval
 - **Rule:** `.github/workflows/**` changes need the user's explicit OK (Constraints.md §1.3).
 - **Change:** added a Cargo cache and `cargo test --locked` in `contracts/site-budget` inside the existing `check` job of `.github/workflows/ci.yml`. Keeps the required check name (`check`) unchanged and weakens no check.
 - **Approval:** the user, 2026-12-29 ("add cargo test to CI").
+- **Proof:** PR #149 green (run `52507370840`); throwaway probe PR #150 breaking a contract test failed at "Contract tests (site-budget)" (run `52507456379`), closed and deleted.
 
 ## X5. CI's constraint greps really fail now (2026-12-22, approved by the user; R1.07)
 - **Found:** a throwaway PR (#45, closed) added `horizon.stellar.org` under `scripts/`; CI printed the match and still passed. GitHub runs `run:` blocks with `bash -e`, and bash doesn't stop on a failing command negated with `!`, so `! grep …` lines never failed the step (only a step's last line counted).
