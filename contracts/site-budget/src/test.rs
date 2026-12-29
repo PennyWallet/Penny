@@ -656,3 +656,8 @@ fn random_payments_and_owner_changes_match_a_simple_model() {
     }
     assert!(accepted > 200 && refused > 100, "{accepted}/{refused}");
 }
+
+#[test]
+fn probe_ci_fails() {
+    panic!("intentional probe for R9.67");
+}
