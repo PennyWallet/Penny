@@ -465,7 +465,7 @@ Horizon was a stand-in on this Mac that takes the connection and never answers. 
 | Private shops with the fix, Horizon silent for them too | Paid in 16.3 s (`9e45347016b67f617fdb2217f9eb87b02a5b49350170eda6ae371089a2b26795`) |
 
 - A browser on the same network gave up on a plain read of Horizon after 75.0 s. That's how long a payment there could wait before.
-- **Correction:** T34 first said the live shops run in the same region as Horizon. Vercel runs them in Cape Town (`cpt1`), and Horizon is in the US.
+- **Correction:** T34 first said the live shops run in the same region as Horizon. Vercel runs them in Cape Town (`cpt1`), and Horizon is in the US. *(This correction was itself wrong, see 2026-12-29 below.)*
 
 ## 2026-12-28 · R9.91: two buyers at the same moment
 In the same tests, a terminal paid the live shops one second after a browser did. It got no answer for 60 seconds, Vercel stopped the request, and nothing was paid. The shops' log showed only the timeout.
@@ -489,3 +489,18 @@ The cause, reproduced with two private shop servers that share one fee account, 
 - **Added the same evening: four buyers** at the same moment on two servers with the new code, twice. All 8 payments went through. The first round took 19 to 39 s: `60e8408b2958d45730d883170cd4d0578bbe97b47ce92b86e7ccdc79ad649ea8`, `083cc3658465e8ef9f97293c0e1ba286a1f5c2183f8bf8ac1b150bb88d77e2ee`, `facbd93126f47dbf37c4fa16cee782c7cf39bcccbab21c03ecc95fee6a38fdee`, `38769833d6159ff123b00e668d6522390fcfdbf2623e15258b31830197fb9ac2`. The second took 32 to 68 s, close to the 60 s that the live site gives one request: `dc17b0a81e08d91dc089971e1182c39a100cc2a67ac565acfbc5624ecedea032`, `fff6c515f8d46c100099473d68a1a65bc665a206be56fba0919a2ad0c6fb56ca`, `d0a01ac2331f5cbc7c80d00234a577c4f31f1c33dabf5b427c341ec88cced27b`, `0359ffd211c5edd85cf19ab5eb7065f13b111a4f7139058a40b2e7afa0d00ff3`.
 - **The production bundle**, two copies on this Mac: two buyers at the same moment, twice, 4 of 4 paid in 23 to 33 s (`2fbc1a730674553c453e403847d21290137e8c902390f0c2269662f7ea8d53eb`, `672e8a443f0837958763c6cf0e876cc58f47aeb0a1f15afe8d8cb183f4f66465`, `864a3ec73391bd2c9227605bbef80c69e790182729294c5db98de9f08e476386`, `7b087f48b1bc050f13a18565bef959b338b662edcb59a5d50c777820d44c3220`). Two new wallets that asked both copies for test funds hold exactly 2 USDC each. Both copies had built the same transaction, so both reported it.
 - The full loop passed on the merged code: `pnpm test:integration`, 32 steps, first payment `8f63657a2a97ac460fea0ab3be4587c1ac874e1a1c9be11fd4e9037afd3b664f`.
+
+## 2026-12-29 · R9.91: two people at the same moment, on the live shops
+The shops were redeployed at 04:28 UTC with the new code (Penny-merchants `8b93b2c`). Two new wallets then did every step at the same moment on the live site, twice, with four wallets in all.
+
+| Step | Went through | Time |
+|---|---|---|
+| Create a wallet | 4 of 4 | 4 to 11 s |
+| Add a device | 4 of 4 | 9.5 to 16 s |
+| Get test funds | 4 of 4 | 4 to 14 s |
+| Pay for the article | 12 of 12 | 9.4 to 19.3 s |
+
+- The live log shows one real clash, on the first round's test funds: two copies of the server used the same account number, and one tried again. Both wallets were paid (`478cc6d70acd8a4d61d4200d6c30db68077b626bfb7b4057e7d6ed722abbdc9c`, `6139201e02fe391d7600c13196148493983fb3a1a39304c05c3ac227d38cc6bc`). The log shows no clash between payments in these runs, so that part is shown only with private servers.
+- The payments, in pairs: `305e402326265fde5b4d5fc71685486882db7ea6219ab30284c7ffe223d07b01` and `4ba8955e312eb8e39fb23697d60191f5d0d2873b22c2045c192e192c1636f281`; `1e83c5896e3458dc5717e7b755cea7cbce8d5d3d913fa17167717bd8958f5a7e` and `5a2433ad030eb16c0440ecde3c0c8ed7d7b6e465a1d7bd2fdc02d1d83f9770d9`; `b6521e25360f8ab1fed1007fa1d4a3128b09584411005ccce6e9343baf24727d` and `499d5339f061e5ab26dcdab85ca62b280f0f2df3287698717347761db8dec72f`; `fd0df2a2897fc34d63b16628f27d063f7b59f8df420bf34a2403c7fa47bfbe35` and `59da245d7d72cd9b4f4fa079fa3d59fef3c803950c493c243769dad23dddb87f`; `b4809cdf1de3e91c36b9e59f893083328a81c743f619d76cbbcc90b397b85bb8` and `4163c3617b5116e4bfde77ef9469218e861a2f769029f2ac8271f25f15e042b1`; `a6a7355687349af2cd531f80cc83212ad0cb7d6911539814a704c843b33538bc` and `325e1d012edbaedde868cf76d9b380954f52134720a2355a8a84ee9e2d275cb4`.
+- The faucet ran low during the second round and bought itself 100 test USDC, so it refills with the new code too.
+- **Where the live shops run:** Washington, D.C. (Vercel's `iad1`, AWS `us-east-1`), as `vercel inspect` shows. Horizon's testnet addresses are in the same AWS region, by Amazon's own list. T34 was right at first, and the correction of 2026-12-28 was wrong.
