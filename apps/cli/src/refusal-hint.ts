@@ -3,7 +3,7 @@
  * refuses a payment with anything but the transfer in it, which rules out a wallet whose limit is OpenZeppelin's.
  * A terminal paired with `--seller` has our own limit instead, which they take (D48).
  *
- * Roadmap: R9.77, R9.86
+ * Roadmap: R9.77, R9.86, R9.92
  */
 import { PennyError } from '@penny/core';
 import { loginCommand } from './config.js';
@@ -11,7 +11,8 @@ import { loginCommand } from './config.js';
 /** Undefined when there is nothing useful to add. */
 export function refusalHint(e: unknown, url: string, local: boolean): string | undefined {
   if (!(e instanceof PennyError)) return undefined;
-  if (e.code === 'PRICE_CHANGED') return e.message;
+  if (e.code === 'PRICE_CHANGED')
+    return 'It asks a different price now. stellar-pay stopped, because paying that too could pay twice.';
   const pair = `${loginCommand(local)} --seller ${url}`;
   if (e.code === 'WALLET_NOT_ACCEPTED')
     return `Its payment service doesn't accept this terminal's kind of limit. It does take a terminal that pays only the shops you choose: ${pair} (repeat --seller for each shop)`;

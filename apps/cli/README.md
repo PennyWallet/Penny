@@ -10,7 +10,7 @@ stellar-pay login
 stellar-pay pay https://penny-shops.vercel.app/article/hello-paid-web --yes
 ```
 
-It's one file with no dependencies, from [this release](https://github.com/PennyWallet/Penny/releases/tag/stellar-pay-testnet). It isn't on npm and doesn't update itself; run the first line again for a newer one. In a copy of the [Penny repo](https://github.com/PennyWallet/Penny) you can run it without installing it: after `pnpm install`, type `node apps/cli/bin/stellar-pay.mjs` instead of `stellar-pay`.
+It's one file with no dependencies, from [this release](https://github.com/PennyWallet/Penny/releases/tag/stellar-pay-testnet). It isn't on npm (the package named `stellar-pay` there is a different project) and doesn't update itself; run the first line again for a newer one. In a copy of the [Penny repo](https://github.com/PennyWallet/Penny) you can run it without installing it: after `pnpm install`, type `node apps/cli/bin/stellar-pay.mjs` instead of `stellar-pay`.
 
 | Command | What it does |
 |---|---|
@@ -18,7 +18,7 @@ It's one file with no dependencies, from [this release](https://github.com/Penny
 | `login --print` | For a server without a browser: prints a link and QR code. Finish with `login --wallet <address> --rule <number>` |
 | `login --seller <paid page>` | The same, but the chain lets this terminal pay only that page's seller. Repeat it for more |
 | `pay <url>` | Pays and prints the content. Asks first, unless you pass `--yes` |
-| `pay <url> --yes [--max 0.10]` | Never asks. Refuses anything above `--max` (0.10 USDC unless you say otherwise), and never pays twice for one page: if a shop refuses the payment and asks a new price, it stops |
+| `pay <url> --yes [--max 0.10]` | Never asks. Refuses anything above `--max` (0.10 USDC unless you say otherwise) |
 | `shops` | Lists the approved shops. `shops add <address>`, `shops remove <address>`, `shops off` |
 | `limits --on-chain [--wallet <address>]` | Reads every device's limit and approved sellers from the wallet's contract, and says which checks aren't on-chain. Works for any Penny wallet, without pairing |
 | `balance` · `limits` · `history` | Add `--json` for scripts |

@@ -191,7 +191,7 @@ persist Receipt{status:'signing'}  →  Signer.sign(req)  →  persist SignedPay
    ▼
 adapter.buildRetry(req, signed) → fetch(url, retryInit)
    ├─ 2xx                 → parseReceipt → status 'settled' → release reservation, refresh cap usage (E4)
-   ├─ 402 w/ new price     → status 'unknown' (price_changed) → re-ask with the new request; never silently pay more (E10)
+   ├─ 402 w/ new price     → status 'unknown' (price_changed) → stop with PRICE_CHANGED; never sign a second payment (E10, D50)
    ├─ any other refusal    → status 'unknown' → the chain decides; the site's word is no proof (D39)
    ├─ settled but non-2xx  → status 'paid_not_delivered' (E11)
    └─ network error after send → status 'unknown' → reconcile by tx hash or signature nonce (D32); retries resend the SAME signed payload (CH7)
@@ -378,7 +378,7 @@ interface PaymentRequest {
 type DenyReason =
   | 'wrong_network' | 'unsupported_asset' | 'expired' | 'device_revoked'
   | 'insufficient_funds' | 'over_cap' | 'site_budget_exceeded' | 'site_muted';
-type AskReason = 'untrusted_site' | 'over_autopay' | 'rate_limited' | 'price_changed';
+type AskReason = 'untrusted_site' | 'over_autopay' | 'rate_limited' | 'price_changed'; // the last is no longer given (D50)
 
 type Decision =
   | { kind: 'auto' }
@@ -512,14 +512,14 @@ Manifest (T24, approved by the user): `storage`, `webRequest` (observe only), `d
 2. Re-fetch the URL from the background with `fetch` (following redirects) to get the full 402, then parse.
 3. Decide → approve if needed → enqueue → sign once.
 4. Install a **`declarativeNetRequest` session rule** that adds the payment header(s) to requests for that exact URL, single-use (removed after the first match or after 30 s).
-5. `chrome.tabs.reload(tabId)`. If the reloaded response is a 402 with a different price, re-ask (E10).
+5. `chrome.tabs.reload(tabId)`. If the site refuses the payment and asks a different price, stop and say so (E10, D50).
 How steps 4–5 meet core (T25): the worker runs `penny.fetch` with a "tab transport" as its `fetch`; the pipeline's one paid retry becomes the header rule + reload, and the tab's response decides the receipt. Confirmed 2026-12-22 (spike notes V5): header injection on reload works with our merchants. The user's Chrome run paid the article this way (`8c4fc7fd…c540`), so the planned `viewer.html` fallback wasn't needed and its empty page was removed (R9.42). Keep it in mind for merchants that vary responses by other headers.
 
 Non-GET 402s (form posts, API calls) show: "This site needs in-page payments, which aren't supported yet."
 
 ### 8.3 CLI (`apps/cli`, P1)
 - `stellar-pay login [--print] [--seller <url>]…`: generate a device key and pair through the PWA (§6.7). Default cap 1 USDC/day. `--seller` reads who that paid page asks to be paid; the chain then lets this terminal pay only those sellers, who share its limit (D47, D48). Standard x402 shops accept such a terminal.
-- `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. It never approves a second price for the same page, since the shop could still take the first payment (R9.86). Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
+- `stellar-pay pay <url> [--max 0.10] [--yes]`: runs the core pipeline (GET by default) with a TTY approver. `--yes` auto-approves up to `--max` (0.10 USDC if not given) and refuses above it; the on-chain cap still applies. Like every surface, it stops if a shop refuses the payment and asks a new price (D50). Content on stdout, messages on stderr; exit codes 0 done, 1 error, 2 usage, 3 refused, 4 paid but undelivered or unknown.
 - Runs from source through `tsx`; state in 0600 files (D35), and the key in the Mac's keychain where there is one (T32).
 - `stellar-pay balance | limits | history`.
 - `stellar-pay shops [list] | add <address> | remove <address> | off`: the approved shops (D44). The approver refuses any other origin before the price check, so nothing is signed. No list means any site; an empty list means none.
@@ -743,6 +743,7 @@ The reasons behind every design and library choice now live in **`Decision.md`**
 | D47 | A terminal asks for its approved sellers when it pairs, and accepts nothing less |
 | D48 | A terminal with approved sellers carries our policy alone, so standard x402 shops take its payments |
 | D49 | Shop servers that share a fee account try again when another one used its number first |
+| D50 | Penny stops when a shop refuses a payment and asks a new price |
 
 ---
 
@@ -827,7 +828,7 @@ Ordered by how likely and how damaging, worst first.
 - **E7. Several payment options.** One 402 lists USDC on mainnet, USDC on testnet and an EVM option. Already handled by selection, but the "no compatible option" screen needs to say which networks and assets the merchant wanted.
 - **E8. Non-GET requests.** A 402 on a POST (a form submission or an API call with a body). Reloading a tab can't replay a POST body. The extension's top-level flow must **only handle GET**; anything else goes through the provider/SDK path or shows "this site needs in-page payments."
 - **E9. Redirects.** A 302 to a 402 on another origin. The site rule and approval sheet must use the **final** URL's origin and show it if it differs from the page the user clicked.
-- **E10. The price changes between the parse and the retry.** The extension re-fetches the 402 in the background; the tab's request then gets a different challenge. The merchant rejects the payment. *Need:* one automatic re-parse and re-prompt if the new amount is different, never a silent re-sign for a higher amount.
+- **E10. The price changes between the parse and the retry.** The extension re-fetches the 402 in the background; the tab's request then gets a different challenge. The merchant rejects the payment. *Need:* never a second signature while the first one is valid. Penny stops and tells the user (D50; until 2026-12-30 it asked again at the new price).
 - **E11. Paid but not delivered.** Settlement succeeded but the merchant returned 5xx or garbage. *Need:* a `paid_not_delivered` receipt state with the transaction hash and merchant contact, and no automatic retry that pays again (B11).
 - **E12. 402 on subresources** (images, iframes, scripts, XHR). The extension ignores them in the MVP. The page breaks quietly. *Need:* at minimum, a badge on the extension icon: "this page wants payment for N items."
 

@@ -120,7 +120,7 @@ Priorities: **P0** must ship by Dec 29. **P1** should ship. **P2** is roadmap on
 | PAY6 | **Sign only after approval, once per request.** A retry reuses the same signed payment, so nobody is ever charged twice. | P0 |
 | PAY7 | One payment at a time per device; amounts in progress count against the cap and balance | P0 |
 | PAY8 | Retry the original request with the payment and show the paid content | P0 |
-| PAY9 | If the price changes before paying, ask again; never pay a higher amount silently | P0 |
+| PAY9 | If the price changes after paying, stop and say so; never sign a second payment for one request (D50; it asked again until 2026-12-30) | P0 |
 | PAY10 | **Payment links**: `https://<app>/pay?url=<402 resource>` opens the web app's approval sheet (works on mobile and from QR codes) | P0 |
 | PAY11 | Payments over the daily cap are denied as "Limit reached" (no override; changing the limit is L5, not built) | P0 |
 | PAY12 | MPP session (streaming) payments | P2 |
@@ -266,7 +266,7 @@ Summary only. The detailed task list, dependencies, gates and live status are in
 | E5 | Malformed or absurd amounts | **New P0:** reject invalid payment requests |
 | E8 | 402 on a form submission (POST) | Extension handles page loads (GET) only; others show "this site needs in-page payment" |
 | E9 | Redirect to a different site that wants payment | Show the final site in the approval sheet |
-| E10 | The price changes between showing the sheet and paying | Re-ask; never pay a higher amount silently |
+| E10 | The price changes between showing the sheet and paying | Stop and say so; never sign a second payment (D50) |
 | E11 | Paid but the site didn't deliver | New receipt state "paid, not delivered" with the transaction hash |
 | E12 | Images or scripts on a page want payment | Extension icon badge (S4, P1); no payment in the MVP |
 | E13 | Look-alike domains | Show the domain prominently, punycode for internationalized names |

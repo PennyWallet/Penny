@@ -183,7 +183,7 @@ sequenceDiagram
 ```
 
 **Failure branches**
-- Step 14 returns a 402 with a different price → receipt `unknown` with reason `PRICE_CHANGED` → ask again with the new price (never re-sign silently). The terminal with `--yes` has nobody to ask, so it stops there and exits with 4 (R9.86).
+- Step 14 returns a 402 with a different price → receipt `unknown` with reason `PRICE_CHANGED` → stop with `PRICE_CHANGED`, on every surface: the first signature is still valid, so a second could pay twice (D50). The terminal exits with 4.
 - Any other refusal after sending → receipt `unknown` with the reason: the site still holds a payment it could use, so the chain decides (D39).
 - The URL redirected to another site → the caller's own headers are not sent there (D39).
 - Settlement succeeds but the site returns 5xx → receipt `paid_not_delivered`.

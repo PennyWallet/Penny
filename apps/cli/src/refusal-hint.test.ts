@@ -1,4 +1,4 @@
-/** Roadmap: R9.77 */
+/** Roadmap: R9.77, R9.92 */
 import { PennyError } from '@penny/core';
 import { describe, expect, it } from 'vitest';
 import { refusalHint } from './refusal-hint.js';
@@ -14,6 +14,10 @@ describe('refusalHint', () => {
 
   it('explains a fee the shop will not pay', () => {
     expect(refusalHint(new PennyError('FEE_TOO_HIGH'), URL_, false)).toMatch(/network fees/);
+  });
+
+  it('says why it stopped at a changed price', () => {
+    expect(refusalHint(new PennyError('PRICE_CHANGED'), URL_, false)).toMatch(/could pay twice/);
   });
 
   it('adds nothing to any other failure', () => {
