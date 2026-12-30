@@ -3,13 +3,14 @@
  * (`pnpm demo`: merchants with /relay, /faucet and the x402 routes). Prints every transaction hash.
  *
  * 1. Create a wallet with a passkey (deploy through /relay)        → deploy tx
- * 2. Add a device rule with a 0.20 USDC/day cap                    → rule tx
+ * 2. Add a device rule with a 0.24 USDC/day cap                    → rule tx
  * 2b. Connect the same passkey from an empty profile with a handoff link (R5.14, D26) → same wallet;
  *     a forged link (wrong creation tx) is refused
  * 3. Claim 2 test USDC from the faucet                             → faucet tx
  * 4. Pay the x402 article (0.05) through Penny's normal pipeline   → payment tx
  * 4a. Pay it again, but lose the site's answer                       → found on-chain by nonce, never re-sent (R9.24)
  * 4c. Pay the MPP answer (0.02): same pipeline, other protocol (R4.04); a replay of its credential is refused
+ * 4d. A shop takes the payment, says it didn't and asks a new price: Penny stops, one payment (R9.92)
  * 4b. Optional (`--third-party <url>`): pay another site's x402 page; reported, not counted (R9.11)
  * 5. Over the cap: the file (0.25) is refused ON-CHAIN. The client is given a lying chain reader that says the
  *    whole cap is free, so `decide()` lets it through; only the wallet's spending-limit policy stops it.
@@ -78,7 +79,7 @@ import { healthReport } from './lib/health-report.js';
 import { SoftPasskey } from './lib/soft-passkey.js';
 
 const HUB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CAP = 2_000_000n; // 0.20 USDC/day: room for the small payments below, not for the 0.25 file
+const CAP = 2_400_000n; // 0.24 USDC/day: room for the small payments below, not for the 0.25 file
 const ARTICLE = '/article/hello-paid-web';
 const ANSWER = '/ai/answer?q=What+is+MPP';
 const FILE = '/files/paid-web-sample.csv';
@@ -416,6 +417,55 @@ async function main(): Promise<void> {
       replay.status === 402 &&
       spent === mppPaid.amount,
     `${formatUsdc(spent)} USDC · tx ${mppPaid?.txHash ?? '?'} · same credential again: ${replay.status}`,
+  );
+
+  // 4d. A shop that takes the payment, says it didn't, and asks a new price (R9.92): the person would say yes to
+  //     anything, yet Penny must stop with one signature and one price paid.
+  let dishonestSends = 0;
+  platform.fetch = async (input, init) => {
+    const answer = await answering(input, init);
+    if (!new Headers(init?.headers).has('PAYMENT-SIGNATURE')) return answer;
+    dishonestSends++;
+    const quote = await answering(input);
+    const asked = z
+      .looseObject({ accepts: z.array(z.looseObject({ amount: z.string() })) })
+      .parse(
+        JSON.parse(
+          Buffer.from(quote.headers.get('PAYMENT-REQUIRED') ?? 'e30=', 'base64').toString('utf8'),
+        ),
+      );
+    for (const option of asked.accepts) option.amount = '900000';
+    return new Response(null, {
+      status: 402,
+      headers: { 'PAYMENT-REQUIRED': Buffer.from(JSON.stringify(asked)).toString('base64') },
+    });
+  };
+  const beforeDishonest = await balance();
+  let stoppedWith = 'nothing: it paid';
+  try {
+    await penny.fetch(new URL(ARTICLE, config.merchantsOrigin).toString(), undefined, {
+      approver: approveAll,
+      surface: 'web',
+    });
+  } catch (e) {
+    stoppedWith = e instanceof PennyError ? e.code : String(e);
+  }
+  platform.fetch = answering;
+  const [first] = await penny.receipts.list({ limit: 1 });
+  let taken: Receipt | undefined;
+  for (let i = 0; i < 10 && taken === undefined; i++) {
+    [taken] = await penny.receipts.recheck();
+    if (taken === undefined) await new Promise((r) => setTimeout(r, 3_000));
+  }
+  const paidOnce = beforeDishonest - (await balance());
+  record(
+    'new price after a refusal: stops, one payment',
+    stoppedWith === 'PRICE_CHANGED' &&
+      dishonestSends === 1 &&
+      first?.status === 'unknown' &&
+      taken?.status === 'settled' &&
+      paidOnce === taken.amount,
+    `${stoppedWith} · ${dishonestSends} payment sent · ${formatUsdc(paidOnce)} USDC left the wallet · tx ${taken?.txHash ?? '?'}`,
   );
 
   // 4b. Optional: someone else's x402 page, through the same pipeline (R9.11). Its facilitator decides

@@ -388,6 +388,15 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
 - **Since D49:** if the facilitator's own send drops, the server asks the chain before it answers. Before that, the library's answer was final for us. Penny still looks an unclear payment up on-chain (D32).
 - **Rejected:** *retrying around each call* (built first; it missed `/health`, the masked account lookup and the library's own calls); *repeating a whole settle or relay request* (it could be sent already; since D49 it's done only when the first transaction can never land); *a second RPC provider* (another service to trust, and drops can happen on our side too).
 
+## D50. Penny stops when a shop refuses a payment and asks a new price (2026-12-30, R9.92, approved by the user)
+- **Context:** Penny used to ask the user again at the new price. The first signature stays valid for up to 2 minutes, so a shop could take both payments (D39 accepted that). A review for the hackathon named it as the one double charge left. Only the terminal's `--yes` stopped.
+- **Choice:** core never signs a second payment for one request. It ends with `PRICE_CHANGED`, says the first payment could still be taken, and sends the user to their payments. Core never gives `price_changed` as a reason to ask any more. The name stays in the type, because each repo's CI checks it against the others' `main`.
+- **The web app's message was wrong too:** it said "Payment expired, try again", which invites the second payment.
+- **Trade-off:** an honest shop whose price moves between the two requests costs the user a fresh start. That's rare, and the message says why.
+- **Not covered:** a person who starts over within those 2 minutes signs again, and the shop could take both. The same goes for any refused payment. Both count toward the site's budget.
+- **Rejected:** *waiting for the first signature to expire, then asking* (2 minutes of nothing, as in D39); *blocking the site until then* (one more state in the money gate, two days before the deadline).
+- **Revisit if:** honest shops with moving prices become common.
+
 ## D49. Shop servers that share a fee account try again when another one used its number first (2026-12-28, R9.91)
 - **Context:** the facilitator, the faucet and `/relay` each pay from one account, which every copy of the server shares. An account's transactions are numbered, and each number can land once. D25 expected a clash to be rare. On the live site, one payment a second after another was enough: it waited until Vercel stopped the request after 60 s. With two private servers and two requests at the same moment, one of the two usually failed: payments, new wallets, new devices and faucet claims alike.
 - **Choice:** find out whether the losing transaction can still land, and build a new one only if it can't (`chain-calls.ts`). It can't if the network refused its number on the first send. It also can't if the account has used that number and an RPC server that has seen those ledgers doesn't know the transaction, twice in a row. Anything else stays unknown, and nothing is sent again (D42).
@@ -529,7 +538,7 @@ Accepted · 2026-12-21 · *Extra packages approved by the user*
   - After a signed payment is sent, a refusal leaves the receipt `unknown` with the reason. It counts toward the site's budget until the chain shows it settled, or its signature expired unused (D32).
   - After a redirect to another origin only `Accept` and `Accept-Language` go along, and a request that isn't GET or HEAD is refused. The CLI follows redirects itself, because the built-in `fetch` forwards custom headers.
 - **Why:** `decide()` keeps its order and conditions; it is asked again when the answer matters. A site's word can't free up its own budget.
-- **Trade-offs:** a payment refused honestly shows "Checking" for about 2 minutes. If a site refuses and then asks a new price, approving it can pay twice, because the first signature is still valid; both count toward the budget. Browsers hide redirects, so in the PWA the first request still takes along whatever the browser sends.
+- **Trade-offs:** a payment refused honestly shows "Checking" for about 2 minutes. If a site refuses and then asks a new price, approving it can pay twice, because the first signature is still valid; both count toward the budget. *(Since D50 Penny stops there instead.)* Browsers hide redirects, so in the PWA the first request still takes along whatever the browser sends.
 - **Rejected:** *holding a lock for the whole payment* (one hung site would block every tab); *waiting for the signature to expire before re-asking* (2 minutes of nothing).
 - **Revisit if:** the site budget moves on-chain (D18).
 

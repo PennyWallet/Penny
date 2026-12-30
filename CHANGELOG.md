@@ -2,6 +2,16 @@
 
 All notable changes to Penny are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Task-by-task detail is in [`ROADMAP.md`](ROADMAP.md) §15.
 
+## [Unreleased]
+
+### Fixed
+
+- When a shop refuses a payment and asks a new price, Penny stops, in the web app, the extension and the terminal. Approving the new price could pay twice. The web app no longer says "try again" there.
+
+### Changed
+
+- The docs say that npm's `stellar-pay` is another project, and the seller guide has a table of which shops Penny can pay.
+
 ## [v0.1.0-hackathon] - 2026-12-29
 
 ### Added

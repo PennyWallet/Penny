@@ -4,6 +4,18 @@ For anyone who runs an HTTP server and wants to charge for a page or an API call
 
 **Working example:** [`examples/shop/shop.mjs`](../examples/shop/shop.mjs), about 50 lines, tested as a separate project with its own install (payment `db6647f83bf1b64007ca9e1639494aa775972b4b9600d78af34acbae399751ee`, settled by the live facilitator).
 
+## Which shops can Penny pay?
+On Stellar testnet, priced in testnet USDC:
+
+| Your shop | A terminal paired for your shop (`login --seller`) | The web app, the extension, and other terminals |
+|---|---|---|
+| x402, with a standard facilitator | Yes. [Three of the four outside shops we tried](evidence.md#shops-run-by-other-projects), and Stellar's own demo | No, the facilitator refuses their kind of limit |
+| x402, with our facilitator | Yes | Yes. The web app also needs [a few lines of CORS](#paying-from-the-web-app) |
+| x402, accepting only ordinary (G…) accounts | No | No |
+| MPP charge, on the official `@stellar/mpp` 0.7.1 | No, it refuses smart-account wallets | No, for the same reason |
+| MPP charge, set up like [our demo shop](https://github.com/PennyWallet/Penny-merchants/blob/main/src/routes/ai.ts) | Not tested | Yes |
+| MPP sessions | No | No |
+
 ## Do you need our facilitator?
 A facilitator checks a payment and puts it on the chain for you.
 

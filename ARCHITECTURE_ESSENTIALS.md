@@ -54,7 +54,7 @@
 - → 402? (final URL after redirects) → detect → parse → **validate** → `PaymentRequest`
 - → `decide()` → `auto | ask(reason) | deny(reason)`
 - → approve if `ask` → **queue** (one in flight per device, reserve amount) → `decide()` again on current site limits + persist receipt in one locked step (D39) → **sign once** → retry → `Receipt`
-- Outcomes: `settled` · `paid_not_delivered` · `unknown` (no answer, or the site refused; price changed → re-ask; reconcile by tx hash, or by nonce, D32, D39) · `failed` (never signed, or the chain shows it didn't land)
+- Outcomes: `settled` · `paid_not_delivered` · `unknown` (no answer, or the site refused; price changed → stop, never sign again (D50); reconcile by tx hash, or by nonce, D32, D39) · `failed` (never signed, or the chain shows it didn't land)
 
 ## `decide()` order (first match wins)
 1. wrong network → deny

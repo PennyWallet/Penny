@@ -53,7 +53,7 @@ Our contract, the seller policy: [CALSMEJ52JJN3RNXN6OI2KUPGOCLSYSYS63Q7MG2R46NYC
 - **Contracts:** OpenZeppelin smart accounts with passkeys (through Smart Account Kit), OpenZeppelin's spending-limit policy, and our own policy in Rust with `soroban-sdk` 30.
 - **Payments:** the official `@x402/stellar` package, our own x402 facilitator, MPP charges through `mppx`, and the Stellar JavaScript SDK 17.4.
 - **Apps:** TypeScript, React and Vite for the web app, WXT for the Chrome extension, Hono for the shops and the facilitator.
-- **Tests:** 654 unit tests, 25 contract tests, and a script that runs the whole loop on testnet.
+- **Tests:** more than 650 unit tests, 25 contract tests, and a script that runs the whole loop on testnet.
 
 ## Hackathon requirements
 - **Open source:** [github.com/PennyWallet/Penny](https://github.com/PennyWallet/Penny), MIT license.
