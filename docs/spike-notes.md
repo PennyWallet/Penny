@@ -509,3 +509,12 @@ The shops were redeployed at 04:28 UTC with the new code (Penny-merchants `8b93b
 The notes of 2026-12-28 count Accensa's example seller among the shops run by other projects, and say that none of the accounts that sent the payments is ours. Accensa is another project of Penny's developer, so both statements are wrong or unproven for that shop.
 - Without it, we tried four shops of other projects, and three were paid: rail402, Mooring and Nirium. encore402 takes only ordinary accounts.
 - The payment to Accensa's shop is real (`f1ee0eba3b87ea7fb9e0489277ae67e60e2618a53ffab69a34fbdc8f93d862d3`). It shows that a shop with its own code takes Penny's payments unchanged, but not that an outside seller does.
+
+## 2026-12-30: Penny stops at a new price (R9.92, D50)
+**On testnet, against `pnpm demo`** (`pnpm test:integration`, all steps passed): a shop's answer was replaced after it had taken the payment, by a 402 asking 0.09. Penny stopped with `PRICE_CHANGED` after one send, and one payment of 0.05 left the wallet: `afa785ceb0c11f3a3b533135c7912be5c64e2fdfb9a4646cb1b5e04df1c4bfa5`.
+
+**On the live site** (web app redeployed and both downloads replaced, from hub `3c57bff`), by script, in a test Chromium with new wallets and simulated passkeys:
+- The web app paid an article: `d6fc7986ca2f814c493474beb4d740709dcc5d43c394149360e20f4f28fda806`, 14.9 s.
+- With the shop's answer replaced by a 402 asking 0.09, it sent one signed payment, showed why it stopped and didn't ask again. Here the signed payment was held back, so nothing was paid.
+- The new `stellar-pay.tgz` paired and paid: `682932d7cdab463b6fe85a3cbebe485d6fe9f9b9e4ad24f47e585b4f1a9de28c`.
+- The new extension ZIP paired and paid: `76d0af3da39e24ddceb26bd849831db2efbda21c5521bbf07ebf6dbcba5b5f65`. Its new message for a changed price wasn't triggered in a browser.
